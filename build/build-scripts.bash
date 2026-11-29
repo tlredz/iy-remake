@@ -9,6 +9,9 @@
 #        lumarge obfuscate -p minify -v luau <input> <output>
 #      the darklua output is written under another name first, so the input and the output never have the same name
 #   a bundle that still has a require of a local module (require("./x")) is an error: its modules were not joined
+#   build.bash: every build.bash under scripts/ (at any depth) runs first, before anything is built, from its own folder,
+#     so the files it writes are built too. dexPlusPlus/build.bash updates the Roblox API files this way. it is not copied
+#     to compiled/. one that fails is reported, and the others still run
 #   files that are not scripts (anything but .luau and .lua) are copied to the same path in compiled/
 #   compiled is made again on every run, so a script removed from scripts/ is removed from compiled/ too
 #
@@ -134,6 +137,20 @@ mkdir -p "$OUT"
 built=0
 failed=0
 
+# every build.bash under scripts/ runs before anything is built, so the files it writes are built too.
+# each one runs from its own folder, with no stdin. one that fails is reported and counted, and the others still run
+while IFS= read -r -d '' script; do
+	dir="${script%/*}"
+	rel="${script#"$SRC"/}"
+	echo "running $rel"
+	if (cd "$dir" && bash ./build.bash </dev/null); then
+		echo "$rel: done"
+	else
+		echo "FAILED: $rel" >&2
+		failed=$((failed + 1))
+	fi
+done < <(find "$SRC" -type f -name build.bash -print0 | sort -z)
+
 # single scripts at the top of scripts/: one output file each
 while IFS= read -r -d '' file; do
 	name="${file##*/}"
@@ -179,7 +196,7 @@ while IFS= read -r -d '' dir; do
 	done
 
 	if build_file "$main" "$OUT/$name.luau"; then
-		printf '%s/ -> %s.luau: %s -> %s bytes (modules joined:%s)\n' \
+		printf '%s/ -> %s.luau: %s -> %s bytes (modules in the folder, only the required ones are joined:%s)\n' \
 			"$name" "$name" "$before" "$(wc -c < "$OUT/$name.luau")" "${modules:- none}"
 		built=$((built + 1))
 	else
@@ -188,13 +205,13 @@ while IFS= read -r -d '' dir; do
 	fi
 done < <(find "$SRC" -mindepth 1 -maxdepth 1 -type d -print0 | sort -z)
 
-# files that are not scripts keep their path
+# files that are not scripts keep their path (build.bash files are run above, they are not copied)
 while IFS= read -r -d '' file; do
 	rel="${file#"$SRC"/}"
 	mkdir -p "$(dirname "$OUT/$rel")"
 	cp "$file" "$OUT/$rel"
 	echo "copied: $rel"
-done < <(find "$SRC" -type f ! -name '*.luau' ! -name '*.lua' -print0 | sort -z)
+done < <(find "$SRC" -type f ! -name '*.luau' ! -name '*.lua' ! -name build.bash -print0 | sort -z)
 
 echo "$built file(s) built into backups/compiled"
 

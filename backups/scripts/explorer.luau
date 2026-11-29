@@ -11836,7 +11836,7 @@ Main = (function()
 			local success, err = pcall(function()
 				loadstring(oldgame:HttpGet("https://raw.githubusercontent.com/infyiff/backup/refs/heads/main/konstant.lua"))()
 			end)
-
+			
 			return (success and decompile) or nil
 		end)())
 		env.isViableDecompileScript = function(obj)
@@ -11927,14 +11927,14 @@ Main = (function()
 		end
 		Main.RawAPI = rawAPI
 		api = jsonDecode(rawAPI)
-
+		
 		-- backup for kaboom
 		if not api then
 			rawAPI = oldgame:HttpGet("https://raw.githubusercontent.com/infyiff/backup/refs/heads/main/rbx_api.dat")
 			Main.RawAPI = rawAPI
 			api = jsonDecode(rawAPI)
 		end
-
+		
 		local classes,enums = {},{}
 		local categoryOrder,seenCategories = {},{}
 
