@@ -18,8 +18,13 @@ return {
 
 		-- PivotTo keeps the vehicle's rotation and does not push it out of what it touches
 		local vehicle = seat:FindFirstAncestorWhichIsA("Model")
-		if vehicle then
-			vehicle:PivotTo(targetRoot:GetPivot())
+
+		-- Workspace is a Model too, so a seat that is not in a model has no vehicle
+		if not vehicle or vehicle == workspace then
+			self:notify("vehiclegoto", "this seat is not part of a vehicle")
+			return
 		end
+
+		vehicle:PivotTo(targetRoot:GetPivot())
 	end
 }

@@ -75,5 +75,28 @@ return {
 		run = function(self)
 			stopLoop(self, "edgejump")
 		end
+	},
+	{
+		action = "bunnyhop|bhop",
+		description = "Keeps jumping as soon as you touch the ground",
+		run = function(self)
+			stopLoop(self, "bunnyhop")
+
+			local garbage = self:createGarbage("bunnyhop")
+			garbage.connection = self:connect(self.runService.Heartbeat, function()
+				local humanoid = self.playerService:getHumanoid()
+
+				if humanoid and humanoid.Health > 0 and humanoid.FloorMaterial ~= Enum.Material.Air then
+					humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+				end
+			end)
+		end
+	},
+	{
+		action = "unbunnyhop|unbhop",
+		description = "Disables bunnyhop",
+		run = function(self)
+			stopLoop(self, "bunnyhop")
+		end
 	}
 }

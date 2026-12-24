@@ -1,3 +1,37 @@
+local function enablePrompts(self): boolean
+	local garbage = self:collectGarbage("disabledPrompts")
+	if not garbage then return false end
+
+	garbage.connection:Disconnect()
+
+	for prompt in garbage.prompts do
+		if prompt.Parent then
+			prompt.Enabled = true
+		end
+	end
+
+	return true
+end
+
+local function disablePrompts(self)
+	-- only the prompts that were enabled are kept, so enablepp does not turn on one that the game keeps off
+	local garbage = self:createGarbage("disabledPrompts")
+	garbage.prompts = {}
+
+	local function disable(object: Instance)
+		if object:IsA("ProximityPrompt") and object.Enabled then
+			object.Enabled = false
+			garbage.prompts[object] = true
+		end
+	end
+
+	garbage.connection = self:connect(workspace.DescendantAdded, disable)
+
+	for _, object in workspace:GetDescendants() do
+		disable(object)
+	end
+end
+
 local function createLimitCommand(action: string, description: string, className: string)
 	return {
 		action = action,
@@ -34,10 +68,12 @@ return {
 				return
 			end
 			
-			if self:hasGarbage("instantpp") then
+			if self:isRunning("instantpp") then
 				self:notify("instant proximity prompts is already enabled")
 				return
 			end
+			
+			self:collectGarbage("instantpp")
 			
 			local garbage = self:createGarbage("instantpp")
 			garbage.connection = self:connect(self.proximityPromptService.PromptButtonHoldBegan, function(prompt)
@@ -52,6 +88,26 @@ return {
 			local garbage = self:collectGarbage("instantpp")
 			if garbage and garbage.connection then
 				garbage.connection:Disconnect()
+			end
+		end
+	},
+	{
+		client = true,
+		action = "disableproximityprompts|disablepp",
+		description = "Disables all proximity prompts, including new ones",
+		run = function(self)
+			enablePrompts(self)
+			disablePrompts(self)
+			self:notify("Proximity Prompts", "disabled")
+		end
+	},
+	{
+		client = true,
+		action = "enableproximityprompts|enablepp",
+		description = "Undoes disableproximityprompts",
+		run = function(self)
+			if enablePrompts(self) then
+				self:notify("Proximity Prompts", "enabled")
 			end
 		end
 	}

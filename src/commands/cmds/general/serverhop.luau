@@ -1,16 +1,16 @@
 -- serverhop teleports you to another public server of this game.
--- The server list comes from the Roblox servers API, so the executor needs an http request function.
+-- The server list comes from the Roblox servers API, through fetchService, so it works without a request function.
 
 local MAX_PAGES = 3
 
-local function fetchPage(request, placeId: number, cursor: string?)
-	local url = `https://games.roblox.com/v1/games/{placeId}/servers/Public?sortOrder=Asc&limit=100`
+local function fetchPage(self, placeId: number, cursor: string?)
+	local url = `https://games.roblox.com/v1/games/{placeId}/servers/Public?sortOrder=Desc&limit=100&excludeFullGames=true`
 	if cursor then
 		url = url .. "&cursor=" .. cursor
 	end
 
-	local response = request({ Url = url, Method = "GET" })
-	return game:GetService("HttpService"):JSONDecode(response.Body)
+	local body = self.fetchService.fetchUrl(url)
+	return body and self.robloxServices.HttpService:JSONDecode(body)
 end
 
 return {
@@ -18,9 +18,6 @@ return {
 		action = "serverhop|shop",
 		description = "Teleports you to a different server",
 		run = function(self)
-			local request = self:expectExploit("httprequest")
-			if not request then return end
-
 			self:notify("Serverhop", "looking for a server with free space...")
 
 			task.spawn(function()
@@ -28,11 +25,11 @@ return {
 				local cursor = nil
 
 				for _ = 1, MAX_PAGES do
-					local ok, page = pcall(fetchPage, request, game.PlaceId, cursor)
+					local ok, page = pcall(fetchPage, self, game.PlaceId, cursor)
 					if not ok or type(page) ~= "table" then break end
 
 					for _, server in page.data or {} do
-						if server.id ~= game.JobId and server.playing < server.maxPlayers then
+						if server.id ~= game.JobId and (server.playing or 0) < (server.maxPlayers or 0) then
 							table.insert(found, server.id)
 						end
 					end

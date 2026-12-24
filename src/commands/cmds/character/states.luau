@@ -1,8 +1,16 @@
+-- The state names, for the autocomplete of enablestate and disablestate
+local STATE_NAMES = {}
+for _, state in Enum.HumanoidStateType:GetEnumItems() do
+	table.insert(STATE_NAMES, state.Name)
+end
+
 local function startJumpLoop(self, garbageName: string, debounce: boolean)
-	if self:hasGarbage(garbageName) then
+	if self:isRunning(garbageName) then
 		self:notify(`{garbageName} is already enabled`)
 		return
 	end
+	
+	self:collectGarbage(garbageName)
 	
 	local garbage = self:createGarbage(garbageName)
 	garbage.connection = self:connect(self.robloxServices.UserInputService.JumpRequest, function()
@@ -69,7 +77,7 @@ return {
 	{
 		action = "enablestate",
 		description = "Enables a humanoid state (example: Jumping)",
-		args = { kind = "string", name = "state name" },
+		args = { kind = "string", name = "state name", options = STATE_NAMES },
 		run = function(self, args)
 			setHumanoidState(self, args:nextValue(), true)
 		end
@@ -77,7 +85,7 @@ return {
 	{
 		action = "disablestate",
 		description = "Disables a humanoid state (example: Jumping)",
-		args = { kind = "string", name = "state name" },
+		args = { kind = "string", name = "state name", options = STATE_NAMES },
 		run = function(self, args)
 			setHumanoidState(self, args:nextValue(), false)
 		end

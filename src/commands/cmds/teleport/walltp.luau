@@ -1,8 +1,11 @@
 local function stopWallTp(self)
 	local garbage = self:collectGarbage("walltp")
-	if garbage then
+	if not garbage then return end
+
+	if garbage.connection then
 		garbage.connection:Disconnect()
 	end
+	garbage.spawned:Disconnect()
 end
 
 return {
@@ -12,12 +15,9 @@ return {
 		run = function(self)
 			stopWallTp(self)
 
-			local character = self.playerService:getCharacter()
-			local torso = character and (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso"))
-			if not torso then return end
-
 			local garbage = self:createGarbage("walltp")
-			garbage.connection = self:connect(torso.Touched, function(hit)
+
+			local function onTouched(hit)
 				local root = self.playerService:getRootPart()
 				local humanoid = self.playerService:getHumanoid()
 				if not (root and humanoid and hit.Parent) then return end
@@ -31,7 +31,28 @@ return {
 				else
 					self.playerService:setRootCFrame(hit.CFrame * CFrame.new(look.X, hit.Size.Y / 2 + humanoid.HipHeight, look.Z))
 				end
+			end
+
+			local function watch(character: Model)
+				local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+				if torso then
+					garbage.connection = self:connect(torso.Touched, onTouched)
+				end
+			end
+
+			-- A new character has a new torso, so it keeps working after you respawn
+			garbage.spawned = self:connect(self.localPlayer.CharacterAdded, function(character)
+				character:WaitForChild("HumanoidRootPart", 10)
+				task.wait()
+				if self:getGarbage("walltp") == garbage then
+					watch(character)
+				end
 			end)
+
+			local character = self.playerService:getCharacter()
+			if character then
+				watch(character)
+			end
 		end
 	},
 	{

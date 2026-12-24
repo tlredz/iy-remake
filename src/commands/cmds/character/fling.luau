@@ -279,7 +279,7 @@ return {
 		action = "toggleantifling",
 		description = "Toggles antifling",
 		run = function(self)
-			self:run(if self:hasGarbage("antifling") then "unantifling" else "antifling")
+			self:run(if self:isRunning("antifling") then "unantifling" else "antifling")
 		end
 	},
 	{
@@ -297,7 +297,8 @@ return {
 		action = "antifling",
 		description = "Disables player collisions to prevent you from being flung",
 		run = function(self)
-			if self:hasGarbage("antifling") then return end
+			if self:isRunning("antifling") then return end
+			self:collectGarbage("antifling")
 
 			local garbage = self:createGarbage("antifling")
 			garbage.connection = self:connect(self.runService.Stepped, function()

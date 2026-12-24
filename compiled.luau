@@ -198,28 +198,35 @@ return d end a.d=function()local c=a.cache.d if not c then c={c=b()}a.cache.d=c 
 local b=a.b()
 local c=a.d()
 
-local d={}local e=function(
+local d={}
 
 
 
-e)
-if type(e)~="table"then return end
+local e=b.iyStoppedGarbages or setmetatable({},{__mode="k"})
+b.iyStoppedGarbages=e local f=function(
 
 
-if type(e.stop)=="function"then
-pcall(e.stop)
+
+f)
+if type(f)~="table"then return end
+
+e[f]=true
+
+
+if type(f.stop)=="function"then
+pcall(f.stop)
 end
 
-if e.running~=nil then
-e.running=false
+if f.running~=nil then
+f.running=false
 end
 
-if typeof(e.thread)=="thread"then
-pcall(task.cancel,e.thread)
+if typeof(f.thread)=="thread"then
+pcall(task.cancel,f.thread)
 end end
 
 
-d.init=function(f)
+d.init=function(g)
 if b.screenGui then
 b.screenGui:Destroy()
 c:log("destroyed old interface")
@@ -231,8 +238,8 @@ b.connectionService=nil
 c:log("cleaned old connections")
 end
 
-for g,h in b.iyGarbages or{}do
-e(h)
+for h,i in b.iyGarbages or{}do
+f(i)
 end
 
 c:log("finished cleanup!")end
@@ -791,9 +798,18 @@ return{
 action="discord|support|help",
 description="Invite to the Infinite Yield discord server.",
 run=function(b)
-b.executorEnv.setclipboard(b.config.links.discord)
+local c=b.config.links.discord
+local d=b.executorEnv.setclipboard
+
+if d then
+d(c)
+b:notify("Discord Invite",`copied to your clipboard\n{c}`)
+else
+b:notify("Discord Invite",c)
+end
 end
 }end a.w=function()local c=a.cache.w if not c then c={c=b()}a.cache.w=c end return c.c end end do local b=function()
+
 return{
 client=true,
 action="console",
@@ -949,77 +965,16 @@ description="Gives you info about the server",
 run=function(b)
 b.infiniteYield:createInfoMenu()
 end
-}end a.A=function()local c=a.cache.A if not c then c={c=b()}a.cache.A=c end return c.c end end do local b=function()
-local b={
-kind="boolean",
-name="copy",
-optional=true
-}local c=function(
-
-c, d, e)
-if e==false then
-c.executorEnv.setclipboard(d)
-else
-c:notify(d)
-end end
-
-
-return{
-{
-action="jobid",
-description="Copies the games JobId to your clipboard, or notify",
-args=b,
-run=function(d,e)
-local f=`roblox://placeId={game.PlaceId}&gameInstanceId={game.JobId}`
-c(d,f,e:nextValue())
-end
-},
-{
-action="placeid",
-description="Copies the current place id to your clipboard, or notify",
-args=b,
-run=function(d,e)
-c(d,tostring(game.PlaceId),e:nextValue())
-end
-},
-{
-action="gameid",
-description="Copies the current game id to your clipboard, or notify",
-args=b,
-run=function(d,e)
-c(d,tostring(game.GameId),e:nextValue())
-end
-},
-{
-action="copyplaceid",
-description="Copies the current place id to your clipboard",
-run=function(d)
-local e=d:expectExploit("setclipboard")
-if not e then return end
-
-e(tostring(game.PlaceId))
-d:notify("Copied","place id copied to your clipboard")
-end
-},
-{
-action="copygameid",
-description="Copies the current game id to your clipboard",
-run=function(d)
-local e=d:expectExploit("setclipboard")
-if not e then return end
-
-e(tostring(game.GameId))
-d:notify("Copied","game id copied to your clipboard")
-end
-}
-}end a.B=function()local c=a.cache.B if not c then c={c=b()}a.cache.B=c end return c.c end end do local b=function()local b=function(
-
+}end a.A=function()local c=a.cache.A if not c then c={c=b()}a.cache.A=c end return c.c end end do local b=function()local b=function(
 
 b)
 local c=game.CreatorId
 
 if game.CreatorType~=Enum.CreatorType.User then
-c=b.groupService:GetGroupInfoAsync(c).Owner.Id
+local d=b.groupService:GetGroupInfoAsync(c).Owner
+if not d then return nil end
+
+c=d.Id
 end
 
 return c end
@@ -1030,8 +985,13 @@ return{
 action="creatorid",
 description="Notifies the creator's ID. Its copy button copies the ID",
 run=function(c)
-local d=tostring(b(c))
+local d=b(c)
+if not d then
+c:notify("Creator Id","the group of this game has no owner")
+return
+end
 
+d=tostring(d)
 c:notify("Creator Id",`the OwnerId is '{d}'`,nil,{copy=true,copyText=d})
 end
 },
@@ -1041,46 +1001,86 @@ action="setcreatorid|setascreator",
 description="Sets your userid to the creators ID",
 run=function(c,d)
 local e=b(c)
+if not e then
+c:notify("Set ID","the group of this game has no owner")
+return
+end
+
 c.localPlayer.UserId=e
 c:notify("Set ID",`Set UserId to '{e}'`)
 end
 }
-}end a.C=function()local c=a.cache.C if not c then c={c=b()}a.cache.C=c end return c.c end end do local b=function()
+}end a.B=function()local c=a.cache.B if not c then c={c=b()}a.cache.B=c end return c.c end end do local b=function()
 
 return{
 action="rejoin|rj",
 description="Makes you rejoin the game",
 run=function(b)
-b.playerService:teleportToJobId(game.JobId)
-end
-}end a.D=function()local c=a.cache.D if not c then c={c=b()}a.cache.D=c end return c.c end end do local b=function()
-return{
-action="autorejoin|autorj",
-description="Automatically rejoins the server if you get kicked/disconnected",
-run=function(b)
-if b.privateEnv.autoRejoinConn then
-b:notify("auto rejoin is already enabled")
+
+if#b.players:GetPlayers()<=1 then
+b.localPlayer:Kick("\nRejoining...")
+task.wait(0.3)
+b.teleportService:Teleport(game.PlaceId,b.localPlayer)
 return
 end
 
-b.privateEnv.autoRejoinConn=b:connect(b.guiService.ErrorMessageChanged,function()
-b:run("rejoin")
-end)
+b.playerService:teleportToJobId(game.JobId)
 end
-}end a.E=function()local c=a.cache.E if not c then c={c=b()}a.cache.E=c end return c.c end end do local b=function()
+}end a.C=function()local c=a.cache.C if not c then c={c=b()}a.cache.C=c end return c.c end end do local b=function()
+
+local b=5
+
+return{
+{
+action="autorejoin|autorj",
+description="Automatically rejoins the server if you get kicked/disconnected",
+run=function(c)
+if c:isRunning("autorejoin")then
+c:notify("Auto Rejoin","already enabled")
+return
+end
+
+c:collectGarbage("autorejoin")
+
+local d=c:createGarbage("autorejoin")
+local e=-math.huge
+
+d.connection=c:connect(c.guiService.ErrorMessageChanged,function()
+if os.clock()-e<b then return end
+
+e=os.clock()
+c:run("rejoin")
+end)
+
+c:notify("Auto Rejoin","enabled")
+end
+},
+{
+action="unautorejoin|unautorj",
+description="Disables autorejoin",
+run=function(c)
+local d=c:collectGarbage("autorejoin")
+if not d then return end
+
+d.connection:Disconnect()
+c:notify("Auto Rejoin","disabled")
+end
+}
+}end a.D=function()local c=a.cache.D if not c then c={c=b()}a.cache.D=c end return c.c end end do local b=function()
+
 
 
 
 local b=3 local c=function(
 
 c, d, e)
-local f=`https://games.roblox.com/v1/games/{d}/servers/Public?sortOrder=Asc&limit=100`
+local f=`https://games.roblox.com/v1/games/{d}/servers/Public?sortOrder=Desc&limit=100&excludeFullGames=true`
 if e then
 f=f.."&cursor="..e
 end
 
-local g=c({Url=f,Method="GET"})
-return game:GetService("HttpService"):JSONDecode(g.Body)end
+local g=c.fetchService.fetchUrl(f)
+return g and c.robloxServices.HttpService:JSONDecode(g)end
 
 
 return{
@@ -1088,39 +1088,36 @@ return{
 action="serverhop|shop",
 description="Teleports you to a different server",
 run=function(d)
-local e=d:expectExploit("httprequest")
-if not e then return end
-
 d:notify("Serverhop","looking for a server with free space...")
 
 task.spawn(function()
-local f={}
-local g
+local e={}
+local f
 
-for h=1,b do
-local i,j=pcall(c,e,game.PlaceId,g)
-if not i or type(j)~="table"then break end
+for g=1,b do
+local h,i=pcall(c,d,game.PlaceId,f)
+if not h or type(i)~="table"then break end
 
-for k,l in j.data or{}do
-if l.id~=game.JobId and l.playing<l.maxPlayers then
-table.insert(f,l.id)
+for j,k in i.data or{}do
+if k.id~=game.JobId and(k.playing or 0)<(k.maxPlayers or 0)then
+table.insert(e,k.id)
 end
 end
 
-g=j.nextPageCursor
-if not g then break end
+f=i.nextPageCursor
+if not f then break end
 end
 
-if#f==0 then
+if#e==0 then
 d:notify("Serverhop","no other server with free space was found")
 return
 end
 
-d.playerService:teleportToJobId(f[math.random(1,#f)])
+d.playerService:teleportToJobId(e[math.random(1,#e)])
 end)
 end
 }
-}end a.F=function()local c=a.cache.F if not c then c={c=b()}a.cache.F=c end return c.c end end do local b=function()
+}end a.E=function()local c=a.cache.E if not c then c={c=b()}a.cache.E=c end return c.c end end do local b=function()
 
 return{
 action="selfkick|kickmyself",
@@ -1134,9 +1131,8 @@ run=function(b,c)
 local d=c:nextValue()
 b.localPlayer:Kick(d)
 end
-}end a.G=function()local c=a.cache.G if not c then c={c=b()}a.cache.G=c end return c.c end end do local b=function()
+}end a.F=function()local c=a.cache.F if not c then c={c=b()}a.cache.F=c end return c.c end end do local b=function()
 local b=tostring(game.PlaceId)
-local c=tostring(game.JobId)
 
 return{
 {
@@ -1147,18 +1143,17 @@ kind="number",
 name="place id",
 options={b}
 },
-run=function(d,e)
-d.teleportService:Teleport(e:nextValue())
+run=function(c,d)
+c.teleportService:Teleport(d:nextValue())
 end
 },
 {
-action="teleportjobid|tpjobid",
+action="teleportjobid|tpjobid|joinjobid|jjid|jid",
 description="Joins a game by jobid",
 args={
 {
 kind="string",
-name="job id",
-options={c}
+name="job id"
 },
 {
 kind="number",
@@ -1167,48 +1162,48 @@ options={b},
 optional=true
 }
 },
-run=function(d,e)
-local f=e:nextValue()or game.JobId
-local g=e:nextValue()or game.PlaceId
+run=function(c,d)
+local e=d:nextValue()or game.JobId
+local f=d:nextValue()or game.PlaceId
 
-d.playerService:teleportToJobId(f,g)
+c.playerService:teleportToJobId(e,f)
 end
 }
-}end a.H=function()local c=a.cache.H if not c then c={c=b()}a.cache.H=c end return c.c end end do local b=function()
+}end a.G=function()local c=a.cache.G if not c then c={c=b()}a.cache.G=c end return c.c end end do local b=function()
 return{
 client=true,
 action="antiafk|antiidle",
 description="Prevents the game from kicking you for being idle/afk",
 run=function(b)
-local c=b.executorEnv.getconnections
-local d=b.privateEnv
-
-if d.enabledAntiAfk then
+if b:isRunning("antiafk")then
 b:notify("anti AFK is already enabled")
 return
 end
 
-d.enabledAntiAfk=true
+b:collectGarbage("antiafk")
 
-if not c then
-b.localPlayer.Idled:Connect(function()
-b.virtualUser:CaptureController()
-b.virtualUser:ClickButton2(Vector2.new())
+local c=b.executorEnv.getconnections
+if c then
+for d,e in c(b.localPlayer.Idled)do
+pcall(function()
+e:Disable()
 end)
-return
+end
 end
 
-for e,f in c(b.localPlayer.Idled)do
-local g=f.Disconnect or f.Disable
 
-if g then
-g(f)
-end
-end
+local d=b.robloxServices.VirtualUser
+
+local e=b:createGarbage("antiafk")
+e.connection=b:connect(b.localPlayer.Idled,function()
+d:CaptureController()
+d:ClickButton2(Vector2.zero)
+end)
 
 b:notify("anti AFK is now enabled")
 end
-}end a.I=function()local c=a.cache.I if not c then c={c=b()}a.cache.I=c end return c.c end end do local b=function()
+}end a.H=function()local c=a.cache.H if not c then c={c=b()}a.cache.H=c end return c.c end end do local b=function()
+
 return{
 client=true,
 action="datalimit",
@@ -1218,7 +1213,7 @@ run=function(b,c)
 local d=c:nextValue()
 b.networkClient:SetOutgoingKBPSLimit(d)
 end
-}end a.J=function()local c=a.cache.J if not c then c={c=b()}a.cache.J=c end return c.c end end do local b=function()
+}end a.I=function()local c=a.cache.I if not c then c={c=b()}a.cache.I=c end return c.c end end do local b=function()
 return{
 client=true,
 action="replicationlag|backtrack",
@@ -1227,8 +1222,11 @@ args={kind="number"},
 run=function(b,c)
 b.gameNetworkSettings.IncomingReplicationLag=c:nextValue()
 end
-}end a.K=function()local c=a.cache.K if not c then c={c=b()}a.cache.K=c end return c.c end end do local b=function()
+}end a.J=function()local c=a.cache.J if not c then c={c=b()}a.cache.J=c end return c.c end end do local b=function()
+local b=1000
+
 return{
+{
 client=true,
 action="setfpscap|fpscap|maxfps",
 description="limits your FPS",
@@ -1237,20 +1235,32 @@ kind="number",
 min=1,
 max=10000
 },
-run=function(b,c)
-local d=c:nextValue()
-b.executorEnv.setfpscap(d)
+run=function(c,d)
+local e=d:nextValue()
+c.executorEnv.setfpscap(e)
 end
-}end a.L=function()local c=a.cache.L if not c then c={c=b()}a.cache.L=c end return c.c end end do local b=function()local b=function(
+},
+{
+client=true,
+action="removefpscap|unfpscap",
+description="Removes the FPS limit",
+run=function(c)
+c.executorEnv.setfpscap(b)
+end
+}
+}end a.K=function()local c=a.cache.K if not c then c={c=b()}a.cache.K=c end return c.c end end do local b=function()local b=function(
+
+
 b)
 if not b:IsA("PackageLink")then return end
 
-if b.Parent:FindFirstChild("ADpart")then
-b.Parent:Destroy()
-end
+local c=b.Parent
+if not c then return end
 
-if b.Parent:FindFirstChild("AdGuiAdornee")then
-b.Parent.Parent:Destroy()
+if c:FindFirstChild("AdGuiAdornee")and c.Parent and c.Parent~=workspace then
+c.Parent:Destroy()
+elseif c:FindFirstChild("ADpart")or c:FindFirstChild("AdGuiAdornee")then
+c:Destroy()
 end end
 
 
@@ -1259,17 +1269,24 @@ client=true,
 action="removeads|adblock",
 description="Automatically removes ad billboards",
 run=function(c)
-if c.privateEnv.adBlockConn then return end
-
-for d,e in workspace:GetDescendants()do
-b(e)
+if c:isRunning("removeads")then
+c:notify("Remove Ads","already enabled")
+return
 end
 
-c.privateEnv.adBlockConn=c:connect(workspace.DescendantAdded,function(d)
-task.defer(b,d)
+c:collectGarbage("removeads")
+
+local d=c:createGarbage("removeads")
+d.connection=c:connect(workspace.DescendantAdded,function(e)
+task.defer(b,e)
 end)
+
+for e,f in workspace:GetDescendants()do
+b(f)
 end
-}end a.M=function()local c=a.cache.M if not c then c={c=b()}a.cache.M=c end return c.c end end do local b=function()
+end
+}end a.L=function()local c=a.cache.L if not c then c={c=b()}a.cache.L=c end return c.c end end do local b=function()
+
 
 
 return{
@@ -1293,7 +1310,7 @@ end
 end)
 end
 }
-}end a.N=function()local c=a.cache.N if not c then c={c=b()}a.cache.N=c end return c.c end end do local b=function()
+}end a.M=function()local c=a.cache.M if not c then c={c=b()}a.cache.M=c end return c.c end end do local b=function()
 
 return{
 action="clearerror",
@@ -1301,7 +1318,7 @@ description="Clears the annoying box and blur when a game kicks you",
 run=function(b)
 b.guiService:ClearError()
 end
-}end a.O=function()local c=a.cache.O if not c then c={c=b()}a.cache.O=c end return c.c end end do local b=function()
+}end a.N=function()local c=a.cache.N if not c then c={c=b()}a.cache.N=c end return c.c end end do local b=function()
 
 local b="CoreScripts/NetworkPause"local c=function(
 
@@ -1347,7 +1364,7 @@ run=function(d)
 c(d)
 end
 }
-}end a.P=function()local c=a.cache.P if not c then c={c=b()}a.cache.P=c end return c.c end end do local b=function()
+}end a.O=function()local c=a.cache.O if not c then c={c=b()}a.cache.O=c end return c.c end end do local b=function()
 
 return{
 client=true,
@@ -1397,7 +1414,7 @@ end)
 b.privateEnv.clientAntiTeleport=true
 b:notify("Client AntiTP","Client anti teleport is now active (only effective on localscript teleport)")
 end
-}end a.Q=function()local c=a.cache.Q if not c then c={c=b()}a.cache.Q=c end return c.c end end do local b=function()
+}end a.P=function()local c=a.cache.P if not c then c={c=b()}a.cache.P=c end return c.c end end do local b=function()
 
 return{
 client=true,
@@ -1415,7 +1432,7 @@ end
 b.storage.settings:setValue("allowRejoin",d)
 b:notify("Client AntiTP",`Scripts now {d and"may"or"may not"} make you rejoin the server`)
 end
-}end a.R=function()local c=a.cache.R if not c then c={c=b()}a.cache.R=c end return c.c end end do local b=function()
+}end a.Q=function()local c=a.cache.Q if not c then c={c=b()}a.cache.Q=c end return c.c end end do local b=function()
 
 return{
 action="cancelteleport|canceltp",
@@ -1424,7 +1441,7 @@ run=function(b)
 b.playerService:cancelTween()
 b.teleportService:TeleportCancel()
 end
-}end a.S=function()local c=a.cache.S if not c then c={c=b()}a.cache.S=c end return c.c end end do local b=function()
+}end a.R=function()local c=a.cache.R if not c then c={c=b()}a.cache.R=c end return c.c end end do local b=function()
 
 return{
 client=true,
@@ -1435,10 +1452,157 @@ kind="number",
 clamp={0,10}
 },
 run=function(b,c)
-local d=1/c:nextValue()
+local d=c:nextValue()/10
 b.userGameSettings.MasterVolume=d
 end
+}end a.S=function()local c=a.cache.S if not c then c={c=b()}a.cache.S=c end return c.c end end do local b=function()
+
+
+local b="Sounds"local c=function(
+
+c, d)
+return d:IsA("Sound")and not d:IsDescendantOf(c.coreGui)end local d=function(
+
+
+d)
+for e,f in game:GetDescendants()do
+if c(d,f)then
+f:Destroy()
+end
+end end local e=function(
+
+
+e)
+local f=e:collectGarbage("loopkillsounds")
+if not f then return false end
+
+f.connection:Disconnect()
+return true end
+
+
+return{
+{
+client=true,
+action="pausesounds|stopsounds",
+description="Pauses every sound that is playing (playsounds resumes them)",
+run=function(f)
+
+local g=f:registerGarbage("pausedSounds")
+local h=0
+
+for i,j in game:GetDescendants()do
+if c(f,j)and j.IsPlaying then
+j:Pause()
+g[j]=true
+h=h+1
+end
+end
+
+f:notify(b,`paused {h} sound(s)`)
+end
+},
+{
+client=true,
+action="playsounds|resumesounds",
+description="Resumes the sounds paused by pausesounds",
+run=function(f)
+local g=f:collectGarbage("pausedSounds")
+local h=0
+
+for i in g or{}do
+if i.Parent then
+i:Resume()
+h=h+1
+end
+end
+
+f:notify(b,if h>0 then`resumed {h} sound(s)`else"there are no paused sounds")
+end
+},
+{
+client=true,
+action="killsounds|destroysounds|nosounds",
+description="Deletes every sound of the game (cannot be undone)",
+run=function(f)
+d(f)
+end
+},
+{
+client=true,
+action="loopkillsounds|lksounds",
+description="Deletes every sound of the game, including new ones",
+run=function(f)
+e(f)
+
+local g=f:createGarbage("loopkillsounds")
+g.connection=f:connect(game.DescendantAdded,function(h)
+if c(f,h)then
+
+task.defer(h.Destroy,h)
+end
+end)
+
+d(f)
+f:notify(b,"deleting every sound")
+end
+},
+{
+client=true,
+action="unloopkillsounds|unlksounds",
+description="Disables loopkillsounds",
+run=function(f)
+if e(f)then
+f:notify(b,"new sounds are not deleted anymore")
+end
+end
+}
 }end a.T=function()local c=a.cache.T if not c then c={c=b()}a.cache.T=c end return c.c end end do local b=function()
+
+local b=a.j()
+
+local c="Save Logs"
+local d=`{b.privateFolder}/console-logs`local e=function(
+
+e)
+local f=e.messageType.Name:gsub("Message","")
+return`{os.date("%H:%M:%S",e.timestamp)} [{f}] {e.message}`end
+
+
+return{
+client=true,
+action="savelogs|saveclogs|saveconsolelogs",
+description="Saves everything in the Roblox console to a file",
+run=function(f)
+local g=f:expectExploit("writefile")
+if not g then return end
+
+local h={}
+for i,j in f.robloxServices.LogService:GetLogHistory()do
+table.insert(h,e(j))
+end
+
+if#h==0 then
+f:notify(c,"the console is empty")
+return
+end
+
+local i=f.executorEnv.makefolder
+if i then
+pcall(i,b.privateFolder)
+pcall(i,d)
+end
+
+local j=`{d}/{game.PlaceId}-{os.time()}.txt`
+local k,l=pcall(g,j,table.concat(h,"\n"))
+
+if k then
+f:notify(c,`saved {#h} line(s) to {j}`)
+else
+f:notify(c,`could not save the file: {tostring(l)}`)
+end
+end
+}end a.U=function()local c=a.cache.U if not c then c={c=b()}a.cache.U=c end return c.c end end do local b=function()
+
 local b={
 BasePart={
 CastShadow=false,
@@ -1472,67 +1636,128 @@ local c={
 "Smoke",
 "Fire",
 "Beam"
-}local d=function(
+}
 
-d)
-local e=workspace:FindFirstChildWhichIsA("Terrain")
-local f=d.rbxServices.Lighting
+local d={
+WaterWaveSize=0,
+WaterWaveSpeed=0,
+WaterReflectance=0,
+WaterTransparency=1
+}
 
-e.WaterWaveSize=0
-e.WaterWaveSpeed=0
-e.WaterReflectance=0
-e.WaterTransparency=1
+local e={
+GlobalShadows=false,
+FogEnd=9e9,
+FogStart=9e9
+}local f=function(
 
-f.GlobalShadows=false
-f.FogEnd=9e9
-f.FogStart=9e9
 
-d.gameSettings.Rendering.QualityLevel=1
+f, g, h)
+local i=f[g]or{}
+f[g]=i
 
-for g,h in game:GetDescendants()do
-for i,j in b do
-if not h:IsA(i)then continue end
-for k,l in j do
-h[k]=l
+for j,k in h do
+if i[j]==nil then
+i[j]=g[j]
 end
-end
-end
+g[j]=k
+end end local g=function(
 
-d:connect(workspace.DescendantAdded,function(g)
+
+g)
 if g:IsA("BasePart")then
-BasePart.CastShadow=false
+g.CastShadow=false
+g.Material=Enum.Material.Plastic
 return
 end
 
 for h,i in c do
-if not g:IsA(i)then continue end
-
-task.defer(function()
-g:Destroy()
-end)
-end
-end)end
-
-
-return{
-client=true,
-action="antilag|boostfps|lowgraphics",
-description="Lowers game quality to boost FPS",
-run=function(e)
-if e.privateEnv.antiLagEnabled then
-e:notify("anti lag is already enabled")
+if g:IsA(i)then
+task.defer(g.Destroy,g)
 return
 end
+end end local h=function(
 
-e.privateEnv.antiLagEnabled=true
-d(e)
+
+h, i)
+local j=i.saved
+local k=workspace:FindFirstChildWhichIsA("Terrain")
+
+if k then
+f(j,k,d)
 end
-}end a.U=function()local c=a.cache.U if not c then c={c=b()}a.cache.U=c end return c.c end end do local b=function()
+
+f(j,h.rbxServices.Lighting,e)
+f(j,h.gameSettings.Rendering,{QualityLevel=Enum.QualityLevel.Level01})
+
+for l,m in game:GetDescendants()do
+for n,o in b do
+if not m:IsA(n)then continue end
+
+
+if n=="PostEffect"then
+f(j,m,o)
+continue
+end
+
+for p,q in o do
+m[p]=q
+end
+end
+end
+
+i.connection=h:connect(workspace.DescendantAdded,g)end
+
+
 return{
 {
 client=true,
+action="antilag|boostfps|lowgraphics",
+description="Lowers game quality to boost FPS",
+run=function(i)
+
+local j=i:registerGarbage("antilag")
+j.saved=j.saved or{}
+
+if j.connection then
+j.connection:Disconnect()
+end
+
+h(i,j)
+end
+},
+{
+client=true,
+action="unantilag|unboostfps|unlowgraphics|highgraphics",
+description="Turns antilag off and restores lighting, water, effects and quality (materials and textures only come back after rejoining)",
+run=function(i)
+local j=i:collectGarbage("antilag")
+if not j then
+i:notify("Antilag","it is not enabled")
+return
+end
+
+j.connection:Disconnect()
+
+for k,l in j.saved do
+for m,n in l do
+pcall(function()
+k[m]=n
+end)
+end
+end
+
+i:notify("Antilag","disabled. Rejoin to get materials and textures back")
+end
+}
+}end a.V=function()local c=a.cache.V if not c then c={c=b()}a.cache.V=c end return c.c end end do local b=function()
+
+return{
+{
+client=true,
+platform="PC",
 action="record|rec",
-description="Starts Roblox recorder",
+description="Starts Roblox recorder (PC)",
 run=function(b)
 b.coreGui:ToggleRecording()
 end
@@ -1547,13 +1772,14 @@ end
 },
 {
 client=true,
+platform="PC",
 action="togglefullscreen|togglefs",
-description="Toggles fullscreen",
+description="Toggles fullscreen (PC)",
 run=function(b)
 b.guiService:ToggleFullscreen()
 end
 }
-}end a.V=function()local c=a.cache.V if not c then c={c=b()}a.cache.V=c end return c.c end end do local b=function()
+}end a.W=function()local c=a.cache.W if not c then c={c=b()}a.cache.W=c end return c.c end end do local b=function()
 local b={}
 b.__index=b
 
@@ -1589,8 +1815,8 @@ index=1
 },b)end
 
 
-return b end a.W=function()local c=a.cache.W if not c then c={c=b()}a.cache.W=c end return c.c end end do local b=function()
-local b=a.W()
+return b end a.X=function()local c=a.cache.X if not c then c={c=b()}a.cache.X=c end return c.c end end do local b=function()
+local b=a.X()
 
 return{
 action="lastcommand|lastcmd",
@@ -1604,16 +1830,16 @@ end
 
 c:run(d.name,b.new(d.args),true)
 end
-}end a.X=function()local c=a.cache.X if not c then c={c=b()}a.cache.X=c end return c.c end end do local b=function()
+}end a.Y=function()local c=a.cache.Y if not c then c={c=b()}a.cache.Y=c end return c.c end end do local b=function()
 
 return{
 action="notifyping|ping",
 description="Notify yourself your ping",
 run=function(b)
-local c=b.localPlayer:GetNetworkPing()
-b:notify("Ping",`{math.round(c*1000)}ms`)
+local c=math.round(b.localPlayer:GetNetworkPing()*1000)
+b:notify("Ping",`{c}ms`)
 end
-}end a.Y=function()local c=a.cache.Y if not c then c={c=b()}a.cache.Y=c end return c.c end end do local b=function()
+}end a.Z=function()local c=a.cache.Z if not c then c={c=b()}a.cache.Z=c end return c.c end end do local b=function()
 return{
 {
 client=true,
@@ -1631,25 +1857,34 @@ run=function(b)
 b.runService:Set3dRenderingEnabled(true)
 end
 }
-}end a.Z=function()local c=a.cache.Z if not c then c={c=b()}a.cache.Z=c end return c.c end end do local b=function()
+}end a._=function()local c=a.cache._ if not c then c={c=b()}a.cache._=c end return c.c end end do local b=function()local b=function(
+
+b, c)
+local d=b:expectExploit("sethiddenproperty")
+if d then
+d(b.rbxServices.MaterialService,"Use2022Materials",c)
+end end
+
+
 return{
 {
 client=true,
 action="use2022materials|2022materials",
 description="Enables 2022 material textures",
-run=function(b)
-b.rbxServices.MaterialService.Use2022Materials=true
+run=function(c)
+b(c,true)
 end
 },
 {
 client=true,
 action="unuse2022materials|un2022materials",
 description="Disables 2022 material textures",
-run=function(b)
-b.rbxServices.MaterialService.Use2022Materials=false
+run=function(c)
+b(c,false)
 end
 }
-}end a._=function()local c=a.cache._ if not c then c={c=b()}a.cache._=c end return c.c end end do local b=function()
+}end a.aa=function()local c=a.cache.aa if not c then c={c=b()}a.cache.aa=c end return c.c end end do local b=function()
+
 local b={
 [Enum.KeyCode.Comma]=-1,
 [Enum.KeyCode.Period]=1,
@@ -1658,11 +1893,17 @@ local b={
 return{
 {
 client=true,
+platform="PC",
 action="alignmentkeys",
-description="Enables the left and right alignment keys (comma and period)",
+description="Enables the left and right alignment keys (comma and period) (PC)",
 run=function(c)
+if c:isRunning("alignmentkeys")then
+c:notify("Alignment Keys","already enabled")
+return
+end
+
+c:run("unalignmentkeys")
 local d=c:createGarbage("alignmentkeys")
-if not d then return end
 
 d.akConn=c:connect(c.robloxServices.UserInputService.InputBegan,function(e,f)
 if f then return end
@@ -1695,7 +1936,7 @@ end
 d.akConn:Disconnect()
 end
 }
-}end a.aa=function()local c=a.cache.aa if not c then c={c=b()}a.cache.aa=c end return c.c end end do local b=function()local b=function(
+}end a.ab=function()local c=a.cache.ab if not c then c={c=b()}a.cache.ab=c end return c.c end end do local b=function()local b=function(
 b, c)
 local d=b.localPlayer.PlayerScripts
 local e=d.PlayerModule.CameraModule.MouseLockController
@@ -1712,8 +1953,9 @@ f.Value=c end
 return{
 {
 client=true,
+platform="PC",
 action="ctrllock",
-description="Binds Shiftlock to LeftControl",
+description="Binds Shiftlock to LeftControl (PC)",
 run=function(c)
 b(c,"LeftControl")
 end
@@ -1726,16 +1968,7 @@ run=function(c)
 b(c,"LeftShift")
 end
 }
-}end a.ab=function()local c=a.cache.ab if not c then c={c=b()}a.cache.ab=c end return c.c end end do local b=function()
-return{
-action="exit|shutdown|leave",
-description="Kills roblox process",
-run=function()
-game:shutdown()
-end
 }end a.ac=function()local c=a.cache.ac if not c then c={c=b()}a.cache.ac=c end return c.c end end do local b=function()
-
-
 return{
 action="breakloops|break",
 description="Stops any cmd loops (100^1^cmd)",
@@ -1743,12 +1976,50 @@ run=function(b)
 b.loopService:stop()
 end
 }end a.ad=function()local c=a.cache.ad if not c then c={c=b()}a.cache.ad=c end return c.c end end do local b=function()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 return{
-action="notifyjobid",
-description="Notifies the JobId and PlaceId of the current server. Its copy button copies them",
-run=function(b)
-b:notify("JobId / PlaceId",`{game.JobId} / {game.PlaceId}`,nil,{copy=true})
-end
+{
+action="jobid|notifyjobid|copyjobid",
+description="Shows the current 'JobId'",
+run=function(b)b:notify("Job ID",game.JobId,{copy=true})end
+},
+{
+action="placeid|notifyplaceid|copyplaceid",
+description="Shows the current 'PlaceId'",
+run=function(b)b:notify("Place ID",game.PlaceId,{copy=true})end
+},
+{
+action="gameid|notifygameid|copygameid",
+description="Shows the current 'GameId'",
+run=function(b)b:notify("Game ID",game.GameId,{copy=true})end
+},
+{
+action="exit|shutdown|leave",
+description="Kills roblox process",
+run=function()game:shutdown()end
+}
 }end a.ae=function()local c=a.cache.ae if not c then c={c=b()}a.cache.ae=c end return c.c end end do local b=function()
 
 local b=a.f()
@@ -2385,56 +2656,186 @@ return z(B)
 end,
 })end a.ag=function()local c=a.cache.ag if not c then c={c=b()}a.cache.ag=c end return c.c end end do local b=function()
 
-local b=a.ag()
+local b=a.ag()local c=function(
 
+c)
+return b(c:nextValue())end local d=function(
+
+
+d, e)
+local f=#d==1
+
+local g={}
+for h,i in d do
+local j=(i)[e]
+table.insert(g,if f then tostring(j)else`@{i.Name}: {j}`)
+end
+return table.concat(g,"\n")end local e=function(
+
+
+e, f)
+local g={}
+for h,i in e do
+table.insert(g,tostring((i)[f]))
+end
+return table.concat(g,", ")end local f=function(
+
+
+f)
 return{
 {
-action="copyid|copyuserid",
-description="Copies a player's user ID to your clipboard",
+action=f.notifyAction,
+description=`Notifies a player's {f.label}`,
 args={kind="player",optional=true},
-run=function(c,d)
-for e,f in b(d:nextValue())do
-c.executorEnv.setclipboard(tostring(f.UserId))
-end
-end
+run=function(g,h)
+local i=c(h)
+if#i==0 then return end
+
+g:notify(f.title,d(i,f.property),{copy=true})
+end,
 },
 {
-action="appearanceid|aid",
-description="Notifies a player's character appearance ID",
+action=f.copyAction,
+description=`Copies a player's {f.label} to your clipboard`,
 args={kind="player",optional=true},
-run=function(c,d)
-for e,f in b(d:nextValue())do
-c:notify("Appearance ID",tostring(f.CharacterAppearanceId),nil,{copy=true})
-end
-end
+run=function(g,h)
+local i=g:expectExploit("setclipboard")
+if i==nil then return end
+
+local j=c(h)
+if#j==0 then return end
+
+i(e(j,f.property))
+g:notify("Copied ID",`Copied {f.label} to clipboard`)
+end,
 },
-{
-action="copyappearanceid|caid",
-description="Copies a player's character appearance ID to your clipboard",
-args={kind="player",optional=true},
-run=function(c,d)
-for e,f in b(d:nextValue())do
-c.executorEnv.setclipboard(tostring(f.CharacterAppearanceId))
-end
-end
-},
-{
+}end
+
+
+local g=f({
+title="User ID",
+label="user ID",
+property="UserId",
+notifyAction="userid|notifyuserid",
+copyAction="copyuserid|copyid",
+})
+
+local h=f({
+title="Appearance ID",
+label="character appearance ID",
+property="CharacterAppearanceId",
+notifyAction="appearanceid|aid",
+copyAction="copyappearanceid|caid",
+})
+
+local i={
 action="copycreatorid|copycreator",
 description="Copies the game creator's user ID to your clipboard",
-run=function(c)
-local d=game.CreatorId
+run=function(i)
+local j=i:expectExploit("setclipboard")
+if j==nil then return end
 
+local k=game.CreatorId
 if game.CreatorType==Enum.CreatorType.Group then
-d=c.groupService:GetGroupInfoAsync(d).Owner.Id
+local l=i.groupService:GetGroupInfoAsync(k).Owner
+if not l then
+i:notify("Copied ID","the group of this game has no owner")
+return
+end
+
+k=l.Id
 elseif game.CreatorType~=Enum.CreatorType.User then
 return
 end
 
-c.executorEnv.setclipboard(tostring(d))
-c:notify("Copied ID","Copied creator ID to clipboard")
+j(tostring(k))
+i:notify("Copied ID","Copied creator ID to clipboard")
+end,
+}
+
+return{
+g[1],
+g[2],
+h[1],
+h[2],
+i,
+}end a.ah=function()local c=a.cache.ah if not c then c={c=b()}a.cache.ah=c end return c.c end end do local b=function()
+local b=a.ag()
+
+local c=86400
+local d="https://users.roblox.com/v1/users/"local e=function(
+
+e, f)
+local g=e.executorEnv.httprequest
+
+if g then
+local h,i=pcall(function()
+local h=g({Url=d..tostring(f.UserId),Method="GET"})
+return e.robloxServices.HttpService:JSONDecode(h.Body).created
+end)
+
+if h and type(i)=="string"then
+return i:sub(1,10)
+end
+end
+
+return"~"..os.date("!%Y-%m-%d",os.time()-f.AccountAge*c)end
+
+
+return{
+{
+action="inspect|examine",
+description="Opens InspectMenu for a certain player",
+args={kind="player"},
+run=function(f,g)
+local h=b(g:nextValue())[1]
+if not h then return end
+
+f.guiService:InspectPlayerFromUserId(h.UserId)
+end
+},
+{
+action="age|playerage",
+description="Tells you the age of a player",
+args={
+kind="player",
+optional=true
+},
+run=function(f,g)
+for h,i in b(g:nextValue())do
+f:notify("Account age",`{i.Name}'s account is {i.AccountAge} day(s) old`)
+end
+end
+},
+{
+action="joindate|jd",
+description="Tells you the date the player joined Roblox",
+args={
+kind="player",
+optional=true
+},
+run=function(f,g)
+for h,i in b(g:nextValue())do
+f:notify("Join date",`{i.Name} joined Roblox on {e(f,i)}`)
+end
+end
+},
+{
+action="copyname|copyuser",
+description="Copies a players full username to your clipboard",
+args={kind="player"},
+run=function(f,g)
+local h=f:expectExploit("setclipboard")
+if not h then return end
+
+local i=b(g:nextValue())[1]
+if not i then return end
+
+h(i.Name)
+f:notify("Copy name",`copied {i.Name}`)
 end
 }
-}end a.ah=function()local c=a.cache.ah if not c then c={c=b()}a.cache.ah=c end return c.c end end do local b=function()
+}end a.ai=function()local c=a.cache.ai if not c then c={c=b()}a.cache.ai=c end return c.c end end do local b=function()
 
 return{
 client=true,
@@ -2451,7 +2852,7 @@ if not d then
 b:notify("Invite Prompt","could not open the invite prompt: "..tostring(e))
 end
 end
-}end a.ai=function()local c=a.cache.ai if not c then c={c=b()}a.cache.ai=c end return c.c end end do local b=function()
+}end a.aj=function()local c=a.cache.aj if not c then c={c=b()}a.cache.aj=c end return c.c end end do local b=function()
 
 local b={inventory=
 Enum.CoreGuiType.Backpack,leaderboard=
@@ -2461,17 +2862,24 @@ Enum.CoreGuiType.EmotesMenu
 
 for c,d in Enum.CoreGuiType:GetEnumItems()do
 b[string.lower(d.Name)]=d
-end local c=function(
+end
 
-c, d, e)
-if d=="reset"then
-c.starterGui:SetCore("ResetButtonCallback",e)
+
+local c={"reset"}
+for d in b do
+table.insert(c,d)
+end
+table.sort(c)local d=function(
+
+d, e, f)
+if e=="reset"then
+d.starterGui:SetCore("ResetButtonCallback",f)
 return
 end
 
-local f=b[d]
-if f then
-c.starterGui:SetCoreGuiEnabled(f,e)
+local g=b[e]
+if g then
+d.starterGui:SetCoreGuiEnabled(g,f)
 end end
 
 
@@ -2480,21 +2888,21 @@ return{
 client=true,
 action="enable",
 description="Enables a CoreGui element (inventory, leaderboard, chat, reset, emotes...)",
-args={kind="string",name="gui name"},
-run=function(d,e)
-c(d,e:nextValue():lower(),true)
+args={kind="string",name="gui name",options=c},
+run=function(e,f)
+d(e,f:nextValue():lower(),true)
 end
 },
 {
 client=true,
 action="disable",
 description="Disables a CoreGui element (inventory, leaderboard, chat, reset, emotes...)",
-args={kind="string",name="gui name"},
-run=function(d,e)
-c(d,e:nextValue():lower(),false)
+args={kind="string",name="gui name",options=c},
+run=function(e,f)
+d(e,f:nextValue():lower(),false)
 end
 }
-}end a.aj=function()local c=a.cache.aj if not c then c={c=b()}a.cache.aj=c end return c.c end end do local b=function()
+}end a.ak=function()local c=a.cache.ak if not c then c={c=b()}a.cache.ak=c end return c.c end end do local b=function()
 
 return{
 action="clearnilinstances|nonilinstances|cni",
@@ -2509,17 +2917,18 @@ for c,d in getnilinstances()do
 d:Destroy()
 end
 end
-}end a.ak=function()local c=a.cache.ak if not c then c={c=b()}a.cache.ak=c end return c.c end end do local b=function()
+}end a.al=function()local c=a.cache.al if not c then c={c=b()}a.cache.al=c end return c.c end end do local b=function()
 
 return{
 client=true,
+platform="PC",
 action="mousesensitivity|ms",
-description="Sets your mouse delta sensitivity",
+description="Sets your mouse delta sensitivity (PC)",
 args={kind="number",name="sensitivity"},
 run=function(b,c)
 b.robloxServices.UserInputService.MouseDeltaSensitivity=c:nextValue()
 end
-}end a.al=function()local c=a.cache.al if not c then c={c=b()}a.cache.al=c end return c.c end end do local b=function()
+}end a.am=function()local c=a.cache.am if not c then c={c=b()}a.cache.am=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -2544,7 +2953,7 @@ c.localPlayer:RevokeFriendship(f)
 end
 end
 }
-}end a.am=function()local c=a.cache.am if not c then c={c=b()}a.cache.am=c end return c.c end end do local b=function()local b=function(
+}end a.an=function()local c=a.cache.an if not c then c={c=b()}a.cache.an=c end return c.c end end do local b=function()local b=function(
 
 
 b)
@@ -2610,7 +3019,7 @@ run=function(c)
 c.playerService:resetCharacter()
 end
 }
-}end a.an=function()local c=a.cache.an if not c then c={c=b()}a.cache.an=c end return c.c end end do local b=function()
+}end a.ao=function()local c=a.cache.ao if not c then c={c=b()}a.cache.ao=c end return c.c end end do local b=function()
 
 local b=a.d()
 
@@ -2632,7 +3041,7 @@ end
 
 c:notify("debug",tostring(e))
 end
-}end a.ao=function()local c=a.cache.ao if not c then c={c=b()}a.cache.ao=c end return c.c end end do local b=function()
+}end a.ap=function()local c=a.cache.ap if not c then c={c=b()}a.cache.ap=c end return c.c end end do local b=function()
 
 return{
 {
@@ -2659,15 +3068,15 @@ for h,i in workspace:GetDescendants()do
 if i:IsA("SpawnLocation")and i.BrickColor==e.TeamColor and i.AllowTeamChangeOnTouch then
 g(i,f,0)
 g(i,f,1)
-break
+return
 end
 end
-else
+end
+
 b.localPlayer.Team=e
 end
-end
 }
-}end a.ap=function()local c=a.cache.ap if not c then c={c=b()}a.cache.ap=c end return c.c end end do local b=function()
+}end a.aq=function()local c=a.cache.aq if not c then c={c=b()}a.cache.aq=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -2736,7 +3145,9 @@ c:notify("Handle Kill","Stopped!")
 end)
 end
 }
-}end a.aq=function()local c=a.cache.aq if not c then c={c=b()}a.cache.aq=c end return c.c end end do local b=function()
+}end a.ar=function()local c=a.cache.ar if not c then c={c=b()}a.cache.ar=c end return c.c end end do local b=function()
+
+
 
 
 
@@ -2752,56 +3163,84 @@ local f=d:collectGarbage(e)
 if not f then return false end
 
 f.running=false
+if f.connection then
+f.connection:Disconnect()
+end
 return true end local e=function(
 
 
+e, f, g, h)
+return e.KeyCode==f and h:IsKeyDown(g)end local f=function(
 
-e, f, g, h, i)
-d(e,f)
 
-local j=e:createGarbage(f)
-j.running=true
+
+f, g, h, i, j)
+d(f,g)
+
+local k=f:createGarbage(g)
+k.running=true
+
+local l=f.robloxServices.UserInputService
+local m,n=Enum.KeyCode.Backspace,Enum.KeyCode.Equals
+
+k.connection=f:connect(l.InputBegan,function(o)
+if e(o,m,n,l)or e(o,n,m,l)then
+d(f,g)
+f:notify(g,"stopped")
+end
+end)
 
 task.spawn(function()
-while j.running do
-i(true)
+while k.running do
+if l:GetFocusedTextBox()then
 c(h)
-i(false)
-c(g)
+continue
 end
-end)end
+
+j(true)
+c(i)
+j(false)
+c(h)
+end
+end)
+
+f:notify(g,if f.isMobile then`on, use 'un{g}' to stop`else`on, press Backspace and = together to stop (or use 'un{g}')`)end
 
 
 return{
 {
 action="autoclick",
-description="Automatically clicks your mouse with a set delay",
+description="Automatically clicks where your mouse is (on a phone, where you last tapped)",
 args={
 {
 kind="number",
-name="click delay"
+name="click delay",
+optional=true
 },
 {
 kind="number",
-name="release delay"
+name="release delay",
+optional=true
 }
 },
-run=function(f,g)
-local h=g:nextValue()or 0.1
-local i=g:nextValue()or 0.05
+run=function(g,h)
+local i=h:nextValue()or 0.1
+local j=h:nextValue()or 0.05
 
-local j=f.robloxServices.VirtualInputManager
-e(f,"autoclick",h,i,function(k)
-local l=f.playerService:getMouse()
-j:SendMouseButtonEvent(l.X,l.Y,0,k,game,0)
+local k=g.robloxServices.VirtualInputManager
+f(g,"autoclick",i,j,function(l)
+
+local m=g.playerService:getMouse()
+local n=g.guiService:GetGuiInset()
+k:SendMouseButtonEvent(m.X+n.X,m.Y+n.Y,0,l,game,0)
 end)
 end
 },
 {
 action="unautoclick|noautoclick",
 description="Turns off autoclick",
-run=function(f)
-d(f,"autoclick")
+run=function(g)
+d(g,"autoclick")
 end
 },
 {
@@ -2813,32 +3252,34 @@ kind="keycode"
 },
 {
 kind="number",
-name="click delay"
+name="click delay",
+optional=true
 },
 {
 kind="number",
-name="release delay"
+name="release delay",
+optional=true
 }
 },
-run=function(f,g)
-local h=g:nextValue()
-local i=g:nextValue()or 0.1
-local j=g:nextValue()or 0.05
+run=function(g,h)
+local i=h:nextValue()
+local j=h:nextValue()or 0.1
+local k=h:nextValue()or 0.05
 
-local k=f.robloxServices.VirtualInputManager
-e(f,"autokeypress",i,j,function(l)
-k:SendKeyEvent(l,h,false,game)
+local l=g.robloxServices.VirtualInputManager
+f(g,"autokeypress",j,k,function(m)
+l:SendKeyEvent(m,i,false,game)
 end)
 end
 },
 {
 action="unautokeypress|noautokeypress|unkeypress|nokeypress",
 description="Stops autokeypress",
-run=function(f)
-d(f,"autokeypress")
+run=function(g)
+d(g,"autokeypress")
 end
 }
-}end a.ar=function()local c=a.cache.ar if not c then c={c=b()}a.cache.ar=c end return c.c end end do local b=function()
+}end a.as=function()local c=a.cache.as if not c then c={c=b()}a.cache.as=c end return c.c end end do local b=function()
 
 
 
@@ -3014,47 +3455,162 @@ k:notify("Friend groups",table.concat(m,", "))
 end
 end
 }
-}end a.as=function()local c=a.cache.as if not c then c={c=b()}a.cache.as=c end return c.c end end do local b=function()
+}end a.at=function()local c=a.cache.at if not c then c={c=b()}a.cache.at=c end return c.c end end do local b=function()
 
 
+
+
+
+
+local b=a.f()
+
+local c=b.UserInputService
+
+local d={}
+
+
+d.connect=function(e, f)
+return{
+e:connect(c.TouchTapInWorld,function(g,h)
+if not h then
+f()
+end
+end),
+e:connect(c.InputBegan,function(g,h)
+if not h and g.UserInputType==Enum.UserInputType.MouseButton1 then
+f()
+end
+end),
+}end
+
+
+return d end a.au=function()local c=a.cache.au if not c then c={c=b()}a.cache.au=c end return c.c end end do local b=function()
+
+
+
+
+local b=a.au()
+
+local c="clickdelete"
+local d="clickteleport"
+local e=100 local f=function(
+
+f, g)
+local h=f:collectGarbage(g)
+if not h then return false end
+
+for i,j in h.connections do
+j:Disconnect()
+end
+return true end local g=function(
+
+
+g, h, i)
+f(g,c)
+f(g,d)
+
+local j=g:createGarbage(h)
+j.connections=b.connect(g,i)end local h=function(
+
+
+
+h)
+local i=h:registerGarbage("clickdeleted")
+i.list=i.list or{}
+return i.list end local i=function(
+
+
+i)
+local j=i.playerService:getMouse().Target
+local k=i.playerService:getCharacter()
+
+if not j or j:IsA("Terrain")then return end
+if k and j:IsDescendantOf(k)then return end
+
+local l=h(i)
+table.insert(l,{part=j,parent=j.Parent})
+if#l>e then
+table.remove(l,1)
+end
+
+j.Parent=nil end
 
 
 return{
 {
+client=true,
 action="clickdelete",
-description="Go to Settings > Keybinds > Add for click delete",
-run=function(b)
-local c=b.playerService:getMouse().Target
-local d=b.playerService:getCharacter()
-
-if not c then
-b:notify("Click delete","nothing under the mouse")
+description="Click or tap parts to delete them (CLIENT). Run it again to turn it off",
+run=function(j)
+if j:isRunning(c)then
+j:run("unclickdelete")
 return
 end
 
-if c:IsA("Terrain")then
-b:notify("Click delete","terrain cannot be deleted")
-return
-end
-
-if d and c:IsDescendantOf(d)then
-b:notify("Click delete","that part belongs to your character")
-return
-end
-
-local e=c:GetFullName()
-c:Destroy()
-b:notify("Click delete",`deleted {e}`)
+g(j,c,function()
+i(j)
+end)
+j:notify("Click Delete",`on: {if j.isMobile then"tap"else"click"} a part to delete it. Use 'undodelete' to bring the last one back`)
 end
 },
 {
-action="clickteleport",
-description="Go to Settings > Keybinds > Add for click teleport",
-run=function(b)
-b:run("mousetp")
+client=true,
+action="unclickdelete|noclickdelete",
+description="Turns off clickdelete",
+run=function(j)
+if f(j,c)then
+j:notify("Click Delete","off")
+end
+end
+},
+{
+client=true,
+action="undodelete",
+description="Brings back the last part removed by clickdelete",
+run=function(j)
+local k=table.remove(h(j))
+
+if not k then
+j:notify("Click Delete","there is nothing to bring back")
+return
+end
+
+local l=pcall(function()
+k.part.Parent=k.parent
+end)
+if not l then
+j:notify("Click Delete","that part cannot be brought back")
+end
+end
+},
+{
+action="clickteleport|clicktp",
+description="Click or tap a spot to teleport there. Run it again to turn it off",
+run=function(j)
+if j:isRunning(d)then
+j:run("unclickteleport")
+return
+end
+
+
+local k=j:getCommandData("mouseteleport").run
+
+g(j,d,function()
+k(j)
+end)
+j:notify("Click Teleport",`on: {if j.isMobile then"tap"else"click"} a spot to teleport there`)
+end
+},
+{
+action="unclickteleport|unclicktp|noclicktp",
+description="Turns off clickteleport",
+run=function(j)
+if f(j,d)then
+j:notify("Click Teleport","off")
+end
 end
 }
-}end a.at=function()local c=a.cache.at if not c then c={c=b()}a.cache.at=c end return c.c end end do local b=function()local b=function(
+}end a.av=function()local c=a.cache.av if not c then c={c=b()}a.cache.av=c end return c.c end end do local b=function()local b=function(
 
 
 b, c)
@@ -3091,13 +3647,14 @@ run=function(c)
 b(c,"R15")
 end
 }
-}end a.au=function()local c=a.cache.au if not c then c={c=b()}a.cache.au=c end return c.c end end do local b=function()
+}end a.aw=function()local c=a.cache.aw if not c then c={c=b()}a.cache.aw=c end return c.c end end do local b=function()
 
 return{a.w()
 ,a.x()
 ,a.z()
 ,a.A()
 ,a.B()
+
 ,a.C()
 ,a.D()
 ,a.E()
@@ -3118,7 +3675,7 @@ return{a.w()
 ,a.T()
 ,a.U()
 ,a.V()
-,a.X()
+,a.W()
 ,a.Y()
 ,a.Z()
 ,a._()
@@ -3141,9 +3698,10 @@ return{a.w()
 ,a.ar()
 ,a.as()
 ,a.at()
-,a.au()
+,a.av()
+,a.aw()
 
-}end a.av=function()local c=a.cache.av if not c then c={c=b()}a.cache.av=c end return c.c end end do local b=function()
+}end a.ax=function()local c=a.cache.ax if not c then c={c=b()}a.cache.ax=c end return c.c end end do local b=function()
 
 
 
@@ -3521,11 +4079,11 @@ end
 j(r,s,t)end
 
 
-return e end a.aw=function()local c=a.cache.aw if not c then c={c=b()}a.cache.aw=c end return c.c end end do local b=function()
+return e end a.ay=function()local c=a.cache.ay if not c then c={c=b()}a.cache.ay=c end return c.c end end do local b=function()
 
 
 
-local b=a.aw()
+local b=a.ay()
 
 return{
 {
@@ -3544,11 +4102,11 @@ run=function(c)
 b.disable(c)
 end
 }
-}end a.ax=function()local c=a.cache.ax if not c then c={c=b()}a.cache.ax=c end return c.c end end do local b=function()
+}end a.az=function()local c=a.cache.az if not c then c={c=b()}a.cache.az=c end return c.c end end do local b=function()
 
 
 
-local b=a.aw()
+local b=a.ay()
 
 return{
 {
@@ -3559,7 +4117,7 @@ run=function(c)
 b.runTest(c)
 end
 }
-}end a.ay=function()local c=a.cache.ay if not c then c={c=b()}a.cache.ay=c end return c.c end end do local b=function()
+}end a.aA=function()local c=a.cache.aA if not c then c={c=b()}a.cache.aA=c end return c.c end end do local b=function()
 
 return{
 client=true,
@@ -3602,25 +4160,25 @@ end)
 b.privateEnv.clientAntiKick=true
 b:notify("Client Antikick","Client anti kick is now active (only effective on localscript kick)")
 end
-}end a.az=function()local c=a.cache.az if not c then c={c=b()}a.cache.az=c end return c.c end end do local b=function()
+}end a.aB=function()local c=a.cache.aB if not c then c={c=b()}a.cache.aB=c end return c.c end end do local b=function()
 
-return{a.ax()
-,a.ay()
-,a.az()
+return{a.az()
+,a.aA()
+,a.aB()
 ,
-}end a.aA=function()local c=a.cache.aA if not c then c={c=b()}a.cache.aA=c end return c.c end end do local b=function()
+}end a.aC=function()local c=a.cache.aC if not c then c={c=b()}a.cache.aC=c end return c.c end end do local b=function()
 
-return"v0.10.3"end a.aB=function()local c=a.cache.aB if not c then c={c=b()}a.cache.aB=c end return c.c end end do local b=function()
+return"v0.11.0"end a.aD=function()local c=a.cache.aD if not c then c={c=b()}a.cache.aD=c end return c.c end end do local b=function()
 return{
 owner="tlredz",
 repository="iy-remake"
-}end a.aC=function()local c=a.cache.aC if not c then c={c=b()}a.cache.aC=c end return c.c end end do local b=function()
-local b=a.aC()
+}end a.aE=function()local c=a.cache.aE if not c then c={c=b()}a.cache.aE=c end return c.c end end do local b=function()
+local b=a.aE()
 
 return{
 discord="https://discord.gg/78ZuWSq",
 github=`https://github.com/{b.owner}/{b.repository}`
-}end a.aD=function()local c=a.cache.aD if not c then c={c=b()}a.cache.aD=c end return c.c end end do local b=function()
+}end a.aF=function()local c=a.cache.aF if not c then c={c=b()}a.cache.aF=c end return c.c end end do local b=function()
 
 
 local b=a.n()
@@ -3628,7 +4186,7 @@ local b=a.n()
 return{
 applicationName="Infinite Yield RV",
 isRemakeVersion=true,
-version=a.aB(),
+version=a.aD(),
 newVersionMessage="You're using an old version of Infinite Yield RV",
 
 theme={
@@ -3665,10 +4223,10 @@ draggable=true
 }
 },
 
-links=a.aD(),
+links=a.aF(),
 storage=a.j(),
-}end a.aE=function()local c=a.cache.aE if not c then c={c=b()}a.cache.aE=c end return c.c end end do local b=function()
-local b=a.aE().ui.scale
+}end a.aG=function()local c=a.cache.aG if not c then c={c=b()}a.cache.aG=c end return c.c end end do local b=function()
+local b=a.aG().ui.scale
 
 return{
 client=true,
@@ -3682,25 +4240,36 @@ run=function(c,d)
 local e=d:nextValue()
 c.infiniteYield:setScale(e)
 end
-}end a.aF=function()local c=a.cache.aF if not c then c={c=b()}a.cache.aF=c end return c.c end end do local b=function()
+}end a.aH=function()local c=a.cache.aH if not c then c={c=b()}a.cache.aH=c end return c.c end end do local b=function()local b=function(
+b, c)
+
+local d=b.coreGui:FindFirstChild("PurchasePromptApp",true)
+if not d then
+b:notify("Purchase Prompts","the purchase prompt of Roblox was not found")
+return
+end
+
+d.Enabled=c end
+
+
 return{
 {
 client=true,
 action="noprompts|nopurchaseprompts",
 description="Prevents the game from showing you purchase/premium prompts",
-run=function(b)
-b.coreGui.PurchasePromptApp.Enabled=false
+run=function(c)
+b(c,false)
 end
 },
 {
 client=true,
 action="showprompts|showpurchaseprompts",
 description="Allows the game to show purchase/premium prompts again",
-run=function(b)
-b.coreGui.PurchasePromptApp.Enabled=true
+run=function(c)
+b(c,true)
 end
 }
-}end a.aG=function()local c=a.cache.aG if not c then c={c=b()}a.cache.aG=c end return c.c end end do local b=function()
+}end a.aI=function()local c=a.cache.aI if not c then c={c=b()}a.cache.aI=c end return c.c end end do local b=function()
 local b={inventory=
 Enum.CoreGuiType.Backpack,leaderboard=
 Enum.CoreGuiType.PlayerList,emotes=
@@ -3741,7 +4310,7 @@ if g then
 c.starterGui:SetCoreGuiEnabled(g,f)
 end
 end
-}end a.aH=function()local c=a.cache.aH if not c then c={c=b()}a.cache.aH=c end return c.c end end do local b=function()local b=function(
+}end a.aJ=function()local c=a.cache.aJ if not c then c={c=b()}a.cache.aJ=c end return c.c end end do local b=function()local b=function(
 b, c)
 local d=b:collectGarbage(c)
 if not d then return end
@@ -3766,11 +4335,15 @@ f[d]=true
 local g=c:createGarbage(d)
 local h=c.localPlayer.PlayerGui
 
-for i,j in h:GetDescendants()do
-if j:IsA("GuiObject")and j.Visible~=e then
-local k=j.Visible
-j.Visible=e
-g[j]=k
+local i=h:FindFirstChild("TouchGui")
+
+for j,k in h:GetDescendants()do
+if i and k:IsDescendantOf(i)then continue end
+
+if k:IsA("GuiObject")and k.Visible~=e then
+local l=k.Visible
+k.Visible=e
+g[k]=l
 end
 end end
 
@@ -3808,7 +4381,7 @@ run=function(d)
 b(d,"invisibleGuiObjects")
 end
 }
-}end a.aI=function()local c=a.cache.aI if not c then c={c=b()}a.cache.aI=c end return c.c end end do local b=function()
+}end a.aK=function()local c=a.cache.aK if not c then c={c=b()}a.cache.aK=c end return c.c end end do local b=function()
 local b={
 connections={}
 }
@@ -3836,7 +4409,7 @@ table.insert(d.connections,g)
 return g end
 
 
-return b end a.aJ=function()local c=a.cache.aJ if not c then c={c=b()}a.cache.aJ=c end return c.c end end do local b=function()
+return b end a.aL=function()local c=a.cache.aL if not c then c={c=b()}a.cache.aL=c end return c.c end end do local b=function()
 
 
 
@@ -3899,7 +4472,7 @@ groups={
 {key="float",title="Float"},
 {key="freecam",title="Freecam"},
 },
-}end a.aK=function()local c=a.cache.aK if not c then c={c=b()}a.cache.aK=c end return c.c end end do local b=function()local b=function(
+}end a.aM=function()local c=a.cache.aM if not c then c={c=b()}a.cache.aM=c end return c.c end end do local b=function()local b=function(
 
 b)
 local c={}
@@ -3957,7 +4530,7 @@ return b({Quote=
 "7",Eight=
 "8",Nine=
 "9"
-})end a.aL=function()local c=a.cache.aL if not c then c={c=b()}a.cache.aL=c end return c.c end end do local b=function()
+})end a.aN=function()local c=a.cache.aN if not c then c={c=b()}a.cache.aN=c end return c.c end end do local b=function()
 
 
 
@@ -3968,10 +4541,10 @@ return b({Quote=
 
 
 local b=a.f()
-local c=a.aJ()
+local c=a.aL()
 local d=a.n()
-local e=a.aK()
-local f=a.aL()
+local e=a.aM()
+local f=a.aN()
 
 local g=b.UserInputService
 
@@ -4154,13 +4727,13 @@ h.getBindingName=function(s, t)
 return s:getKeyName(n(t))end
 
 
-return h end a.aM=function()local c=a.cache.aM if not c then c={c=b()}a.cache.aM=c end return c.c end end do local b=function()
+return h end a.aO=function()local c=a.cache.aO if not c then c={c=b()}a.cache.aO=c end return c.c end end do local b=function()
 
 
 
 
 
-local b=a.aM()local c=function(
+local b=a.aO()local c=function(
 
 c)
 local d=c.infiniteYield
@@ -4204,19 +4777,310 @@ run=function(e)
 d(e)
 end
 },
-}end a.aN=function()local c=a.cache.aN if not c then c={c=b()}a.cache.aN=c end return c.c end end do local b=function()
+}end a.aP=function()local c=a.cache.aP if not c then c={c=b()}a.cache.aP=c end return c.c end end do local b=function()
 
-return{a.aF()
+return{a.aH()
 
 
-,a.aG()
-,a.aH()
 ,a.aI()
-,a.aN()
+,a.aJ()
+,a.aK()
+,a.aP()
 
 ,
 
-}end a.aO=function()local c=a.cache.aO if not c then c={c=b()}a.cache.aO=c end return c.c end end do local b=function()
+}end a.aQ=function()local c=a.cache.aQ if not c then c={c=b()}a.cache.aQ=c end return c.c end end do local b=function()
+
+return{}end a.aR=function()local c=a.cache.aR if not c then c={c=b()}a.cache.aR=c end return c.c end end do local b=function()
+local b=a.aR()
+local c=a.d()
+
+local d={}
+
+d.setProperties=function(e, f)
+for g,h in f do
+if b[g]then
+b[g](e,h)
+continue
+end
+
+
+if type(g)=="number"and typeof(h)=="Instance"then
+h.Parent=e
+continue
+end
+
+e[g]=h
+end
+return e end
+
+
+d.setup=function(e, ...)
+for f,g in{...}do
+local h=typeof(g)
+
+if h=="table"then
+d.setProperties(e,g)
+else
+local i=if h=="string"then"Name"else"Parent"
+e[i]=g
+end
+end
+return e end
+
+
+d.new=function(e, ...)
+local f=Instance.new(e)
+return d.setup(f,...)end
+
+
+return d end a.aS=function()local c=a.cache.aS if not c then c={c=b()}a.cache.aS=c end return c.c end end do local b=function()
+
+
+local b=a.f()
+local c=b.UserInputService
+
+local d=false
+
+xpcall(
+function()
+d=table.find({
+Enum.Platform.Android,
+Enum.Platform.IOS
+},c:GetPlatform())~=nil
+end,
+function()
+d=(
+c.TouchEnabled and
+not c.KeyboardEnabled
+)
+end
+)
+
+return d end a.aT=function()local c=a.cache.aT if not c then c={c=b()}a.cache.aT=c end return c.c end end do local b=function()
+local b=a.f()
+local c=a.a()local d=function()
+
+
+local d=b.CoreGui
+local e=c.gethui
+
+if typeof(e)=="function"then
+local f,g=pcall(e)
+
+if f and typeof(g)=="Instance"then
+d=g
+end
+end
+
+if d==b.CoreGui then
+local f=d:FindFirstChild("RobloxGui")
+d=if f~=nil then f else d
+end
+
+return d end
+
+
+return d()end a.aU=function()local c=a.cache.aU if not c then c={c=b()}a.cache.aU=c end return c.c end end do local b=function()
+local b={}
+
+local c="abcdefghijklmnopqrstuvABCDEFGHIJKLMNOPQRSTUV_0123456789"
+
+local d={
+["&"]="&amp;",
+["<"]="&lt;",
+[">"]="&gt;",
+["\""]="&quot;",
+["'"]="&apos;"
+}
+
+b.randomString=function(e)
+local f={}
+for g=1,e do
+local h=math.random(1,#c)
+table.insert(f,c:sub(h,h))
+end
+return table.concat(f)end
+
+
+b.getDeep=function(e, f)
+for g in f:gmatch("[^%.]+")do
+e=e[g]
+end
+return e end
+
+
+b.simpleCreate=function(e, f)
+local g=Instance.new(e)
+for h,i in f do
+g[h]=i
+end
+return g end
+
+
+b.chararray=function(e)
+local f={}
+for g=1,#e do
+table.insert(f,e:sub(g,g))
+end
+return f end
+
+
+b.lookupify=function(e)
+local f={}
+for g=1,#e do
+local h=e[g]
+f[h]=true
+end
+return f end
+
+
+b.unlookupify=function(e)
+local f={}
+for g,h in e do
+table.insert(f,g)
+end
+return f end
+
+
+b.escapeRichText=function(e)
+local f=tostring(e):gsub(".",function(f)
+return d[f]or f
+end)
+return f end
+
+
+b.charset=function(e)
+local f={}
+for g in e:gmatch(".")do
+f[g]=true
+end
+return f end
+
+
+b.versionToNumber=function(e)
+local f=e:gsub("^v","")
+
+local g=0
+local h=f:split(".")
+
+for i,j in h do
+local k=tonumber(j)or 0
+g=g+k*math.pow(1000,3-i)
+end
+
+return g end
+
+
+b.colorFromRGB=function(e, f)
+return`<font color="#{f:ToHex()}">{e}</font>`end
+
+
+b.richFontSize=function(e, f)
+return`<font size="{f}">{e}</font>`end
+
+
+return b end a.aV=function()local c=a.cache.aV if not c then c={c=b()}a.cache.aV=c end return c.c end end do local b=function()
+
+
+
+
+
+
+local b=a.aS()
+local c=a.f()
+local d=a.aT()
+local e=a.aU()
+local f=a.aV()
+
+local g=c.UserInputService
+
+local h=56
+local i=10
+local j=24
+local k=f.randomString(math.random(30,50))
+
+local l={}
+
+local m={}
+local n={}
+local o={}
+local p local q=function(
+
+q, r, s, t)
+local u=b.new("TextButton",p,{
+Name=r,
+AnchorPoint=Vector2.new(1,0.5),
+Position=UDim2.new(1,-j,0.4,t),
+Size=UDim2.fromOffset(h,h),
+BackgroundColor3=Color3.new(0,0,0),
+BackgroundTransparency=0.5,
+AutoButtonColor=false,
+Text=s,
+TextColor3=Color3.new(1,1,1),
+TextSize=16,
+Active=true,
+})
+
+table.insert(o,q:connect(u.InputBegan,function(v)
+if v.UserInputType==Enum.UserInputType.Touch then
+n[r]=v
+end
+end))end local r=function(
+
+
+r)
+p=b.new("ScreenGui",e,{
+Name=k,
+ResetOnSpawn=false,
+DisplayOrder=50,
+})
+
+local s=(h+i)/2
+q(r,"up","UP",-s)
+q(r,"down","DOWN",s)
+
+
+table.insert(o,r:connect(g.InputEnded,function(t)
+for u,v in n do
+if v==t then
+n[u]=nil
+end
+end
+end))end
+
+
+
+l.show=function(s, t)
+if not d then return end
+
+m[t]=true
+if not p then
+r(s)
+end end
+
+
+
+l.hide=function(s)
+m[s]=nil
+if not p or next(m)~=nil then return end
+
+for t,u in o do
+u:Disconnect()
+end
+table.clear(o)
+table.clear(n)
+
+p:Destroy()
+p=nil end
+
+
+
+l.isHeld=function(s)
+return n[s]~=nil end
+
+
+return l end a.aW=function()local c=a.cache.aW if not c then c={c=b()}a.cache.aW=c end return c.c end end do local b=function()
 
 
 
@@ -4224,84 +5088,95 @@ return{a.aF()
 
 
 local b=a.f()
-local c=a.aM()
-local d=a.aw()
+local c=a.aO()
+local d=a.ay()
+local e=a.aW()
 
-local e=b.UserInputService
+local f=b.UserInputService
 
-local f={}
+local g={}
 
-local g=Vector3.one*9e9 local h=function(
+local h=Vector3.one*9e9 local i=function(
 
 
-h)
-local i=Vector3.new(h.X,0,h.Z)
-if i.Magnitude==0 then
+i)
+local j=Vector3.new(i.X,0,i.Z)
+if j.Magnitude==0 then
 return Vector3.zero
 end
-return i.Unit end local i=function(
+return j.Unit end local j=function(
 
 
 
-i, j)
-local k=workspace.CurrentCamera.CFrame
-local l=j.MoveDirection
+j, k)
+local l=workspace.CurrentCamera.CFrame
+local m=k.MoveDirection
 
-local m=l:Dot(h(k.LookVector))
-local n=l:Dot(h(k.RightVector))
+local n=m:Dot(i(l.LookVector))
+local o=m:Dot(i(l.RightVector))
 
-local o=0
-if i.privateEnv.qeFly~=false then
-if e:IsKeyDown(c:getBinding("flyUp"))then
-o=o+1
+local p=0
+if e.isHeld("up")then
+p=p+1
 end
-if e:IsKeyDown(c:getBinding("flyDown"))then
-o=o-1
-end
+if e.isHeld("down")then
+p=p-1
 end
 
-local p=k.LookVector*m+k.RightVector*n+Vector3.yAxis*o
-if p.Magnitude>1 then
-p=p.Unit
+
+if j.privateEnv.qeFly~=false and not f:GetFocusedTextBox()then
+if f:IsKeyDown(c:getBinding("flyUp"))then
+p=p+1
 end
-return p end local j=function(
-
-
-
-
-j)
-local k={}
-local l=j.Parent
-if l then
-for m,n in l:GetChildren()do
-if n:IsA("BasePart")and n~=j then
-table.insert(k,n)
-end
+if f:IsKeyDown(c:getBinding("flyDown"))then
+p=p-1
 end
 end
 
-if#k==0 then
-return j
+local q=l.LookVector*n+l.RightVector*o+Vector3.yAxis*p
+if q.Magnitude>1 then
+q=q.Unit
 end
-return k[math.random(#k)]end
+return q end local k=function(
 
 
 
-f.stop=function(k, l)
-local m=k:collectGarbage(l)
-if not m then return end
 
-if m.connection then
-m.connection:Disconnect()
+k)
+local l={}
+local m=k.Parent
+if m then
+for n,o in m:GetChildren()do
+if o:IsA("BasePart")and o~=k then
+table.insert(l,o)
 end
-if m.velocity then
-d.destroy(m.velocity)
 end
-if m.gyro then
-d.destroy(m.gyro)
 end
-if m.humanoid then
-d.setProperty(m.humanoid,"PlatformStand",false)
+
+if#l==0 then
+return k
+end
+return l[math.random(#l)]end
+
+
+
+g.stop=function(l, m)
+local n=l:collectGarbage(m)
+if not n then return end
+
+e.hide(m)
+
+if n.connection then
+n.connection:Disconnect()
+end
+if n.velocity then
+d.destroy(n.velocity)
+end
+if n.gyro then
+d.destroy(n.gyro)
+end
+if n.humanoid then
+d.setProperty(n.humanoid,"PlatformStand",false)
 end end
 
 
@@ -4309,53 +5184,54 @@ end end
 
 
 
-f.start=function(k, l)
-f.stop(k,l.garbageName)
+g.start=function(l, m)
+g.stop(l,m.garbageName)
 
-local m=k.playerService:getHumanoid()
-local n=k.playerService:getRootPart()
-if not(m and n)then
-k:notify("Fly","your character is not loaded")
+local n=l.playerService:getHumanoid()
+local o=l.playerService:getRootPart()
+if not(n and o)then
+l:notify("Fly","your character is not loaded")
 return
 end
 
-local o=d.createProtected("BodyVelocity",{
-MaxForce=g,
+local p=d.createProtected("BodyVelocity",{
+MaxForce=h,
 Velocity=Vector3.zero,
-Parent=j(n),
+Parent=k(o),
 })
 
-local p=d.createProtected("BodyGyro",{
-MaxTorque=g,
+local q=d.createProtected("BodyGyro",{
+MaxTorque=h,
 P=9e4,
-CFrame=n.CFrame,
-Parent=j(n),
+CFrame=o.CFrame,
+Parent=k(o),
 })
 
-if l.platformStand then
-d.setProperty(m,"PlatformStand",true)
+if m.platformStand then
+d.setProperty(n,"PlatformStand",true)
 end
 
-local q=k:createGarbage(l.garbageName)
-q.velocity=o
-q.gyro=p
-q.humanoid=m
-q.kind=l.kind
+local r=l:createGarbage(m.garbageName)
+r.velocity=p
+r.gyro=q
+r.humanoid=n
+r.kind=m.kind
+e.show(l,m.garbageName)
 
-q.connection=k:connect(k.runService.Heartbeat,function()
-if not n:IsDescendantOf(workspace)or m.Health<=0 then
-f.stop(k,l.garbageName)
+r.connection=l:connect(l.runService.Heartbeat,function()
+if not o:IsDescendantOf(workspace)or n.Health<=0 then
+g.stop(l,m.garbageName)
 return
 end
 
-d.setProperty(o,"Velocity",i(k,m)*l.getSpeed())
-d.setProperty(p,"CFrame",workspace.CurrentCamera.CFrame)
+d.setProperty(p,"Velocity",j(l,n)*m.getSpeed())
+d.setProperty(q,"CFrame",workspace.CurrentCamera.CFrame)
 end)end
 
 
-return f end a.aP=function()local c=a.cache.aP if not c then c={c=b()}a.cache.aP=c end return c.c end end do local b=function()
+return g end a.aX=function()local c=a.cache.aX if not c then c={c=b()}a.cache.aX=c end return c.c end end do local b=function()
 
-local b=a.aP()
+local b=a.aX()
 
 local c=100
 
@@ -4409,7 +5285,7 @@ optional=true
 },
 run=function(d,e)
 local f=d:getGarbage("fly")
-if f and f.kind=="fly"then
+if d:isRunning("fly")and f.kind=="fly"then
 d:run("unfly")
 else
 d:run("fly",e)
@@ -4423,9 +5299,9 @@ run=function(d)
 b.stop(d,"fly")
 end
 }
-}end a.aQ=function()local c=a.cache.aQ if not c then c={c=b()}a.cache.aQ=c end return c.c end end do local b=function()
+}end a.aY=function()local c=a.cache.aY if not c then c={c=b()}a.cache.aY=c end return c.c end end do local b=function()
 
-local b=a.aw()
+local b=a.ay()
 
 
 local c="Noclip"
@@ -4499,12 +5375,12 @@ end
 action="togglenoclip",
 description="Toggles noclip",
 run=function(g)
-g:run(if g:hasGarbage("noclip")then"unnoclip"else"noclip")
+g:run(if g:isRunning("noclip")then"unnoclip"else"noclip")
 end
 }
-}end a.aR=function()local c=a.cache.aR if not c then c={c=b()}a.cache.aR=c end return c.c end end do local b=function()
+}end a.aZ=function()local c=a.cache.aZ if not c then c={c=b()}a.cache.aZ=c end return c.c end end do local b=function()
 
-local b=a.aP()
+local b=a.aX()
 
 local c=100
 
@@ -4555,7 +5431,7 @@ optional=true
 },
 run=function(d,e)
 local f=d:getGarbage("fly")
-if f and f.kind=="vehiclefly"then
+if d:isRunning("fly")and f.kind=="vehiclefly"then
 d:run("unvehiclefly")
 else
 d:run("vehiclefly",e)
@@ -4569,9 +5445,9 @@ run=function(d)
 b.stop(d,"fly")
 end
 }
-}end a.aS=function()local c=a.cache.aS if not c then c={c=b()}a.cache.aS=c end return c.c end end do local b=function()
+}end a.a_=function()local c=a.cache.a_ if not c then c={c=b()}a.cache.a_=c end return c.c end end do local b=function()
 
-local b=a.aw()
+local b=a.ay()
 local c=50 local d=function(
 
 
@@ -4658,7 +5534,7 @@ run=function(f)
 d(f)
 end
 }
-}end a.aT=function()local c=a.cache.aT if not c then c={c=b()}a.cache.aT=c end return c.c end end do local b=function()
+}end a.a0=function()local c=a.cache.a0 if not c then c={c=b()}a.cache.a0=c end return c.c end end do local b=function()
 
 return{
 action="qefly|flyqe",
@@ -4671,15 +5547,12 @@ run=function(b,c)
 
 b.privateEnv.qeFly=c:nextValue()~=false
 end
-}end a.aU=function()local c=a.cache.aU if not c then c={c=b()}a.cache.aU=c end return c.c end end do local b=function()local b=function(
+}end a.a1=function()local c=a.cache.a1 if not c then c={c=b()}a.cache.a1=c end return c.c end end do local b=function()local b=function(
 
 
 b)
-local c=b
-while c and not c:IsA("Model")do
-c=c.Parent
-end
-return c end local c=function(
+local c=b:FindFirstAncestorWhichIsA("Model")
+return if c~=workspace then c else nil end local c=function(
 
 
 c)
@@ -4725,115 +5598,138 @@ d:run(if d:hasGarbage("vehiclenoclip")then"vehicleclip"else"vehiclenoclip")
 end
 },
 {
-action="vehicleclip|vclip|unvnoclip",
+action="vehicleclip|vclip|unvnoclip|unvehiclenoclip",
 description="Enables vehicle collision",
 run=function(d)
 c(d)
 end
 },
-}end a.aV=function()local c=a.cache.aV if not c then c={c=b()}a.cache.aV=c end return c.c end end do local b=function()
+}end a.a2=function()local c=a.cache.a2 if not c then c={c=b()}a.cache.a2=c end return c.c end end do local b=function()
 
-local b=a.aM()
-local c=a.aw()
+local b=a.aO()
+local c=a.ay()
+local d=a.aW()
 
-local d=-3.1 local e=function(
+local e=-3.1
+local f=1.5
+local g=0.5 local h=function(
 
-e)
-local f=e:collectGarbage("float")
-if not f then return end
+h)
+local i=h:collectGarbage("float")
+if not i then return end
 
-for g,h in f.connections do
-h:Disconnect()
+d.hide("float")
+
+for j,k in i.connections do
+k:Disconnect()
 end
-c.destroy(f.platform)end local f=function(
+c.destroy(i.platform)end local i=function(
 
 
-f)
-if f:hasGarbage("float")then
-f:notify("float is already enabled")
+i)
+if i:isRunning("float")then
+i:notify("float is already enabled")
+return
+end
+h(i)
+
+local j=i.playerService:getCharacter()
+local k=i.playerService:getRootPart()
+if not(j and k)then
+i:notify("Float","your character is not loaded")
 return
 end
 
-local g=f.playerService:getCharacter()
-local h=f.playerService:getRootPart()
-if not(g and h)then
-f:notify("Float","your character is not loaded")
-return
-end
-
-local i=c.createProtected("Part",{
+local l=c.createProtected("Part",{
 Name="IYFloatPlatform",
 Transparency=1,
 Size=Vector3.new(2,0.2,1.5),
 Anchored=true,
-CFrame=h.CFrame*CFrame.new(0,d,0),
-Parent=g,
+CFrame=k.CFrame*CFrame.new(0,e,0),
+Parent=j,
 })
 
-local j=f:createGarbage("float")
-j.platform=i
-j.offset=d
-j.connections={}
+local m=i:createGarbage("float")
+m.platform=l
+m.up=false
+m.down=false
+m.connections={}
 
-table.insert(j.connections,f:connect(f.runService.Heartbeat,function()
-local k=f.playerService:getRootPart()
-if not(k and i:IsDescendantOf(workspace))then
-e(f)
+table.insert(m.connections,i:connect(i.runService.Heartbeat,function()
+local n=i.playerService:getRootPart()
+if not(n and l:IsDescendantOf(workspace))then
+h(i)
 return
 end
 
-c.setProperty(i,"CFrame",k.CFrame*CFrame.new(0,j.offset,0))
+local o=e
+if m.up or d.isHeld("up")then
+o=o+f
+end
+if m.down or d.isHeld("down")then
+o=o-g
+end
+
+c.setProperty(l,"CFrame",n.CFrame*CFrame.new(0,o,0))
 end))
 
 
 
-table.insert(j.connections,f:connect(f.robloxServices.UserInputService.InputBegan,function(k,l)
-if l then return end
 
-if k.KeyCode==b:getBinding("floatUp")then
-j.offset=j.offset+1.5
-elseif k.KeyCode==b:getBinding("floatDown")then
-j.offset=j.offset-0.5
+table.insert(m.connections,i:connect(i.robloxServices.UserInputService.InputBegan,function(n,o)
+if o then return end
+
+if n.KeyCode==b:getBinding("floatUp")then
+m.up=true
+elseif n.KeyCode==b:getBinding("floatDown")then
+m.down=true
 end
 end))
 
-table.insert(j.connections,f:connect(f.robloxServices.UserInputService.InputEnded,function(k)
-if k.KeyCode==b:getBinding("floatUp")then
-j.offset=j.offset-1.5
-elseif k.KeyCode==b:getBinding("floatDown")then
-j.offset=j.offset+0.5
+table.insert(m.connections,i:connect(i.robloxServices.UserInputService.InputEnded,function(n)
+if n.KeyCode==b:getBinding("floatUp")then
+m.up=false
+elseif n.KeyCode==b:getBinding("floatDown")then
+m.down=false
 end
 end))
 
-f:notify("Float",`Enabled ({b:getBindingName("floatDown")} = down & {b:getBindingName("floatUp")} = up)`)end
+d.show(i,"float")
+
+if i.isMobile then
+i:notify("Float","Enabled (hold the UP and DOWN buttons)")
+return
+end
+
+i:notify("Float",`Enabled ({b:getBindingName("floatDown")} = down & {b:getBindingName("floatUp")} = up)`)end
 
 
 return{
 {
 action="float|platform",
 description="Spawns a platform beneath you causing you to float",
-run=function(g)
-f(g)
+run=function(j)
+i(j)
 end
 },
 {
 action="togglefloat",
 description="Toggles float",
-run=function(g)
-g:run(if g:hasGarbage("float")then"unfloat"else"float")
+run=function(j)
+j:run(if j:isRunning("float")then"unfloat"else"float")
 end
 },
 {
 action="unfloat|noplatform|nofloat|unplatform",
 description="Removes the platform",
-run=function(g)
-if not g:hasGarbage("float")then return end
+run=function(j)
+if not j:hasGarbage("float")then return end
 
-e(g)
-g:notify("Float","Disabled")
+h(j)
+j:notify("Float","Disabled")
 end
 }
-}end a.aW=function()local c=a.cache.aW if not c then c={c=b()}a.cache.aW=c end return c.c end end do local b=function()local b=function()
+}end a.a3=function()local c=a.cache.a3 if not c then c={c=b()}a.cache.a3=c end return c.c end end do local b=function()local b=function()
 
 
 
@@ -4860,10 +5756,11 @@ workspace.Gravity=d.gravity end local d=function(
 
 
 d)
-if d:hasGarbage("swim")then
+if d:isRunning("swim")then
 d:notify("swim is already enabled")
 return
 end
+c(d)
 
 local e=d.playerService:getHumanoid()
 if not e then
@@ -4893,6 +5790,7 @@ local g=d.playerService:getRootPart()
 if not g then return end
 
 local h=e.MoveDirection~=Vector3.zero
+or e.Jump
 or d.robloxServices.UserInputService:IsKeyDown(Enum.KeyCode.Space)
 if not h then
 g.AssemblyLinearVelocity=Vector3.zero
@@ -4919,16 +5817,16 @@ end
 action="toggleswim",
 description="Toggles swimming",
 run=function(e)
-if e:hasGarbage("swim")then
+if e:isRunning("swim")then
 c(e)
 else
 d(e)
 end
 end
 }
-}end a.aX=function()local c=a.cache.aX if not c then c={c=b()}a.cache.aX=c end return c.c end end do local b=function()
+}end a.a4=function()local c=a.cache.a4 if not c then c={c=b()}a.cache.a4=c end return c.c end end do local b=function()
 
-local b=a.aw()local c=function(
+local b=a.ay()local c=function(
 
 c, d, e)
 local f=c.playerService:getHumanoid()
@@ -4964,9 +5862,9 @@ run=function(e,f)
 local g=e.playerService:getHumanoid()
 if not g then return end
 
-local h=f:nextValue()or 50
-local i=if g.UseJumpPower then"JumpPower"else"JumpHeight"
-b.setProperty(g,i,h)
+
+b.setProperty(g,"UseJumpPower",true)
+b.setProperty(g,"JumpPower",f:nextValue()or 50)
 end
 },
 {
@@ -4995,14 +5893,15 @@ d("norotate|noautorotate","Stops your character from auto rotating","AutoRotate"
 d("unnorotate|autorotate","Lets your character auto rotate again","AutoRotate",true),
 {
 action="trip",
-description="Trips your character forward",
-run=function(e)
-local f=e.playerService:getHumanoid()
-local g=e.playerService:getRootPart()
-if not(f and g)then return end
+description="Trips your character forward (default power is 30)",
+args={kind="number",name="power",optional=true},
+run=function(e,f)
+local g=e.playerService:getHumanoid()
+local h=e.playerService:getRootPart()
+if not(g and h)then return end
 
-f:ChangeState(Enum.HumanoidStateType.FallingDown)
-g.AssemblyLinearVelocity=g.CFrame.LookVector*30
+g:ChangeState(Enum.HumanoidStateType.FallingDown)
+h.AssemblyLinearVelocity=h.CFrame.LookVector*(f:nextValue()or 30)
 end
 },
 {
@@ -5048,47 +5947,55 @@ end
 end
 end
 }
-}end a.aY=function()local c=a.cache.aY if not c then c={c=b()}a.cache.aY=c end return c.c end end do local b=function()local b=function(
-b, c, d)
-if b:hasGarbage(c)then
-b:notify(`{c} is already enabled`)
+}end a.a5=function()local c=a.cache.a5 if not c then c={c=b()}a.cache.a5=c end return c.c end end do local b=function()
+
+local b={}
+for c,d in Enum.HumanoidStateType:GetEnumItems()do
+table.insert(b,d.Name)
+end local c=function(
+
+c, d, e)
+if c:isRunning(d)then
+c:notify(`{d} is already enabled`)
 return
 end
 
-local e=b:createGarbage(c)
-e.connection=b:connect(b.robloxServices.UserInputService.JumpRequest,function()
-if d and e.debouncing then return end
+c:collectGarbage(d)
 
-local f=b.playerService:getHumanoid()
-if not f then return end
+local f=c:createGarbage(d)
+f.connection=c:connect(c.robloxServices.UserInputService.JumpRequest,function()
+if e and f.debouncing then return end
 
-e.debouncing=true
-f:ChangeState(Enum.HumanoidStateType.Jumping)
+local g=c.playerService:getHumanoid()
+if not g then return end
+
+f.debouncing=true
+g:ChangeState(Enum.HumanoidStateType.Jumping)
 task.wait()
-e.debouncing=false
-end)end local c=function(
+f.debouncing=false
+end)end local d=function(
 
 
-c, d)
-local e=c:collectGarbage(d)
-if e and e.connection then
-e.connection:Disconnect()
-end end local d=function(
+d, e)
+local f=d:collectGarbage(e)
+if f and f.connection then
+f.connection:Disconnect()
+end end local e=function(
 
 
-d, e, f)
-local g=d.playerService:getHumanoid()
-local h,i=pcall(function()
-return Enum.HumanoidStateType[e]
+e, f, g)
+local h=e.playerService:getHumanoid()
+local i,j=pcall(function()
+return Enum.HumanoidStateType[f]
 end)
 
-if not h then
-d:notify("Invalid state",`{e} is not a HumanoidStateType`)
+if not i then
+e:notify("Invalid state",`{f} is not a HumanoidStateType`)
 return
 end
 
-if g then
-g:SetStateEnabled(i,f)
+if h then
+h:SetStateEnabled(j,g)
 end end
 
 
@@ -5096,109 +6003,109 @@ return{
 {
 action="sit",
 description="Makes your character sit",
-run=function(e)
-local f=e.playerService:getHumanoid()
-if f then
-f.Sit=true
+run=function(f)
+local g=f.playerService:getHumanoid()
+if g then
+g.Sit=true
 end
 end
 },
 {
 action="nosit",
 description="Stops your character from being able to sit",
-run=function(e)
-d(e,"Seated",false)
+run=function(f)
+e(f,"Seated",false)
 end
 },
 {
 action="unnosit",
 description="Lets your character sit again",
-run=function(e)
-d(e,"Seated",true)
+run=function(f)
+e(f,"Seated",true)
 end
 },
 {
 action="enablestate",
 description="Enables a humanoid state (example: Jumping)",
-args={kind="string",name="state name"},
-run=function(e,f)
-d(e,f:nextValue(),true)
+args={kind="string",name="state name",options=b},
+run=function(f,g)
+e(f,g:nextValue(),true)
 end
 },
 {
 action="disablestate",
 description="Disables a humanoid state (example: Jumping)",
-args={kind="string",name="state name"},
-run=function(e,f)
-d(e,f:nextValue(),false)
+args={kind="string",name="state name",options=b},
+run=function(f,g)
+e(f,g:nextValue(),false)
 end
 },
 {
 action="lay|laydown",
 description="Lays your character down",
-run=function(e)
-local f=e.playerService:getHumanoid()
-local g=e.playerService:getRootPart()
-if not(f and g)then return end
+run=function(f)
+local g=f.playerService:getHumanoid()
+local h=f.playerService:getRootPart()
+if not(g and h)then return end
 
-f.Sit=true
+g.Sit=true
 task.wait(0.1)
 
-g=e.playerService:getRootPart()
-if not g then return end
-g.CFrame=g.CFrame*CFrame.Angles(math.pi*0.5,0,0)
+h=f.playerService:getRootPart()
+if not h then return end
+h.CFrame=h.CFrame*CFrame.Angles(math.pi*0.5,0,0)
 
-for h,i in f:GetPlayingAnimationTracks()do
-i:Stop()
+for i,j in g:GetPlayingAnimationTracks()do
+j:Stop()
 end
 end
 },
 {
 action="jump",
 description="Makes your character jump once",
-run=function(e)
-local f=e.playerService:getHumanoid()
-if f then
-f:ChangeState(Enum.HumanoidStateType.Jumping)
+run=function(f)
+local g=f.playerService:getHumanoid()
+if g then
+g:ChangeState(Enum.HumanoidStateType.Jumping)
 end
 end
 },
 {
 action="infjump|infinitejump",
 description="Lets you jump again while in the air",
-run=function(e)
-b(e,"infjump",true)
+run=function(f)
+c(f,"infjump",true)
 end
 },
 {
 action="uninfjump|uninfinitejump|noinfjump|noinfinitejump",
 description="Disables infinite jump",
-run=function(e)
-c(e,"infjump")
+run=function(f)
+d(f,"infjump")
 end
 },
 {
 action="flyjump",
 description="Makes you jump every time a jump is requested",
-run=function(e)
-b(e,"flyjump",false)
+run=function(f)
+c(f,"flyjump",false)
 end
 },
 {
 action="unflyjump|noflyjump",
 description="Disables flyjump",
-run=function(e)
-c(e,"flyjump")
+run=function(f)
+d(f,"flyjump")
 end
 },
 {
 client=true,
 action="nilchar",
 description="Removes your character from the workspace (client side)",
-run=function(e)
-local f=e.localPlayer.Character
-if f then
-f.Parent=nil
+run=function(f)
+local g=f.localPlayer.Character
+if g then
+g.Parent=nil
 end
 end
 },
@@ -5206,14 +6113,14 @@ end
 client=true,
 action="unnilchar|nonilchar",
 description="Puts your character back into the workspace",
-run=function(e)
-local f=e.localPlayer.Character
-if f then
-f.Parent=workspace
+run=function(f)
+local g=f.localPlayer.Character
+if g then
+g.Parent=workspace
 end
 end
 }
-}end a.aZ=function()local c=a.cache.aZ if not c then c={c=b()}a.cache.aZ=c end return c.c end end do local b=function()local b=function(
+}end a.a6=function()local c=a.cache.a6 if not c then c={c=b()}a.cache.a6=c end return c.c end end do local b=function()local b=function(
 
 
 b, c)
@@ -5347,7 +6254,7 @@ j:Destroy()
 end
 end
 }
-}end a.a_=function()local c=a.cache.a_ if not c then c={c=b()}a.cache.a_=c end return c.c end end do local b=function()
+}end a.a7=function()local c=a.cache.a7 if not c then c={c=b()}a.cache.a7=c end return c.c end end do local b=function()
 
 local b=a.ag()local c=function(
 
@@ -5449,8 +6356,31 @@ end
 end
 end
 end
+},
+{
+action="viewbackpack|viewbp|viewtools|checktools",
+description="Shows the tools a player has",
+args={kind="player"},
+run=function(e,f)
+for g,h in b(f:nextValue())do
+local i={}local j=function(
+
+j, k)
+for l,m in j and j:GetChildren()or{}do
+if c(m)then
+table.insert(i,m.Name..k)
+end
+end end
+
+
+j(h.Character," (equipped)")
+j(h:FindFirstChildOfClass("Backpack"),"")
+
+e:notify(`{h.Name}'s tools`,if#i>0 then table.concat(i,", ")else"no tools")
+end
+end
 }
-}end a.a0=function()local c=a.cache.a0 if not c then c={c=b()}a.cache.a0=c end return c.c end end do local b=function()
+}end a.a8=function()local c=a.cache.a8 if not c then c={c=b()}a.cache.a8=c end return c.c end end do local b=function()
 
 local b={
 "27789359","30196114","248263260","45834924","33796059","28488254","52155728"
@@ -5499,17 +6429,30 @@ end end local h=function(
 
 
 h, i)
-h.robloxServices.StarterPlayer.AllowCustomAnimations=i
+local j=h.robloxServices.StarterPlayer
+local k=pcall(function()
+j.AllowCustomAnimations=i
+end)
+
+
+if not k then
+local l=h:expectExploit("sethiddenproperty")
+if not l then return end
+
+l(j,"AllowCustomAnimations",i)
+end
+
 f(h)end
 
 
 return{
 {
 action="animation|anim",
-description="Plays an animation by its asset ID (optional speed)",
+description="Plays an animation by its asset ID (overlay plays it over your other animations)",
 args={
 {kind="string",name="animation id"},
-{kind="number",name="speed",optional=true}
+{kind="number",name="speed",optional=true},
+{kind="boolean",name="overlay",optional=true}
 },
 run=function(i,j)
 local k=i.playerService:getHumanoid()
@@ -5517,19 +6460,20 @@ if not k then return end
 
 local l=tostring(j:nextValue())
 local m=j:nextValue()
+local n=j:nextValue()
 if not l:find("rbxassetid://")then
 l="rbxassetid://"..l
 end
 
-local n=Instance.new("Animation")
-n.AnimationId=l
+local o=Instance.new("Animation")
+o.AnimationId=l
 
-local o=k:LoadAnimation(n)
-o.Priority=Enum.AnimationPriority.Movement
-o:Play()
+local p=k:LoadAnimation(o)
+p.Priority=if n then Enum.AnimationPriority.Action else Enum.AnimationPriority.Movement
+p:Play()
 
 if m then
-o:AdjustSpeed(m)
+p:AdjustSpeed(m)
 end
 end
 },
@@ -5558,6 +6502,30 @@ end
 local o=j:nextValue()
 if n and o then
 n:AdjustSpeed(o)
+end
+end
+},
+{
+action="defemote",
+description="Plays one of the default Roblox emotes",
+args={
+kind="string",
+name="emote",
+options="wave|point|cheer|laugh|dance|dance2|dance3"
+},
+run=function(i,j)
+local k=i.localPlayer.Character
+local l=k and k:FindFirstChild("Animate")
+local m=l and l:FindFirstChild("PlayEmote")
+
+if not m then
+i:notify("Emote","this game does not use the default Roblox animations")
+return
+end
+
+local n,o=pcall(m.Invoke,m,j:nextValue())
+if not(n and o)then
+i:notify("Emote","could not play it. Stand still and try again")
 end
 end
 },
@@ -5659,7 +6627,7 @@ run=function(i)
 g(i)
 end
 }
-}end a.a1=function()local c=a.cache.a1 if not c then c={c=b()}a.cache.a1=c end return c.c end end do local b=function()local b=function(
+}end a.a9=function()local c=a.cache.a9 if not c then c={c=b()}a.cache.a9=c end return c.c end end do local b=function()local b=function(
 
 b, c)
 local d=b.localPlayer.Character
@@ -5696,7 +6664,7 @@ run=function(c)
 b(c,0.7)
 end
 }
-}end a.a2=function()local c=a.cache.a2 if not c then c={c=b()}a.cache.a2=c end return c.c end end do local b=function()
+}end a.ba=function()local c=a.cache.ba if not c then c={c=b()}a.cache.ba=c end return c.c end end do local b=function()
 
 
 local b=workspace.FallenPartsDestroyHeight
@@ -5706,11 +6674,12 @@ return{
 action="antivoid",
 description="Pushes you back up when you fall below the destroy height",
 run=function(c)
-if c:hasGarbage("antivoid")then
+if c:isRunning("antivoid")then
 c:notify("antivoid is already enabled")
 return
 end
 
+c:collectGarbage("antivoid")
 local d=c:createGarbage("antivoid")
 d.connection=c:connect(c.runService.Stepped,function()
 local e=c.playerService:getRootPart()
@@ -5733,9 +6702,9 @@ c:notify("antivoid","Disabled")
 end
 end
 }
-}end a.a3=function()local c=a.cache.a3 if not c then c={c=b()}a.cache.a3=c end return c.c end end do local b=function()
+}end a.bb=function()local c=a.cache.bb if not c then c={c=b()}a.cache.bb=c end return c.c end end do local b=function()
 
-local b=a.aw()local c=function(
+local b=a.ay()local c=function(
 c)
 local d=c:collectGarbage("spasm")
 if d and d.track then
@@ -5752,110 +6721,139 @@ end
 end end
 
 
+local e={"idle","walk","run","jump"}
+
 return{
 {
 action="spasm",
 description="Makes your R6 character spasm (uses an animation)",
-run=function(e)
-local f=e.playerService:getHumanoid()
-if not f then return end
+run=function(f)
+local g=f.playerService:getHumanoid()
+if not g then return end
 
-if f.RigType==Enum.HumanoidRigType.R15 then
-e:notify("R6 Required","This command requires the r6 rig type")
+if g.RigType==Enum.HumanoidRigType.R15 then
+f:notify("R6 Required","This command requires the r6 rig type")
 return
 end
 
-c(e)
+c(f)
 
-local g=Instance.new("Animation")
-g.AnimationId="rbxassetid://33796059"
+local h=Instance.new("Animation")
+h.AnimationId="rbxassetid://33796059"
 
-local h=f:LoadAnimation(g)
-h:Play()
-h:AdjustSpeed(99)
+local i=g:LoadAnimation(h)
+i:Play()
+i:AdjustSpeed(99)
 
-e:registerGarbage("spasm").track=h
+f:registerGarbage("spasm").track=i
 end
 },
 {
 action="unspasm|nospasm",
 description="Stops the spasm",
-run=function(e)
-c(e)
+run=function(f)
+c(f)
 end
 },
 {
 action="headthrow",
 description="Throws your R6 character's head (uses an animation)",
-run=function(e)
-local f=e.playerService:getHumanoid()
-if not f then return end
+run=function(f)
+local g=f.playerService:getHumanoid()
+if not g then return end
 
-if f.RigType==Enum.HumanoidRigType.R15 then
-e:notify("R6 Required","This command requires the r6 rig type")
+if g.RigType==Enum.HumanoidRigType.R15 then
+f:notify("R6 Required","This command requires the r6 rig type")
 return
 end
 
-local g=Instance.new("Animation")
-g.AnimationId="rbxassetid://35154961"
+local h=Instance.new("Animation")
+h.AnimationId="rbxassetid://35154961"
 
-local h=f:LoadAnimation(g)
-h:Play(0)
-h:AdjustSpeed(1)
+local i=g:LoadAnimation(h)
+i:Play(0)
+i:AdjustSpeed(1)
 end
 },
 {
 action="sitwalk",
 description="Uses the sit animation while walking, running and jumping",
-run=function(e)
-local f=e.localPlayer.Character
-local g=e.playerService:getHumanoid()
-local h=f and f:FindFirstChild("Animate")
-if not(g and h)then return end
+run=function(f)
+local g=f.localPlayer.Character
+local h=f.playerService:getHumanoid()
+local i=g and g:FindFirstChild("Animate")
+if not(h and i)then return end
 
-local i=h:FindFirstChild("sit")
-local j=i and i:FindFirstChildWhichIsA("Animation")
-if not j then return end
+local j=i:FindFirstChild("sit")
+local k=j and j:FindFirstChildWhichIsA("Animation")
+if not k then return end
 
-for k,l in{"idle","walk","run","jump"}do
-local m=h:FindFirstChild(l)
-local n=m and m:FindFirstChildWhichIsA("Animation")
-if n then
-n.AnimationId=j.AnimationId
+
+local l=f:registerGarbage("sitwalk")
+if l.humanoid~=h then
+l.humanoid=h
+l.hipHeight=b.getProperty(h,"HipHeight")
+l.animations={}
+end
+
+for m,n in e do
+local o=i:FindFirstChild(n)
+local p=o and o:FindFirstChildWhichIsA("Animation")
+if p then
+if l.animations[p]==nil then
+l.animations[p]=p.AnimationId
+end
+p.AnimationId=k.AnimationId
 end
 end
 
-b.setProperty(g,"HipHeight",g.RigType==Enum.HumanoidRigType.R15 and 0.5 or-1.5)
+b.setProperty(h,"HipHeight",h.RigType==Enum.HumanoidRigType.R15 and 0.5 or-1.5)
+end
+},
+{
+action="unsitwalk",
+description="Disables sitwalk",
+run=function(f)
+local g=f:collectGarbage("sitwalk")
+
+
+if not g or not g.humanoid.Parent then return end
+
+for h,i in g.animations do
+h.AnimationId=i
+end
+
+b.setProperty(g.humanoid,"HipHeight",g.hipHeight)
 end
 },
 {
 action="spin",
 description="Spins your character (default speed is 20)",
 args={kind="number",name="spin speed",optional=true},
-run=function(e,f)
-local g=e:getRoot()
-if not g then return end
+run=function(f,g)
+local h=f:getRoot()
+if not h then return end
 
-d(g)
+d(h)
 
-local h=Instance.new("BodyAngularVelocity")
-h.Name="Spinning"
-h.MaxTorque=Vector3.new(0,math.huge,0)
-h.AngularVelocity=Vector3.new(0,f:nextValue()or 20,0)
-h.Parent=g
+local i=Instance.new("BodyAngularVelocity")
+i.Name="Spinning"
+i.MaxTorque=Vector3.new(0,math.huge,0)
+i.AngularVelocity=Vector3.new(0,g:nextValue()or 20,0)
+i.Parent=h
 end
 },
 {
 action="unspin",
 description="Stops spinning your character",
-run=function(e)
-local f=e.playerService:getRootPart()
-if f then
-d(f)
+run=function(f)
+local g=f.playerService:getRootPart()
+if g then
+d(g)
 end
 end
 }
-}end a.a4=function()local c=a.cache.a4 if not c then c={c=b()}a.cache.a4=c end return c.c end end do local b=function()local b=function(
+}end a.bc=function()local c=a.cache.bc if not c then c={c=b()}a.cache.bc=c end return c.c end end do local b=function()local b=function(
 
 b)
 return b:IsA("BillboardGui")or b:IsA("SurfaceGui")end local c=function(
@@ -5867,92 +6865,131 @@ local g=c:FindFirstChild(f)
 if g then
 g:Destroy()
 end
+end end local d=function(
+
+
+d)
+for e,f in d:collectGarbage("headless")or{}do
+if e.Parent then
+e.Transparency=f
+end
 end end
 
 
 return{
 {
+client=true,
+action="headless|nohead",
+description="Hides your head (CLIENT)",
+run=function(e)
+local f=e.localPlayer.Character
+local g=f and f:FindFirstChild("Head")
+if not g then return end
+
+d(e)
+
+local h=e:createGarbage("headless")
+h[g]=g.Transparency
+g.Transparency=1
+
+for i,j in g:GetChildren()do
+if j:IsA("Decal")then
+h[j]=j.Transparency
+j.Transparency=1
+end
+end
+end
+},
+{
+client=true,
+action="unheadless|rehead",
+description="Shows your head again (CLIENT)",
+run=function(e)
+d(e)
+end
+},
+{
 action="creeper",
 description="Gives your character a creeper look (removes the face mesh, arms and accessories)",
-run=function(d)
-local e=d.localPlayer.Character
-local f=d.playerService:getHumanoid()
-if not(e and f)then return end
+run=function(e)
+local f=e.localPlayer.Character
+local g=e.playerService:getHumanoid()
+if not(f and g)then return end
 
-local g=e:FindFirstChild("Head")
-local h=g and g:FindFirstChildOfClass("SpecialMesh")
-if h then
-h:Destroy()
+local h=f:FindFirstChild("Head")
+local i=h and h:FindFirstChildOfClass("SpecialMesh")
+if i then
+i:Destroy()
 end
 
-if f.RigType==Enum.HumanoidRigType.R15 then
-c(e,{"LeftUpperArm","RightUpperArm"})
+if g.RigType==Enum.HumanoidRigType.R15 then
+c(f,{"LeftUpperArm","RightUpperArm"})
 else
-c(e,{"Left Arm","Right Arm"})
+c(f,{"Left Arm","Right Arm"})
 end
 
-f:RemoveAccessories()
+g:RemoveAccessories()
 end
 },
 {
 action="chardelete|charremove|cd",
 description="Deletes every part of your character with the given name",
 args={kind="string",name="item name"},
-run=function(d,e)
-local f=d.localPlayer.Character
-local g=e:nextValue()or""
-if not f then return end
+run=function(e,f)
+local g=e.localPlayer.Character
+local h=f:nextValue()or""
+if not g then return end
 
-for h,i in f:GetDescendants()do
-if i.Name:lower()==g:lower()then
-i:Destroy()
+for i,j in g:GetDescendants()do
+if j.Name:lower()==h:lower()then
+j:Destroy()
 end
 end
 
-d:notify("Item(s) Deleted",`Deleted {g}`)
+e:notify("Item(s) Deleted",`Deleted {h}`)
 end
 },
 {
 action="chardeleteclass|charremoveclass|chardeleteclassname|charremoveclassname|cdc",
 description="Deletes every part of your character with the given class name",
 args={kind="className",name="class name"},
-run=function(d,e)
-local f=d.localPlayer.Character
-local g=e:nextValue()or""
-if not f then return end
+run=function(e,f)
+local g=e.localPlayer.Character
+local h=f:nextValue()or""
+if not g then return end
 
-for h,i in f:GetDescendants()do
-if i.ClassName:lower()==g:lower()then
-i:Destroy()
+for i,j in g:GetDescendants()do
+if j.ClassName:lower()==h:lower()then
+j:Destroy()
 end
 end
 
-d:notify("Item(s) Deleted",`Deleted items with ClassName {g}`)
+e:notify("Item(s) Deleted",`Deleted items with ClassName {h}`)
 end
 },
 {
 action="loopnobgui|loopunbgui|loopnobillboardgui|loopunbillboardgui|loopnoname|looprohg",
 description="Removes BillboardGuis and SurfaceGuis from your character, including new ones",
-run=function(d)
-local e=d.localPlayer.Character
-if not e then return end
+run=function(e)
+local f=e.localPlayer.Character
+if not f then return end
 
-local f=d:collectGarbage("nobgui")
-if f and f.connection then
-f.connection:Disconnect()
+local g=e:collectGarbage("nobgui")
+if g and g.connection then
+g.connection:Disconnect()
 end
 
-for g,h in e:GetDescendants()do
-if b(h)then
-h:Destroy()
+for h,i in f:GetDescendants()do
+if b(i)then
+i:Destroy()
 end
 end
 
-local g=d:createGarbage("nobgui")
-g.connection=d:connect(e.DescendantAdded,function(h)
-if b(h)then
+local h=e:createGarbage("nobgui")
+h.connection=e:connect(f.DescendantAdded,function(i)
+if b(i)then
 task.wait()
-h:Destroy()
+i:Destroy()
 end
 end)
 end
@@ -5960,14 +6997,14 @@ end
 {
 action="unloopnobgui|unloopunbgui|unloopnobillboardgui|unloopunbillboardgui|unloopnoname|unlooprohg",
 description="Stops removing BillboardGuis and SurfaceGuis from your character",
-run=function(d)
-local e=d:collectGarbage("nobgui")
-if e and e.connection then
-e.connection:Disconnect()
+run=function(e)
+local f=e:collectGarbage("nobgui")
+if f and f.connection then
+f.connection:Disconnect()
 end
 end
 }
-}end a.a5=function()local c=a.cache.a5 if not c then c={c=b()}a.cache.a5=c end return c.c end end do local b=function()
+}end a.bd=function()local c=a.cache.bd if not c then c={c=b()}a.cache.bd=c end return c.c end end do local b=function()
 
 return{
 {
@@ -6008,7 +7045,7 @@ g.CFrame=f
 c.Parent=e
 end
 }
-}end a.a6=function()local c=a.cache.a6 if not c then c={c=b()}a.cache.a6=c end return c.c end end do local b=function()local b=function(
+}end a.be=function()local c=a.cache.be if not c then c={c=b()}a.cache.be=c end return c.c end end do local b=function()local b=function(
 
 
 
@@ -6068,7 +7105,7 @@ f:Disconnect()
 end
 end
 }
-}end a.a7=function()local c=a.cache.a7 if not c then c={c=b()}a.cache.a7=c end return c.c end end do local b=function()
+}end a.bf=function()local c=a.cache.bf if not c then c={c=b()}a.cache.bf=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -6100,12 +7137,17 @@ while h.running do
 local i=c.playerService:getHumanoid()
 local j=e.Character and e.Character:FindFirstChild("HumanoidRootPart")
 
-if not(i and j)then
-break
+if e.Parent==nil then break end
+
+
+if i and j then
+i:MoveTo(j.Position)
+end
+task.wait()
 end
 
-i:MoveTo(j.Position)
-task.wait()
+if c:getGarbage("walkto")==h then
+c:collectGarbage("walkto")
 end
 end)
 end
@@ -6120,17 +7162,18 @@ d.running=false
 end
 end
 }
-}end a.a8=function()local c=a.cache.a8 if not c then c={c=b()}a.cache.a8=c end return c.c end end do local b=function()
+}end a.bg=function()local c=a.cache.bg if not c then c={c=b()}a.cache.bg=c end return c.c end end do local b=function()
 
-local b=a.aw()local c=function(
+local b=a.ay()local c=function(
 
 c, d)
 b.setProperty(c,"WalkSpeed",d)end local d=function(
 
 
 d, e)
-local f=if d.UseJumpPower then"JumpPower"else"JumpHeight"
-b.setProperty(d,f,e)end local e=function(
+
+b.setProperty(d,"UseJumpPower",true)
+b.setProperty(d,"JumpPower",e)end local e=function(
 
 
 e, f)
@@ -6151,9 +7194,11 @@ k.connections={}local l=function(
 
 l)
 i(l,j)
-table.insert(k.connections,f:connect(l:GetPropertyChangedSignal(h),function()
+for m,n in h do
+table.insert(k.connections,f:connect(l:GetPropertyChangedSignal(n),function()
 i(l,j)
-end))end
+end))
+end end
 
 
 local m=f.playerService:getHumanoid()
@@ -6172,7 +7217,7 @@ action="loopspeed|loopws",
 description="Keeps your walk speed set, even after respawning (default is 16)",
 args={kind="number",name="walk speed",optional=true},
 run=function(g,h)
-f(g,"loopspeed","WalkSpeed",c,h:nextValue()or 16)
+f(g,"loopspeed",{"WalkSpeed"},c,h:nextValue()or 16)
 end
 },
 {
@@ -6187,7 +7232,7 @@ action="loopjumppower|loopjp|loopjpower",
 description="Keeps your jump power set, even after respawning (default is 50)",
 args={kind="number",name="jump power",optional=true},
 run=function(g,h)
-f(g,"loopjumppower","JumpPower",d,h:nextValue()or 50)
+f(g,"loopjumppower",{"JumpPower","UseJumpPower"},d,h:nextValue()or 50)
 end
 },
 {
@@ -6197,9 +7242,9 @@ run=function(g)
 e(g,"loopjumppower")
 end
 }
-}end a.a9=function()local c=a.cache.a9 if not c then c={c=b()}a.cache.a9=c end return c.c end end do local b=function()
+}end a.bh=function()local c=a.cache.bh if not c then c={c=b()}a.cache.bh=c end return c.c end end do local b=function()
 
-local b=a.W()
+local b=a.X()
 
 local c=PhysicalProperties.new(100,0.3,0.5)
 
@@ -6480,7 +7525,7 @@ end
 action="toggleantifling",
 description="Toggles antifling",
 run=function(n)
-n:run(if n:hasGarbage("antifling")then"unantifling"else"antifling")
+n:run(if n:isRunning("antifling")then"unantifling"else"antifling")
 end
 },
 {
@@ -6498,7 +7543,8 @@ end
 action="antifling",
 description="Disables player collisions to prevent you from being flung",
 run=function(n)
-if n:hasGarbage("antifling")then return end
+if n:isRunning("antifling")then return end
+n:collectGarbage("antifling")
 
 local o=n:createGarbage("antifling")
 o.connection=n:connect(n.runService.Stepped,function()
@@ -6524,7 +7570,7 @@ o.connection:Disconnect()
 end
 end
 }
-}end a.ba=function()local c=a.cache.ba if not c then c={c=b()}a.cache.ba=c end return c.c end end do local b=function()local b=function(
+}end a.bi=function()local c=a.cache.bi if not c then c={c=b()}a.cache.bi=c end return c.c end end do local b=function()local b=function(
 
 
 b, c)
@@ -6564,7 +7610,7 @@ f.connection=c:connect(c.localPlayer.CharacterAdded,function()
 b(c,f)
 end)
 
-c:notify("Invisible","other players can no longer see your character")end local d=function(
+c:notify("Invisible","your character is hidden on your screen (other players can still see it)")end local d=function(
 
 
 d)
@@ -6587,14 +7633,14 @@ return true end
 return{
 {
 action="invisible|invis",
-description="Makes you invisible to other players",
+description="Hides your character on your screen (CLIENT)",
 run=function(e)
 c(e)
 end
 },
 {
 action="visible|vis|uninvisible",
-description="Makes you visible to other players",
+description="Shows your character again (CLIENT)",
 run=function(e)
 if not d(e)then
 e:notify("Visible","you are already visible")
@@ -6610,12 +7656,12 @@ end
 },
 {
 action="toolinvisible|toolinvis|tinvis",
-description="Makes you invisible to other players and able to use tools",
+description="Hides your character on your screen, tools still work (CLIENT)",
 run=function(e)
 c(e)
 end
 }
-}end a.bb=function()local c=a.cache.bb if not c then c={c=b()}a.cache.bb=c end return c.c end end do local b=function()local b=function(
+}end a.bj=function()local c=a.cache.bj if not c then c={c=b()}a.cache.bj=c end return c.c end end do local b=function()local b=function(
 
 b, c)
 for d,e in c do
@@ -6664,7 +7710,7 @@ or{"Right Leg","Left Leg","Right Arm","Left Arm"})
 end
 end
 }
-}end a.bc=function()local c=a.cache.bc if not c then c={c=b()}a.cache.bc=c end return c.c end end do local b=function()local b=function(
+}end a.bk=function()local c=a.cache.bk if not c then c={c=b()}a.cache.bk=c end return c.c end end do local b=function()local b=function(
 
 
 b)
@@ -6822,7 +7868,7 @@ end
 end)
 end
 }
-}end a.bd=function()local c=a.cache.bd if not c then c={c=b()}a.cache.bd=c end return c.c end end do local b=function()
+}end a.bl=function()local c=a.cache.bl if not c then c={c=b()}a.cache.bl=c end return c.c end end do local b=function()
 
 
 
@@ -7099,9 +8145,9 @@ end)
 end
 end
 }
-}end a.be=function()local c=a.cache.be if not c then c={c=b()}a.cache.be=c end return c.c end end do local b=function()
+}end a.bm=function()local c=a.cache.bm if not c then c={c=b()}a.cache.bm=c end return c.c end end do local b=function()
 
-local b=a.aw()local c=function(
+local b=a.ay()local c=function(
 
 
 c, d)
@@ -7178,8 +8224,31 @@ description="Disables edgejump",
 run=function(e)
 c(e,"edgejump")
 end
+},
+{
+action="bunnyhop|bhop",
+description="Keeps jumping as soon as you touch the ground",
+run=function(e)
+c(e,"bunnyhop")
+
+local f=e:createGarbage("bunnyhop")
+f.connection=e:connect(e.runService.Heartbeat,function()
+local g=e.playerService:getHumanoid()
+
+if g and g.Health>0 and g.FloorMaterial~=Enum.Material.Air then
+g:ChangeState(Enum.HumanoidStateType.Jumping)
+end
+end)
+end
+},
+{
+action="unbunnyhop|unbhop",
+description="Disables bunnyhop",
+run=function(e)
+c(e,"bunnyhop")
+end
 }
-}end a.bf=function()local c=a.cache.bf if not c then c={c=b()}a.cache.bf=c end return c.c end end do local b=function()local b=function(
+}end a.bn=function()local c=a.cache.bn if not c then c={c=b()}a.cache.bn=c end return c.c end end do local b=function()local b=function(
 
 
 
@@ -7262,9 +8331,9 @@ b(c,"JumpPower",e)
 end
 end
 }
-}end a.bg=function()local c=a.cache.bg if not c then c={c=b()}a.cache.bg=c end return c.c end end do local b=function()
+}end a.bo=function()local c=a.cache.bo if not c then c={c=b()}a.cache.bo=c end return c.c end end do local b=function()
 
-local b=a.aw()
+local b=a.ay()
 local c=a.ag()local d=function(
 
 
@@ -7336,7 +8405,7 @@ end
 end
 end
 }
-}end a.bh=function()local c=a.cache.bh if not c then c={c=b()}a.cache.bh=c end return c.c end end do local b=function()
+}end a.bp=function()local c=a.cache.bp if not c then c={c=b()}a.cache.bp=c end return c.c end end do local b=function()
 
 local b=a.ag()local c=function(
 
@@ -7428,7 +8497,7 @@ c(d)
 d:notify("Orbit","Stopped orbiting player")
 end
 }
-}end a.bi=function()local c=a.cache.bi if not c then c={c=b()}a.cache.bi=c end return c.c end end do local b=function()
+}end a.bq=function()local c=a.cache.bq if not c then c={c=b()}a.cache.bq=c end return c.c end end do local b=function()
 
 local b=a.ag()local c=function(
 
@@ -7471,7 +8540,7 @@ i.CFrame=k.CFrame*CFrame.new(0,1.6,0.4)
 end)
 end
 }
-}end a.bj=function()local c=a.cache.bj if not c then c={c=b()}a.cache.bj=c end return c.c end end do local b=function()
+}end a.br=function()local c=a.cache.br if not c then c={c=b()}a.cache.br=c end return c.c end end do local b=function()
 
 return{
 {
@@ -7514,7 +8583,7 @@ end
 h.Health=h.MaxHealth
 end
 }
-}end a.bk=function()local c=a.cache.bk if not c then c={c=b()}a.cache.bk=c end return c.c end end do local b=function()
+}end a.bs=function()local c=a.cache.bs if not c then c={c=b()}a.cache.bs=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -7637,7 +8706,7 @@ end
 end)
 end
 }
-}end a.bl=function()local c=a.cache.bl if not c then c={c=b()}a.cache.bl=c end return c.c end end do local b=function()
+}end a.bt=function()local c=a.cache.bt if not c then c={c=b()}a.cache.bt=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -7787,7 +8856,7 @@ run=function(j)
 i(j)
 end
 }
-}end a.bm=function()local c=a.cache.bm if not c then c={c=b()}a.cache.bm=c end return c.c end end do local b=function()
+}end a.bu=function()local c=a.cache.bu if not c then c={c=b()}a.cache.bu=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -7886,17 +8955,9 @@ g("Animations Copied\n\n"..table.concat(k,"\n\n"))
 e:notify("Animations","Copied to clipboard")
 end
 }
-}end a.bn=function()local c=a.cache.bn if not c then c={c=b()}a.cache.bn=c end return c.c end end do local b=function()
+}end a.bv=function()local c=a.cache.bv if not c then c={c=b()}a.cache.bv=c end return c.c end end do local b=function()
 
-return{a.aQ()
-,a.aR()
-,a.aS()
-,a.aT()
-,a.aU()
-,a.aV()
-,a.aW()
-,a.aX()
-,a.aY()
+return{a.aY()
 ,a.aZ()
 ,a.a_()
 ,a.a0()
@@ -7911,7 +8972,6 @@ return{a.aQ()
 ,a.a9()
 ,a.ba()
 ,a.bb()
-
 ,a.bc()
 ,a.bd()
 ,a.be()
@@ -7920,12 +8980,21 @@ return{a.aQ()
 ,a.bh()
 ,a.bi()
 ,a.bj()
+
 ,a.bk()
 ,a.bl()
 ,a.bm()
 ,a.bn()
+,a.bo()
+,a.bp()
+,a.bq()
+,a.br()
+,a.bs()
+,a.bt()
+,a.bu()
+,a.bv()
 
-}end a.bo=function()local c=a.cache.bo if not c then c={c=b()}a.cache.bo=c end return c.c end end do local b=function()
+}end a.bw=function()local c=a.cache.bw if not c then c={c=b()}a.cache.bw=c end return c.c end end do local b=function()
 
 local b={}
 
@@ -7963,7 +9032,7 @@ assert(h,"can't convert to value")
 return h(f)end
 
 
-return b end a.bp=function()local c=a.cache.bp if not c then c={c=b()}a.cache.bp=c end return c.c end end do local b=function()
+return b end a.bx=function()local c=a.cache.bx if not c then c={c=b()}a.cache.bx=c end return c.c end end do local b=function()
 
 
 
@@ -7978,7 +9047,7 @@ return b end a.bp=function()local c=a.cache.bp if not c then c={c=b()}a.cache.bp
 local b=a.l()
 local c=a.b()
 local d=a.af()
-local e=a.bp()
+local e=a.bx()
 
 local f="showingWaypoints"
 
@@ -8272,12 +9341,12 @@ h.show()
 end end
 
 
-return h end a.bq=function()local c=a.cache.bq if not c then c={c=b()}a.cache.bq=c end return c.c end end do local b=function()
+return h end a.by=function()local c=a.cache.by if not c then c={c=b()}a.cache.by=c end return c.c end end do local b=function()
 
 
 
 
-local b=a.bq()
+local b=a.by()
 
 local c="Waypoints"local d=function(
 
@@ -8446,7 +9515,7 @@ b.hide()
 f:notify(c,`deleted {i} waypoints from this game`)
 end
 }
-}end a.br=function()local c=a.cache.br if not c then c={c=b()}a.cache.br=c end return c.c end end do local b=function()
+}end a.bz=function()local c=a.cache.bz if not c then c={c=b()}a.cache.bz=c end return c.c end end do local b=function()
 
 return{
 action="tweenspeed|tspeed",
@@ -8456,7 +9525,7 @@ run=function(b,c)
 
 b.privateEnv.tweenSpeed=c:nextValue()
 end
-}end a.bs=function()local c=a.cache.bs if not c then c={c=b()}a.cache.bs=c end return c.c end end do local b=function()
+}end a.bA=function()local c=a.cache.bA if not c then c={c=b()}a.cache.bA=c end return c.c end end do local b=function()
 
 local b=a.ag()local c=function(
 
@@ -8567,7 +9636,7 @@ run=function(f)
 c(f)
 end
 }
-}end a.bt=function()local c=a.cache.bt if not c then c={c=b()}a.cache.bt=c end return c.c end end do local b=function()
+}end a.bB=function()local c=a.cache.bB if not c then c={c=b()}a.cache.bB=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -8589,11 +9658,16 @@ if not h then return end
 
 
 local i=f:FindFirstAncestorWhichIsA("Model")
-if i then
+
+
+if not i or i==workspace then
+c:notify("vehiclegoto","this seat is not part of a vehicle")
+return
+end
+
 i:PivotTo(h:GetPivot())
 end
-end
-}end a.bu=function()local c=a.cache.bu if not c then c={c=b()}a.cache.bu=c end return c.c end end do local b=function()
+}end a.bC=function()local c=a.cache.bC if not c then c={c=b()}a.cache.bC=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -8626,7 +9700,7 @@ task.wait(f)
 
 c.playerService:setRootCFrame(i)
 end
-}end a.bv=function()local c=a.cache.bv if not c then c={c=b()}a.cache.bv=c end return c.c end end do local b=function()
+}end a.bD=function()local c=a.cache.bD if not c then c={c=b()}a.cache.bD=c end return c.c end end do local b=function()
 
 local b=a.ag()local c=function(
 
@@ -8749,7 +9823,7 @@ c(d,nil)
 end
 end
 }
-}end a.bw=function()local c=a.cache.bw if not c then c={c=b()}a.cache.bw=c end return c.c end end do local b=function()
+}end a.bE=function()local c=a.cache.bE if not c then c={c=b()}a.cache.bE=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -8792,7 +9866,7 @@ end
 end
 end
 }
-}end a.bx=function()local c=a.cache.bx if not c then c={c=b()}a.cache.bx=c end return c.c end end do local b=function()local b=function(
+}end a.bF=function()local c=a.cache.bF if not c then c={c=b()}a.cache.bF=c end return c.c end end do local b=function()local b=function(
 
 
 b, c)
@@ -8822,9 +9896,9 @@ run=function(c)
 b(c,1)
 end
 }
-}end a.by=function()local c=a.cache.by if not c then c={c=b()}a.cache.by=c end return c.c end end do local b=function()
+}end a.bG=function()local c=a.cache.bG if not c then c={c=b()}a.cache.bG=c end return c.c end end do local b=function()
 
-local b=a.aw()local c=function(
+local b=a.ay()local c=function(
 
 c, d)
 local e=c.playerService:getRootPart()
@@ -8848,7 +9922,7 @@ run=function(d)
 c(d,false)
 end
 }
-}end a.bz=function()local c=a.cache.bz if not c then c={c=b()}a.cache.bz=c end return c.c end end do local b=function()
+}end a.bH=function()local c=a.cache.bH if not c then c={c=b()}a.cache.bH=c end return c.c end end do local b=function()
 
 return{
 {
@@ -8936,7 +10010,7 @@ local g=e.CFrame.Position+f*d
 b.playerService:teleportTo(CFrame.new(g,g+f))
 end
 }
-}end a.bA=function()local c=a.cache.bA if not c then c={c=b()}a.cache.bA=c end return c.c end end do local b=function()
+}end a.bI=function()local c=a.cache.bI if not c then c={c=b()}a.cache.bI=c end return c.c end end do local b=function()
 
 local b=a.ag()local c=function(
 
@@ -8999,12 +10073,13 @@ if not f then return end
 local g=c(d,e:nextValue())
 if g then
 f(g)
+d:notify("Position",`copied {g}`)
 else
 d:notify("Position","character is not loaded")
 end
 end
 }
-}end a.bB=function()local c=a.cache.bB if not c then c={c=b()}a.cache.bB=c end return c.c end end do local b=function()
+}end a.bJ=function()local c=a.cache.bJ if not c then c={c=b()}a.cache.bJ=c end return c.c end end do local b=function()
 
 return{
 action="walktoposition|walktopos",
@@ -9024,7 +10099,7 @@ if e then
 e.WalkToPoint=d
 end
 end
-}end a.bC=function()local c=a.cache.bC if not c then c={c=b()}a.cache.bC=c end return c.c end end do local b=function()local b=function(
+}end a.bK=function()local c=a.cache.bK if not c then c={c=b()}a.cache.bK=c end return c.c end end do local b=function()local b=function(
 
 b)
 local c=b:collectGarbage("spawnpoint")
@@ -9074,9 +10149,9 @@ c:notify("Spawn Point","Removed spawn point")
 end
 end
 }
-}end a.bD=function()local c=a.cache.bD if not c then c={c=b()}a.cache.bD=c end return c.c end end do local b=function()
+}end a.bL=function()local c=a.cache.bL if not c then c={c=b()}a.cache.bL=c end return c.c end end do local b=function()
 
-local b=a.aJ()
+local b=a.aL()
 local c=a.g()
 
 local d local e=function(
@@ -9109,13 +10184,16 @@ end
 
 f.playerService:teleportTo(d)
 end
-}end a.bE=function()local c=a.cache.bE if not c then c={c=b()}a.cache.bE=c end return c.c end end do local b=function()local b=function(
+}end a.bM=function()local c=a.cache.bM if not c then c={c=b()}a.cache.bM=c end return c.c end end do local b=function()local b=function(
 
 b)
 local c=b:collectGarbage("walltp")
-if c then
+if not c then return end
+
+if c.connection then
 c.connection:Disconnect()
-end end
+end
+c.spawned:Disconnect()end
 
 
 return{
@@ -9125,26 +10203,44 @@ description="Teleports you above/over any wall you run into",
 run=function(c)
 b(c)
 
-local d=c.playerService:getCharacter()
-local e=d and(d:FindFirstChild("UpperTorso")or d:FindFirstChild("Torso"))
-if not e then return end
+local d=c:createGarbage("walltp")local e=function(
 
-local f=c:createGarbage("walltp")
-f.connection=c:connect(e.Touched,function(g)
-local h=c.playerService:getRootPart()
-local i=c.playerService:getHumanoid()
-if not(h and i and g.Parent)then return end
-if not g:IsA("BasePart")then return end
-if g.Position.Y<=h.Position.Y-i.HipHeight then return end
+e)
+local f=c.playerService:getRootPart()
+local g=c.playerService:getHumanoid()
+if not(f and g and e.Parent)then return end
+if not e:IsA("BasePart")then return end
+if e.Position.Y<=f.Position.Y-g.HipHeight then return end
 
-local j=h.CFrame.LookVector
-local k=g.Parent:FindFirstChild("HumanoidRootPart")
-if k then
-c.playerService:setRootCFrame(g.CFrame*CFrame.new(j.X,k.Size.Z/2+i.HipHeight,j.Z))
+local h=f.CFrame.LookVector
+local i=e.Parent:FindFirstChild("HumanoidRootPart")
+if i then
+c.playerService:setRootCFrame(e.CFrame*CFrame.new(h.X,i.Size.Z/2+g.HipHeight,h.Z))
 else
-c.playerService:setRootCFrame(g.CFrame*CFrame.new(j.X,g.Size.Y/2+i.HipHeight,j.Z))
+c.playerService:setRootCFrame(e.CFrame*CFrame.new(h.X,e.Size.Y/2+g.HipHeight,h.Z))
+end end local f=function(
+
+
+f)
+local g=f:FindFirstChild("UpperTorso")or f:FindFirstChild("Torso")
+if g then
+d.connection=c:connect(g.Touched,e)
+end end
+
+
+
+d.spawned=c:connect(c.localPlayer.CharacterAdded,function(g)
+g:WaitForChild("HumanoidRootPart",10)
+task.wait()
+if c:getGarbage("walltp")==d then
+f(g)
 end
 end)
+
+local g=c.playerService:getCharacter()
+if g then
+f(g)
+end
 end
 },
 {
@@ -9154,34 +10250,56 @@ run=function(c)
 b(c)
 end
 }
-}end a.bF=function()local c=a.cache.bF if not c then c={c=b()}a.cache.bF=c end return c.c end end do local b=function()
+}end a.bN=function()local c=a.cache.bN if not c then c={c=b()}a.cache.bN=c end return c.c end end do local b=function()local b=function(
 
-return{
-action="teleporttool|tptool",
-description="Gives you a teleport tool",
-run=function(b)
-local c=b.localPlayer:FindFirstChildOfClass("Backpack")
-if not c then
-b:notify("Teleport Tool","your backpack is not loaded")
+
+b, c, d)
+local e=b.localPlayer:FindFirstChildOfClass("Backpack")
+if not e then
+b:notify(c,"your backpack is not loaded")
 return
 end
 
-local d=Instance.new("Tool")
-d.Name="Teleport Tool"
-d.RequiresHandle=false
-d.Parent=c
+local f=Instance.new("Tool")
+f.Name=c
+f.RequiresHandle=false
+f.Parent=e
+
+b:connect(f.Activated,function()
+local g=b.playerService:getRootPart()
+local h=b.playerService:getMouse()
+if not(g and h.Hit)then return end
+
+local i=h.Hit.Position+Vector3.new(0,3,0)
+d(CFrame.new(i)*(g.CFrame-g.CFrame.Position))
+end)end
 
 
-b:connect(d.Activated,function()
-local e=b.playerService:getRootPart()
-local f=b.playerService:getMouse()
-if not(e and f.Hit)then return end
-
-local g=f.Hit.Position+Vector3.new(0,3,0)
-b.playerService:teleportTo(CFrame.new(g)*(e.CFrame-e.CFrame.Position))
+return{
+{
+action="teleporttool|tptool",
+description="Gives you a teleport tool",
+run=function(c)
+b(c,"Teleport Tool",function(d)
+c.playerService:teleportTo(d)
 end)
 end
-}end a.bG=function()local c=a.cache.bG if not c then c={c=b()}a.cache.bG=c end return c.c end end do local b=function()local b=function(
+},
+{
+action="tweenteleporttool|tweentptool|ttptool",
+description="Gives you a teleport tool that tweens (uses tweenspeed)",
+run=function(c)
+b(c,"Tween Teleport Tool",function(d)
+c.playerService:tweenTeleportTo({
+target=d,
+speed=c.privateEnv.tweenSpeed
+})
+end)
+end
+}
+}end a.bO=function()local c=a.cache.bO if not c then c={c=b()}a.cache.bO=c end return c.c end end do local b=function()local b=function(
+
+
 
 
 
@@ -9190,13 +10308,14 @@ b.playerService:unseat()
 task.wait(b.privateEnv.gotopartDelay or 0.1)
 
 if d then
-b.playerService:tweenTeleportTo({
+local e=b.playerService:tweenTeleportTo({
 target=c,
 speed=b.privateEnv.tweenSpeed
 })
-else
-b.playerService:setRootCFrame(c)
-end end local c=function(
+return e~=nil and e.Completed:Wait()==Enum.PlaybackState.Completed
+end
+
+return b.playerService:setRootCFrame(c)end local c=function(
 
 
 
@@ -9207,11 +10326,17 @@ description=c.description,
 args={kind=c.kind,name=c.argName},
 run=function(d,e)
 local f=(e:nextValue()or""):lower()
+local g=false
 
-for g,h in workspace:GetDescendants()do
-if h:IsA(c.className)and h[c.field]:lower()==f then
-b(d,c.cframeOf(h),c.tween)
+for h,i in workspace:GetDescendants()do
+if i:IsA(c.className)and i[c.field]:lower()==f then
+g=true
+if not b(d,c.cframeOf(i),c.tween)then return end
 end
+end
+
+if not g then
+d:notify("Goto",`nothing named '{f}' was found`)
 end
 end
 }end local d=function(
@@ -9302,7 +10427,7 @@ run=function(g,h)
 g.privateEnv.gotopartDelay=h:nextValue()or 0.1
 end
 }
-}end a.bH=function()local c=a.cache.bH if not c then c={c=b()}a.cache.bH=c end return c.c end end do local b=function()
+}end a.bP=function()local c=a.cache.bP if not c then c={c=b()}a.cache.bP=c end return c.c end end do local b=function()
 
 return{
 action="mouseteleport|mousetp",
@@ -9316,7 +10441,7 @@ if not(c and d.Hit)then return end
 local e=d.Hit.Position+Vector3.new(0,3,0)
 b.playerService:teleportTo(CFrame.new(e)*(c.CFrame-c.CFrame.Position))
 end
-}end a.bI=function()local c=a.cache.bI if not c then c={c=b()}a.cache.bI=c end return c.c end end do local b=function()
+}end a.bQ=function()local c=a.cache.bQ if not c then c={c=b()}a.cache.bQ=c end return c.c end end do local b=function()
 
 local b=a.y()local c=function(
 
@@ -9444,7 +10569,7 @@ end
 e:notify("Wallwalk",if g then"disabled"else"it is not running")
 end
 }
-}end a.bJ=function()local c=a.cache.bJ if not c then c={c=b()}a.cache.bJ=c end return c.c end end do local b=function()
+}end a.bR=function()local c=a.cache.bR if not c then c={c=b()}a.cache.bR=c end return c.c end end do local b=function()
 
 
 
@@ -9633,9 +10758,17 @@ p:notify("Pathfind","player not found")
 return
 end
 
+
+local s
+
 o(p,true,function()
-local s=r.Character and r.Character:FindFirstChild("HumanoidRootPart")
-return s and s.Position
+if r.Parent==nil then return nil end
+
+local t=r.Character and r.Character:FindFirstChild("HumanoidRootPart")
+if t then
+s=t.Position
+end
+return s
 end)
 end
 },
@@ -9672,17 +10805,9 @@ p:notify("Pathfind","nothing is walking right now")
 end
 end
 }
-}end a.bK=function()local c=a.cache.bK if not c then c={c=b()}a.cache.bK=c end return c.c end end do local b=function()
+}end a.bS=function()local c=a.cache.bS if not c then c={c=b()}a.cache.bS=c end return c.c end end do local b=function()
 
-return{a.bs()
-,a.bt()
-,a.bu()
-,a.bv()
-,a.bw()
-,a.bx()
-,a.by()
-,a.bz()
-,a.bA()
+return{a.bA()
 ,a.bB()
 ,a.bC()
 ,a.bD()
@@ -9693,8 +10818,16 @@ return{a.bs()
 ,a.bI()
 ,a.bJ()
 ,a.bK()
+,a.bL()
+,a.bM()
+,a.bN()
+,a.bO()
+,a.bP()
+,a.bQ()
+,a.bR()
+,a.bS()
 
-}end a.bL=function()local c=a.cache.bL if not c then c={c=b()}a.cache.bL=c end return c.c end end do local b=function()
+}end a.bT=function()local c=a.cache.bT if not c then c={c=b()}a.cache.bT=c end return c.c end end do local b=function()
 
 
 
@@ -9722,7 +10855,49 @@ end)
 return e,if e then nil else tostring(f)end
 
 
-return c end a.bM=function()local c=a.cache.bM if not c then c={c=b()}a.cache.bM=c end return c.c end end do local b=function()
+local d=3 local e=function(
+
+
+e)
+local f=b.TextChatService:FindFirstChild("TextChannels")
+if not f then return nil end
+
+local g,h=b.Players.LocalPlayer.UserId,e.UserId
+return f:FindFirstChild(`RBXWhisper:{g}_{h}`)or f:FindFirstChild(`RBXWhisper:{h}_{g}`)end
+
+
+
+
+
+c.whisper=function(f, g)
+if c.isLegacy()then
+return c.send(`/w {f.Name} {g}`)
+end
+
+local h=e(f)
+
+if not h then
+local i,j=c.send(`/w @{f.Name}`)
+if not i then return false,j end
+
+local k=os.clock()+d
+repeat
+task.wait(0.1)
+h=e(f)
+until h or os.clock()>k
+end
+
+if not h then
+return false,`could not open a whisper with {f.Name}`
+end
+
+local i,j=pcall(function()
+(h):SendAsync(g)
+end)
+return i,if i then nil else tostring(j)end
+
+
+return c end a.bU=function()local c=a.cache.bU if not c then c={c=b()}a.cache.bU=c end return c.c end end do local b=function()
 
 
 
@@ -9787,7 +10962,7 @@ local g=if f then c else b
 return g[d.value(e.Name)%#g+1]end
 
 
-return d end a.bN=function()local c=a.cache.bN if not c then c={c=b()}a.cache.bN=c end return c.c end end do local b=function()
+return d end a.bV=function()local c=a.cache.bV if not c then c={c=b()}a.cache.bV=c end return c.c end end do local b=function()
 
 
 
@@ -9799,9 +10974,9 @@ local c=a.a()
 local d=a.j()
 local e=a.t()
 local f=a.d()
-local g=a.aJ()
-local h=a.bM()
-local i=a.bN()
+local g=a.aL()
+local h=a.bU()
+local i=a.bV()
 
 local j=500
 local k="https://files.catbox.moe/i968v2.jpg"
@@ -10026,9 +11201,9 @@ end
 return false,tostring(y)end
 
 
-return m end a.bO=function()local c=a.cache.bO if not c then c={c=b()}a.cache.bO=c end return c.c end end do local b=function()
+return m end a.bW=function()local c=a.cache.bW if not c then c={c=b()}a.cache.bW=c end return c.c end end do local b=function()
 
-local b=a.bO()
+local b=a.bW()
 
 return{
 {
@@ -10086,9 +11261,9 @@ b.setWebhook(e)
 c:notify("Logs Webhook","chat logs will be sent to the webhook")
 end
 }
-}end a.bP=function()local c=a.cache.bP if not c then c={c=b()}a.cache.bP=c end return c.c end end do local b=function()
+}end a.bX=function()local c=a.cache.bX if not c then c={c=b()}a.cache.bX=c end return c.c end end do local b=function()
 
-local b=a.bM()
+local b=a.bU()
 local c=a.ag()
 
 local d="spam"
@@ -10244,9 +11419,15 @@ local q=o:nextValue()
 if not q then return end
 
 for r,s in p do
-if s~=n.localPlayer then
-f(n,"Whisper",`/w {s.Name} {q}`)
+if s==n.localPlayer then continue end
+
+
+task.spawn(function()
+local t,u=b.whisper(s,q)
+if not t then
+n:notify("Whisper",u)
 end
+end)
 end
 end
 },
@@ -10290,10 +11471,10 @@ run=function(n,o)
 n.privateEnv.spamSpeed=math.max(o:nextValue()or 1,0)
 end
 }
-}end a.bQ=function()local c=a.cache.bQ if not c then c={c=b()}a.cache.bQ=c end return c.c end end do local b=function()
+}end a.bY=function()local c=a.cache.bY if not c then c={c=b()}a.cache.bY=c end return c.c end end do local b=function()
 
 local b=a.f()
-local c=a.bM()local d=function(
+local c=a.bU()local d=function(
 
 
 d)
@@ -10321,10 +11502,10 @@ run=function()
 d(false)
 end
 }
-}end a.bR=function()local c=a.cache.bR if not c then c={c=b()}a.cache.bR=c end return c.c end end do local b=function()
+}end a.bZ=function()local c=a.cache.bZ if not c then c={c=b()}a.cache.bZ=c end return c.c end end do local b=function()
 
 local b=a.f()
-local c=a.bM()local d=function(
+local c=a.bU()local d=function(
 
 d)
 if c.isLegacy()then
@@ -10403,7 +11584,7 @@ end
 e()
 end
 }
-}end a.bS=function()local c=a.cache.bS if not c then c={c=b()}a.cache.bS=c end return c.c end end do local b=function()
+}end a.b_=function()local c=a.cache.b_ if not c then c={c=b()}a.cache.b_=c end return c.c end end do local b=function()
 
 local b=a.f()
 local c=a.ag()local d=function()
@@ -10561,7 +11742,7 @@ h:notify("Phonebook","It seems you're not able to call anyone. Sorry!")
 end
 end
 }
-}end a.bT=function()local c=a.cache.bT if not c then c={c=b()}a.cache.bT=c end return c.c end end do local b=function()
+}end a.b0=function()local c=a.cache.b0 if not c then c={c=b()}a.cache.b0=c end return c.c end end do local b=function()
 
 return{
 {
@@ -10569,7 +11750,7 @@ client=true,
 action="loopoof",
 description="Makes every player's head play its sounds (oof) over and over",
 run=function(b)
-if b:hasGarbage("oof")then
+if b:isRunning("oof")then
 b:notify("oof loop is already enabled")
 return
 end
@@ -10605,7 +11786,7 @@ c.running=false
 end
 end
 }
-}end a.bU=function()local c=a.cache.bU if not c then c={c=b()}a.cache.bU=c end return c.c end end do local b=function()
+}end a.b1=function()local c=a.cache.b1 if not c then c={c=b()}a.cache.b1=c end return c.c end end do local b=function()
 
 local b=a.ag()
 
@@ -10618,11 +11799,15 @@ args={
 kind="player"
 },
 run=function(c,d)
-for e,f in b(d:nextValue())do
-for g,h in{f.Character,f:FindFirstChildOfClass("Backpack")}do
-for i,j in h:GetDescendants()do
-if j:IsA("Sound")then
-j.Playing=false
+
+local e=c:registerGarbage("mutedBoombox")
+
+for f,g in b(d:nextValue())do
+for h,i in{g.Character,g:FindFirstChildOfClass("Backpack")}do
+for j,k in i:GetDescendants()do
+if k:IsA("Sound")and k.Playing then
+k.Playing=false
+e[k]=g
 end
 end
 end
@@ -10637,29 +11822,30 @@ args={
 kind="player"
 },
 run=function(c,d)
-for e,f in b(d:nextValue())do
-local g=f.Character
-if not g then return end
 
-for h,i in g:GetDescendants()do
-if i:IsA("Sound")and not i.Playing then
-i.Playing=true
+local e=c:registerGarbage("mutedBoombox")
+
+for f,g in b(d:nextValue())do
+for h,i in e do
+if i==g then
+e[h]=nil
+h.Playing=true
 end
 end
 end
 end
 }
-}end a.bV=function()local c=a.cache.bV if not c then c={c=b()}a.cache.bV=c end return c.c end end do local b=function()
+}end a.b2=function()local c=a.cache.b2 if not c then c={c=b()}a.cache.b2=c end return c.c end end do local b=function()
 
-return{a.bP()
-,a.bQ()
-,a.bR()
-,a.bS()
-,a.bT()
-,a.bU()
-,a.bV()
+return{a.bX()
+,a.bY()
+,a.bZ()
+,a.b_()
+,a.b0()
+,a.b1()
+,a.b2()
 
-}end a.bW=function()local c=a.cache.bW if not c then c={c=b()}a.cache.bW=c end return c.c end end do local b=function()
+}end a.b3=function()local c=a.cache.b3 if not c then c={c=b()}a.cache.b3=c end return c.c end end do local b=function()
 
 
 
@@ -10901,14 +12087,14 @@ end
 n.folder:Destroy()end
 
 
-return m end a.bX=function()local c=a.cache.bX if not c then c={c=b()}a.cache.bX=c end return c.c end end do local b=function()
+return m end a.b4=function()local c=a.cache.b4 if not c then c={c=b()}a.cache.b4=c end return c.c end end do local b=function()
 
 
 
 
 
 
-local b=a.bX()
+local b=a.b4()
 local c=a.ag()
 local d=a.f()
 local e=a.b()
@@ -11115,10 +12301,11 @@ end
 {
 client=true,
 action="unpartesp|nopartesp",
-description="removes partesp",
+description="Removes partesp (no name: removes all of them)",
 args={
 kind="string",
-name="part name"
+name="part name",
+optional=true
 },
 run=function(x,y)
 local z=e.partEspNames or{}
@@ -11183,8 +12370,8 @@ end
 {
 client=true,
 action="unlocate|nolocate",
-description="Removes locate",
-args={kind="player"},
+description="Removes locate (no player: removes all of them)",
+args={kind="player",optional=true},
 run=function(x,y)
 local z=y:nextValue()
 
@@ -11227,7 +12414,7 @@ r(x,C)
 end
 end
 }
-}end a.bY=function()local c=a.cache.bY if not c then c={c=b()}a.cache.bY=c end return c.c end end do local b=function()local b=function(
+}end a.b5=function()local c=a.cache.b5 if not c then c={c=b()}a.cache.b5=c end return c.c end end do local b=function()local b=function(
 
 
 b)
@@ -11244,13 +12431,15 @@ if not h then
 e.LocalTransparencyModifier=c and 0.5 or 0
 end
 end
-end end local c=function(
+end end
 
 
-c)
-local d=c:collectGarbage("loopxray")
-if d then
-d.connection:Disconnect()
+local c=1 local d=function(
+
+d)
+local e=d:collectGarbage("loopxray")
+if e then
+e.running=false
 end end
 
 
@@ -11259,31 +12448,36 @@ return{
 client=true,
 action="xray",
 description="Makes all parts in workspace transparent",
-run=function(d)
-d.privateEnv.xrayEnabled=true
-b(d)
+run=function(e)
+e.privateEnv.xrayEnabled=true
+b(e)
 end
 },
 {
 client=true,
 action="unxray|noxray",
 description="Restores transparency to all parts in workspace",
-run=function(d)
-d.privateEnv.xrayEnabled=false
-b(d)
+run=function(e)
+e.privateEnv.xrayEnabled=false
+b(e)
 end
 },
 {
 client=true,
 action="loopxray",
 description="Makes all parts in workspace transparent but looped",
-run=function(d)
-c(d)
+run=function(e)
+d(e)
 
-local e=d:createGarbage("loopxray")
-e.connection=d:connect(d.runService.RenderStepped,function()
-d.privateEnv.xrayEnabled=true
-b(d)
+local f=e:createGarbage("loopxray")
+f.running=true
+
+task.spawn(function()
+while f.running do
+e.privateEnv.xrayEnabled=true
+b(e)
+task.wait(c)
+end
 end)
 end
 },
@@ -11291,22 +12485,22 @@ end
 client=true,
 action="unloopxray",
 description="Unloops xray",
-run=function(d)
-c(d)
-d.privateEnv.xrayEnabled=false
-b(d)
+run=function(e)
+d(e)
+e.privateEnv.xrayEnabled=false
+b(e)
 end
 },
 {
 client=true,
 action="togglexray",
 description="Toggles xray",
-run=function(d)
-d.privateEnv.xrayEnabled=not d.privateEnv.xrayEnabled
-b(d)
+run=function(e)
+e.privateEnv.xrayEnabled=not e.privateEnv.xrayEnabled
+b(e)
 end
 }
-}end a.bZ=function()local c=a.cache.bZ if not c then c={c=b()}a.cache.bZ=c end return c.c end end do local b=function()local b=function(
+}end a.b6=function()local c=a.cache.b6 if not c then c={c=b()}a.cache.b6=c end return c.c end end do local b=function()local b=function(
 
 
 
@@ -11389,7 +12583,7 @@ run=function(e)
 c(e)
 end
 }
-}end a.b_=function()local c=a.cache.b_ if not c then c={c=b()}a.cache.b_=c end return c.c end end do local b=function()local b=function(
+}end a.b7=function()local c=a.cache.b7 if not c then c={c=b()}a.cache.b7=c end return c.c end end do local b=function()local b=function(
 
 
 b, c)
@@ -11419,229 +12613,39 @@ run=function(c)
 b(c,false)
 end
 }
-}end a.b0=function()local c=a.cache.b0 if not c then c={c=b()}a.cache.b0=c end return c.c end end do local b=function()
+}end a.b8=function()local c=a.cache.b8 if not c then c={c=b()}a.cache.b8=c end return c.c end end do local b=function()
 
-return{a.bY()
-,a.bZ()
-,a.b_()
-,a.b0()
+return{a.b5()
+,a.b6()
+,a.b7()
+,a.b8()
 
-}end a.b1=function()local c=a.cache.b1 if not c then c={c=b()}a.cache.b1=c end return c.c end end do local b=function()
+}end a.b9=function()local c=a.cache.b9 if not c then c={c=b()}a.cache.b9=c end return c.c end end do local aa=function()
 
-return{}end a.b2=function()local c=a.cache.b2 if not c then c={c=b()}a.cache.b2=c end return c.c end end do local b=function()
-local b=a.b2()
-local c=a.d()
 
-local d={}
 
-d.setProperties=function(e, f)
-for g,h in f do
-if b[g]then
-b[g](e,h)
-continue
-end
 
 
-if type(g)=="number"and typeof(h)=="Instance"then
-h.Parent=e
-continue
-end
 
-e[g]=h
-end
-return e end
 
 
-d.setup=function(e, ...)
-for f,g in{...}do
-local h=typeof(g)
 
-if h=="table"then
-d.setProperties(e,g)
-else
-local i=if h=="string"then"Name"else"Parent"
-e[i]=g
-end
-end
-return e end
 
 
-d.new=function(e, ...)
-local f=Instance.new(e)
-return d.setup(f,...)end
 
 
-return d end a.b3=function()local c=a.cache.b3 if not c then c={c=b()}a.cache.b3=c end return c.c end end do local b=function()
 
 
 local b=a.f()
-local c=b.UserInputService
-
-local d=false
-
-xpcall(
-function()
-d=table.find({
-Enum.Platform.Android,
-Enum.Platform.IOS
-},c:GetPlatform())~=nil
-end,
-function()
-d=(
-c.TouchEnabled and
-not c.KeyboardEnabled
-)
-end
-)
-
-return d end a.b4=function()local c=a.cache.b4 if not c then c={c=b()}a.cache.b4=c end return c.c end end do local b=function()
-local b=a.f()
-local c=a.a()local d=function()
-
-
-local d=b.CoreGui
-local e=c.gethui
-
-if typeof(e)=="function"then
-local f,g=pcall(e)
-
-if f and typeof(g)=="Instance"then
-d=g
-end
-end
-
-if d==b.CoreGui then
-local f=d:FindFirstChild("RobloxGui")
-d=if f~=nil then f else d
-end
-
-return d end
-
-
-return d()end a.b5=function()local c=a.cache.b5 if not c then c={c=b()}a.cache.b5=c end return c.c end end do local b=function()
-local b={}
-
-local c="abcdefghijklmnopqrstuvABCDEFGHIJKLMNOPQRSTUV_0123456789"
-
-local d={
-["&"]="&amp;",
-["<"]="&lt;",
-[">"]="&gt;",
-["\""]="&quot;",
-["'"]="&apos;"
-}
-
-b.randomString=function(e)
-local f={}
-for g=1,e do
-local h=math.random(1,#c)
-table.insert(f,c:sub(h,h))
-end
-return table.concat(f)end
-
-
-b.getDeep=function(e, f)
-for g in f:gmatch("[^%.]+")do
-e=e[g]
-end
-return e end
-
-
-b.simpleCreate=function(e, f)
-local g=Instance.new(e)
-for h,i in f do
-g[h]=i
-end
-return g end
-
-
-b.chararray=function(e)
-local f={}
-for g=1,#e do
-table.insert(f,e:sub(g,g))
-end
-return f end
-
-
-b.lookupify=function(e)
-local f={}
-for g=1,#e do
-local h=e[g]
-f[h]=true
-end
-return f end
-
-
-b.unlookupify=function(e)
-local f={}
-for g,h in e do
-table.insert(f,g)
-end
-return f end
-
-
-b.escapeRichText=function(e)
-local f=tostring(e):gsub(".",function(f)
-return d[f]or f
-end)
-return f end
-
-
-b.charset=function(e)
-local f={}
-for g in e:gmatch(".")do
-f[g]=true
-end
-return f end
-
-
-b.versionToNumber=function(e)
-local f=e:gsub("^v","")
-
-local g=0
-local h=f:split(".")
-
-for i,j in h do
-local k=tonumber(j)or 0
-g=g+k*math.pow(1000,3-i)
-end
-
-return g end
-
-
-b.colorFromRGB=function(e, f)
-return`<font color="#{f:ToHex()}">{e}</font>`end
-
-
-b.richFontSize=function(e, f)
-return`<font size="{f}">{e}</font>`end
-
-
-return b end a.b6=function()local c=a.cache.b6 if not c then c={c=b()}a.cache.b6=c end return c.c end end do local aa=function()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-local b=a.f()
-local c=a.b3()
-local d=a.aM()
+local c=a.aS()
+local d=a.aO()
 local e=a.af()
 local f=a.g()
 
-local g=a.b4()
-local h=a.b5()
-local i=a.b6()
-local j=a.aw()
+local g=a.aT()
+local h=a.aU()
+local i=a.aV()
+local j=a.ay()
 
 local k=b.ContextActionService
 local l=b.UserInputService
@@ -12160,10 +13164,10 @@ local ah=ag:getGarbage(o)
 return ah and ah.position end
 
 
-return m end a.b7=function()local ab=a.cache.b7 if not ab then ab={c=aa()}a.cache.b7=ab end return ab.c end end do local aa=function()
+return m end a.ca=function()local ab=a.cache.ca if not ab then ab={c=aa()}a.cache.ca=ab end return ab.c end end do local aa=function()
 
 local aa=a.ag()
-local ab=a.b7()local ac=function(
+local ab=a.ca()local ac=function(
 
 
 ac)
@@ -12283,12 +13287,12 @@ ag:notify("Spectate","View turned off")
 end
 end
 }
-}end a.b8=function()local ab=a.cache.b8 if not ab then ab={c=aa()}a.cache.b8=ab end return ab.c end end do local aa=function()
+}end a.cb=function()local ab=a.cache.cb if not ab then ab={c=aa()}a.cache.cb=ab end return ab.c end end do local aa=function()
 
 
 
 local aa=a.ag()
-local ab=a.b7()
+local ab=a.ca()
 
 local ac="Freecam"local ad=function(
 
@@ -12307,7 +13311,7 @@ return`{math.round(ae.X)},{math.round(ae.Y)},{math.round(ae.Z)}`end
 return{
 {
 client=true,
-action="freecam|fc",
+action="freecam|fc|fcam",
 description="Allows you to freely move camera around the game",
 args={
 kind="number",
@@ -12429,7 +13433,7 @@ local ai=ab.addBoost(af,ah)
 af:notify(ac,`freecam boost is now {ai}x`)
 end
 },
-}end a.b9=function()local ab=a.cache.b9 if not ab then ab={c=aa()}a.cache.b9=ab end return ab.c end end do local aa=function()
+}end a.cc=function()local ab=a.cache.cc if not ab then ab={c=aa()}a.cache.cc=ab end return ab.c end end do local aa=function()
 
 return{
 {
@@ -12449,7 +13453,7 @@ speed=aa.privateEnv.tweenSpeed
 })
 end
 }
-}end a.ca=function()local ab=a.cache.ca if not ab then ab={c=aa()}a.cache.ca=ab end return ab.c end end do local aa=function()
+}end a.cd=function()local ab=a.cache.cd if not ab then ab={c=aa()}a.cache.cd=ab end return ab.c end end do local aa=function()
 
 return{
 {
@@ -12468,7 +13472,7 @@ run=function(aa)
 aa.localPlayer.CameraMode=Enum.CameraMode.Classic
 end
 }
-}end a.cb=function()local ab=a.cache.cb if not ab then ab={c=aa()}a.cache.cb=ab end return ab.c end end do local aa=function()local aa=function(
+}end a.ce=function()local ab=a.cache.ce if not ab then ab={c=aa()}a.cache.ce=ab end return ab.c end end do local aa=function()local aa=function(
 
 
 aa)
@@ -12509,7 +13513,7 @@ end
 end
 end
 end
-}end a.cc=function()local ab=a.cache.cc if not ab then ab={c=aa()}a.cache.cc=ab end return ab.c end end do local aa=function()
+}end a.cf=function()local ab=a.cache.cf if not ab then ab={c=aa()}a.cache.cf=ab end return ab.c end end do local aa=function()
 
 return{
 {
@@ -12552,20 +13556,20 @@ ad.CameraMaxZoomDistance=ae
 ad.CameraMinZoomDistance=af
 end
 }
-}end a.cd=function()local ab=a.cache.cd if not ab then ab={c=aa()}a.cache.cd=ab end return ab.c end end do local aa=function()
+}end a.cg=function()local ab=a.cache.cg if not ab then ab={c=aa()}a.cache.cg=ab end return ab.c end end do local aa=function()
 
 return{
 client=true,
 action="fov",
 description="Adjusts field of view (default is 70)",
-args={kind="number",default=70},
+args={kind="number",optional=true},
 run=function(aa,ab)
 local ac=math.clamp(math.abs(ab:nextValue()or 70),1,120)
 workspace.CurrentCamera.FieldOfView=ac
 end
-}end a.ce=function()local ab=a.cache.ce if not ab then ab={c=aa()}a.cache.ce=ab end return ab.c end end do local aa=function()
+}end a.ch=function()local ab=a.cache.ch if not ab then ab={c=aa()}a.cache.ch=ab end return ab.c end end do local aa=function()
 
-local aa=a.b7()
+local aa=a.ca()
 
 return{
 client=true,
@@ -12599,19 +13603,21 @@ ad.CameraMode=Enum.CameraMode.Classic
 ab:notify("camera has been reseted successfully")
 end
 end
-}end a.cf=function()local ab=a.cache.cf if not ab then ab={c=aa()}a.cache.cf=ab end return ab.c end end do local aa=function()
+}end a.ci=function()local ab=a.cache.ci if not ab then ab={c=aa()}a.cache.ci=ab end return ab.c end end do local aa=function()
 
 return{
 client=true,
-action="enableshiftlock|enablesl",
-description="Enables the shift lock option",
+platform="PC",
+action="enableshiftlock|enablesl|shiftlock",
+description="Enables the shift lock option (PC)",
 run=function(aa)
 local ab=aa.localPlayer
 ab.DevEnableMouseLock=true
 
 
-if aa:hasGarbage("shiftlock")then return end
+if aa:isRunning("shiftlock")then return end
 
+aa:collectGarbage("shiftlock")
 local ac=aa:createGarbage("shiftlock")
 ac.connection=aa:connect(ab:GetPropertyChangedSignal("DevEnableMouseLock"),function()
 ab.DevEnableMouseLock=true
@@ -12619,7 +13625,7 @@ end)
 
 aa:notify("Shiftlock","Shift lock should now be available")
 end
-}end a.cg=function()local ab=a.cache.cg if not ab then ab={c=aa()}a.cache.cg=ab end return ab.c end end do local aa=function()
+}end a.cj=function()local ab=a.cache.cj if not ab then ab={c=aa()}a.cache.cj=ab end return ab.c end end do local aa=function()
 
 local aa=a.ag()
 
@@ -12662,7 +13668,7 @@ task.wait(0.1)
 ag.CameraMaxZoomDistance=ai.max
 ag.CameraMinZoomDistance=ai.min
 end
-}end a.ch=function()local ab=a.cache.ch if not ab then ab={c=aa()}a.cache.ch=ab end return ab.c end end do local aa=function()
+}end a.ck=function()local ab=a.cache.ck if not ab then ab={c=aa()}a.cache.ck=ab end return ab.c end end do local aa=function()
 
 local aa=a.ag()local ab=function(
 
@@ -12714,12 +13720,9 @@ run=function(ac)
 ab(ac)
 end
 }
-}end a.ci=function()local ab=a.cache.ci if not ab then ab={c=aa()}a.cache.ci=ab end return ab.c end end do local aa=function()
+}end a.cl=function()local ab=a.cache.cl if not ab then ab={c=aa()}a.cache.cl=ab end return ab.c end end do local aa=function()
 
-return{a.b8()
-,a.b9()
-,a.ca()
-,a.cb()
+return{a.cb()
 ,a.cc()
 ,a.cd()
 ,a.ce()
@@ -12727,8 +13730,11 @@ return{a.b8()
 ,a.cg()
 ,a.ch()
 ,a.ci()
+,a.cj()
+,a.ck()
+,a.cl()
 
-}end a.cj=function()local ab=a.cache.cj if not ab then ab={c=aa()}a.cache.cj=ab end return ab.c end end do local aa=function()
+}end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local aa=function()
 
 local aa=a.y()local ab=function(
 
@@ -12770,7 +13776,7 @@ action="f3x",
 description="Gives you F3X building tools (DOES NOT REPLICATE)",
 run=function(ac)task.spawn(ab,ac)end
 }
-}end a.ck=function()local ab=a.cache.ck if not ab then ab={c=aa()}a.cache.ck=ab end return ab.c end end do local aa=function()local aa=function(
+}end a.cn=function()local ab=a.cache.cn if not ab then ab={c=aa()}a.cache.cn=ab end return ab.c end end do local aa=function()local aa=function(
 
 
 
@@ -12820,7 +13826,7 @@ ac:notify("Modified Waypoints","Created waypoint: "..ae)
 end)
 end
 }
-}end a.cl=function()local ab=a.cache.cl if not ab then ab={c=aa()}a.cache.cl=ab end return ab.c end end do local aa=function()local aa=function(
+}end a.co=function()local ab=a.cache.co if not ab then ab={c=aa()}a.cache.co=ab end return ab.c end end do local aa=function()local aa=function(
 
 
 aa, ab, ac)
@@ -12843,7 +13849,8 @@ name="object name"
 },
 {
 kind="boolean",
-name="confirm"
+name="confirm",
+optional=true
 }
 },
 run=function(ab,ac)
@@ -12871,7 +13878,8 @@ kind="className"
 },
 {
 kind="boolean",
-name="confirm"
+name="confirm",
+optional=true
 }
 },
 run=function(ab,ac)
@@ -12889,7 +13897,7 @@ end
 ab:notify("Item(s) Deleted","Deleted items with ClassName "..ad)
 end
 }
-}end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local aa=function()
+}end a.cp=function()local ab=a.cache.cp if not ab then ab={c=aa()}a.cache.cp=ab end return ab.c end end do local aa=function()
 
 
 
@@ -12900,12 +13908,12 @@ client=true,
 action="lockworkspace|lockws",
 description="Locks the whole workspace",
 run=function(aa)
-local ab=aa:createGarbage("lockworkspace")
-if not ab then
+if aa:hasGarbage("lockworkspace")then
 aa:notify("Lock workspace","the workspace is already locked")
 return
 end
 
+local ab=aa:createGarbage("lockworkspace")
 local ac=aa.playerService:getCharacter()
 
 for ad,ae in workspace:GetDescendants()do
@@ -12935,7 +13943,7 @@ end
 aa:notify("Lock workspace","unlocked")
 end
 }
-}end a.cn=function()local ab=a.cache.cn if not ab then ab={c=aa()}a.cache.cn=ab end return ab.c end end do local aa=function()
+}end a.cq=function()local ab=a.cache.cq if not ab then ab={c=aa()}a.cache.cq=ab end return ab.c end end do local aa=function()
 
 return{
 {
@@ -12967,16 +13975,50 @@ end
 aa.privateEnv.shownParts={}
 end
 }
-}end a.co=function()local ab=a.cache.co if not ab then ab={c=aa()}a.cache.co=ab end return ab.c end end do local aa=function()local aa=function(
+}end a.cr=function()local ab=a.cache.cr if not ab then ab={c=aa()}a.cache.cr=ab end return ab.c end end do local aa=function()local aa=function(
 
-aa, ab, ac)
+aa)
+local ab=aa:collectGarbage("disabledPrompts")
+if not ab then return false end
+
+ab.connection:Disconnect()
+
+for ac in ab.prompts do
+if ac.Parent then
+ac.Enabled=true
+end
+end
+
+return true end local ab=function(
+
+
+ab)
+
+local ac=ab:createGarbage("disabledPrompts")
+ac.prompts={}local ad=function(
+
+ad)
+if ad:IsA("ProximityPrompt")and ad.Enabled then
+ad.Enabled=false
+ac.prompts[ad]=true
+end end
+
+
+ac.connection=ab:connect(workspace.DescendantAdded,ad)
+
+for ae,af in workspace:GetDescendants()do
+ad(af)
+end end local ac=function(
+
+
+ac, ad, ae)
 return{
-action=aa,
-description=ab,
+action=ac,
+description=ad,
 run=function()
-for ad,ae in workspace:GetDescendants()do
-if ae:IsA(ac)then
-ae.MaxActivationDistance=math.huge
+for af,ag in workspace:GetDescendants()do
+if ag:IsA(ae)then
+ag.MaxActivationDistance=math.huge
 end
 end
 end
@@ -12984,12 +14026,12 @@ end
 
 
 return{
-aa(
+ac(
 "noclickdetectorlimits|nocdlimits|removecdlimits",
 "Removes the activation distance limit of ClickDetectors",
 "ClickDetector"
 ),
-aa(
+ac(
 "noproximitypromptlimits|nopplimits|removepplimits",
 "Removes the activation distance limit of ProximityPrompts",
 "ProximityPrompt"
@@ -12997,36 +14039,58 @@ aa(
 {
 action="instantproximityprompts|instantpp",
 description="Fires proximity prompts as soon as they are held (needs fireproximityprompt)",
-run=function(ab)
-local ac=ab.executorEnv.fireproximityprompt
+run=function(ad)
+local ae=ad.executorEnv.fireproximityprompt
 
-if not ac then
-ab:notify("Incompatible Exploit","Your exploit does not support this command (missing fireproximityprompt)")
+if not ae then
+ad:notify("Incompatible Exploit","Your exploit does not support this command (missing fireproximityprompt)")
 return
 end
 
-if ab:hasGarbage("instantpp")then
-ab:notify("instant proximity prompts is already enabled")
+if ad:isRunning("instantpp")then
+ad:notify("instant proximity prompts is already enabled")
 return
 end
 
-local ad=ab:createGarbage("instantpp")
-ad.connection=ab:connect(ab.proximityPromptService.PromptButtonHoldBegan,function(ae)
-ac(ae)
+ad:collectGarbage("instantpp")
+
+local af=ad:createGarbage("instantpp")
+af.connection=ad:connect(ad.proximityPromptService.PromptButtonHoldBegan,function(ag)
+ae(ag)
 end)
 end
 },
 {
 action="uninstantproximityprompts|uninstantpp",
 description="Disables instant proximity prompts",
-run=function(ab)
-local ac=ab:collectGarbage("instantpp")
-if ac and ac.connection then
-ac.connection:Disconnect()
+run=function(ad)
+local ae=ad:collectGarbage("instantpp")
+if ae and ae.connection then
+ae.connection:Disconnect()
+end
+end
+},
+{
+client=true,
+action="disableproximityprompts|disablepp",
+description="Disables all proximity prompts, including new ones",
+run=function(ad)
+aa(ad)
+ab(ad)
+ad:notify("Proximity Prompts","disabled")
+end
+},
+{
+client=true,
+action="enableproximityprompts|enablepp",
+description="Undoes disableproximityprompts",
+run=function(ad)
+if aa(ad)then
+ad:notify("Proximity Prompts","enabled")
 end
 end
 }
-}end a.cp=function()local ab=a.cache.cp if not ab then ab={c=aa()}a.cache.cp=ab end return ab.c end end do local aa=function()
+}end a.cs=function()local ab=a.cache.cs if not ab then ab={c=aa()}a.cache.cs=ab end return ab.c end end do local aa=function()
 
 local aa=workspace.Gravity
 local ab=-500
@@ -13048,7 +14112,7 @@ run=function(ac,ad)
 workspace.FallenPartsDestroyHeight=ad:nextValue()or ab
 end
 }
-}end a.cq=function()local ab=a.cache.cq if not ab then ab={c=aa()}a.cache.cq=ab end return ab.c end end do local aa=function()
+}end a.ct=function()local ab=a.cache.ct if not ab then ab={c=aa()}a.cache.ct=ab end return ab.c end end do local aa=function()
 
 return{
 {
@@ -13072,7 +14136,7 @@ aa:Clear()
 end
 end
 }
-}end a.cr=function()local ab=a.cache.cr if not ab then ab={c=aa()}a.cache.cr=ab end return ab.c end end do local aa=function()local aa=function(
+}end a.cu=function()local ab=a.cache.cu if not ab then ab={c=aa()}a.cache.cu=ab end return ab.c end end do local aa=function()local aa=function(
 
 aa, ab)
 return ab==""
@@ -13220,7 +14284,7 @@ end
 end
 end
 }
-}end a.cs=function()local ab=a.cache.cs if not ab then ab={c=aa()}a.cache.cs=ab end return ab.c end end do local aa=function()
+}end a.cv=function()local ab=a.cache.cv if not ab then ab={c=aa()}a.cache.cv=ab end return ab.c end end do local aa=function()
 local aa=a.ag()local ab=function(
 
 
@@ -13314,34 +14378,53 @@ end
 end
 end
 }
-}end a.ct=function()local ab=a.cache.ct if not ab then ab={c=aa()}a.cache.ct=ab end return ab.c end end do local aa=function()
+}end a.cw=function()local ab=a.cache.cw if not ab then ab={c=aa()}a.cache.cw=ab end return ab.c end end do local aa=function()
 
-return{a.ck()
-,a.cl()
-,a.cm()
-,a.cn()
+return{a.cn()
 ,a.co()
 ,a.cp()
 ,a.cq()
 ,a.cr()
 ,a.cs()
 ,a.ct()
+,a.cu()
+,a.cv()
+,a.cw()
 
-}end a.cu=function()local ab=a.cache.cu if not ab then ab={c=aa()}a.cache.cu=ab end return ab.c end end do local aa=function()local aa=function(
+}end a.cx=function()local ab=a.cache.cx if not ab then ab={c=aa()}a.cache.cx=ab end return ab.c end end do local aa=function()
 
-aa)
-local ab=aa.robloxServices.Lighting
-ab.Brightness=2
-ab.ClockTime=14
-ab.FogEnd=100000
-ab.GlobalShadows=false
-ab.OutdoorAmbient=Color3.fromRGB(128,128,128)end local ab=function(
+local aa={
+Brightness=2,
+ClockTime=14,
+FogEnd=100000,
+GlobalShadows=false,
+OutdoorAmbient=Color3.fromRGB(128,128,128)
+}local ab=function(
 
 
 ab)
-local ac=ab:collectGarbage("loopfullbright")
-if ac then
-ac.connection:Disconnect()
+if ab:hasGarbage("fullbright")then return end
+
+local ac=ab.robloxServices.Lighting
+local ad=ab:createGarbage("fullbright")
+
+for ae in aa do
+ad[ae]=ac[ae]
+end end local ac=function(
+
+
+ac)
+local ad=ac.robloxServices.Lighting
+
+for ae,af in aa do
+ad[ae]=af
+end end local ad=function(
+
+
+ad)
+local ae=ad:collectGarbage("loopfullbright")
+if ae then
+ae.connection:Disconnect()
 end end
 
 
@@ -13350,20 +14433,22 @@ return{
 client=true,
 action="fullbright|fb",
 description="Makes the map brighter / more visible (CLIENT)",
-run=function(ac)
-aa(ac)
+run=function(ae)
+ab(ae)
+ac(ae)
 end
 },
 {
 client=true,
 action="loopfullbright|loopfb",
 description="Makes the map brighter / more visible but looped (CLIENT)",
-run=function(ac)
-ab(ac)
+run=function(ae)
+ad(ae)
+ab(ae)
 
-local ad=ac:createGarbage("loopfullbright")
-ad.connection=ac:connect(ac.runService.RenderStepped,function()
-aa(ac)
+local af=ae:createGarbage("loopfullbright")
+af.connection=ae:connect(ae.runService.RenderStepped,function()
+ac(ae)
 end)
 end
 },
@@ -13371,13 +14456,27 @@ end
 client=true,
 action="unloopfullbright|unloopfb",
 description="Unloops fullbright",
-run=function(ac)
-ab(ac)
+run=function(ae)
+ad(ae)
+end
+},
+{
+client=true,
+action="unfullbright|unfb",
+description="Undoes fullbright (stops the loop too)",
+run=function(ae)
+ad(ae)
+
+local af=ae.robloxServices.Lighting
+for ag,ah in ae:collectGarbage("fullbright")or{}do
+af[ag]=ah
+end
 end
 }
-}end a.cv=function()local ab=a.cache.cv if not ab then ab={c=aa()}a.cache.cv=ab end return ab.c end end do local aa=function()
+}end a.cy=function()local ab=a.cache.cy if not ab then ab={c=aa()}a.cache.cy=ab end return ab.c end end do local aa=function()
 
 return{
+{
 client=true,
 action="ambient",
 description="Changes ambient",
@@ -13386,29 +14485,98 @@ run=function(aa,ab)
 local ac=ab:nextValue()
 local ad=aa.robloxServices.Lighting
 
+if not aa:hasGarbage("ambient")then
+local ae=aa:createGarbage("ambient")
+ae.ambient=ad.Ambient
+ae.outdoorAmbient=ad.OutdoorAmbient
+end
+
 ad.Ambient=ac
 ad.OutdoorAmbient=ac
 end
-}end a.cw=function()local ab=a.cache.cw if not ab then ab={c=aa()}a.cache.cw=ab end return ab.c end end do local aa=function()
+},
+{
+client=true,
+action="unambient",
+description="Undoes ambient",
+run=function(aa)
+local ab=aa:collectGarbage("ambient")
+if not ab then return end
+
+local ac=aa.robloxServices.Lighting
+ac.Ambient=ab.ambient
+ac.OutdoorAmbient=ab.outdoorAmbient
+end
+}
+}end a.cz=function()local ab=a.cache.cz if not ab then ab={c=aa()}a.cache.cz=ab end return ab.c end end do local aa=function()local aa=function(
+
+aa)
+local ab=aa:collectGarbage("dayNightCycle")
+if not ab then return false end
+
+pcall(task.cancel,ab.thread)
+return true end
+
 
 return{
 {
 client=true,
+action="time|clocktime",
+description="Sets the time of day for the client (0 to 24)",
+args={kind="number",name="hour",clamp={0,24}},
+run=function(ab,ac)
+ab.robloxServices.Lighting.ClockTime=ac:nextValue()
+end
+},
+{
+client=true,
 action="day",
 description="Changes the time to day for the client",
-run=function(aa)
-aa.robloxServices.Lighting.ClockTime=14
+run=function(ab)
+ab.robloxServices.Lighting.ClockTime=14
 end
 },
 {
 client=true,
 action="night",
 description="Changes the time to night for the client",
-run=function(aa)
-aa.robloxServices.Lighting.ClockTime=0
+run=function(ab)
+ab.robloxServices.Lighting.ClockTime=0
+end
+},
+{
+client=true,
+action="daynightcycle|dncycle",
+description="Starts a day and night cycle for the client",
+args={
+{kind="number",name="hours per step",optional=true,clamp={0,24}},
+{kind="number",name="delay",optional=true,min=0}
+},
+run=function(ab,ac)
+aa(ab)
+
+local ad=ab.robloxServices.Lighting
+local ae=ac:nextValue()or 0.05
+local af=ac:nextValue()or 0.05
+
+local ag=ab:createGarbage("dayNightCycle")
+ag.thread=task.spawn(function()
+while true do
+ad.ClockTime=(ad.ClockTime+ae)%24
+task.wait(af)
+end
+end)
+end
+},
+{
+client=true,
+action="undaynightcycle|undncycle|stopdncycle",
+description="Stops the day and night cycle",
+run=function(ab)
+aa(ab)
 end
 }
-}end a.cx=function()local ab=a.cache.cx if not ab then ab={c=aa()}a.cache.cx=ab end return ab.c end end do local aa=function()
+}end a.cA=function()local ab=a.cache.cA if not ab then ab={c=aa()}a.cache.cA=ab end return ab.c end end do local aa=function()
 
 return{
 client=true,
@@ -13424,7 +14592,7 @@ ad:Destroy()
 end
 end
 end
-}end a.cy=function()local ab=a.cache.cy if not ab then ab={c=aa()}a.cache.cy=ab end return ab.c end end do local aa=function()
+}end a.cB=function()local ab=a.cache.cB if not ab then ab={c=aa()}a.cache.cB=ab end return ab.c end end do local aa=function()
 
 return{
 client=true,
@@ -13434,7 +14602,7 @@ args={kind="number"},
 run=function(aa,ab)
 aa.robloxServices.Lighting.Brightness=ab:nextValue()
 end
-}end a.cz=function()local ab=a.cache.cz if not ab then ab={c=aa()}a.cache.cz=ab end return ab.c end end do local aa=function()
+}end a.cC=function()local ab=a.cache.cC if not ab then ab={c=aa()}a.cache.cC=ab end return ab.c end end do local aa=function()
 
 return{
 {
@@ -13453,7 +14621,7 @@ run=function(aa)
 aa.robloxServices.Lighting.GlobalShadows=false
 end
 }
-}end a.cA=function()local ab=a.cache.cA if not ab then ab={c=aa()}a.cache.cA=ab end return ab.c end end do local aa=function()
+}end a.cD=function()local ab=a.cache.cD if not ab then ab={c=aa()}a.cache.cD=ab end return ab.c end end do local aa=function()
 
 local aa=a.b()
 local ab=a.ag()
@@ -13512,7 +14680,7 @@ local ak=ai:nextValue()or 10
 
 for al,am in aj do
 local b=am.Character and am.Character:FindFirstChild("HumanoidRootPart")
-if not b then return end
+if not b then continue end
 
 local c=Instance.new("PointLight")
 c.Range=ak
@@ -13542,17 +14710,17 @@ end
 end
 end
 }
-}end a.cB=function()local ab=a.cache.cB if not ab then ab={c=aa()}a.cache.cB=ab end return ab.c end end do local aa=function()
+}end a.cE=function()local ab=a.cache.cE if not ab then ab={c=aa()}a.cache.cE=ab end return ab.c end end do local aa=function()
 
-return{a.cv()
-,a.cw()
-,a.cx()
-,a.cy()
+return{a.cy()
 ,a.cz()
 ,a.cA()
 ,a.cB()
+,a.cC()
+,a.cD()
+,a.cE()
 
-}end a.cC=function()local ab=a.cache.cC if not ab then ab={c=aa()}a.cache.cC=ab end return ab.c end end do local aa=function()
+}end a.cF=function()local ab=a.cache.cF if not ab then ab={c=aa()}a.cache.cF=ab end return ab.c end end do local aa=function()
 
 
 
@@ -13638,9 +14806,9 @@ end
 end end
 
 
-return ab end a.cD=function()local ab=a.cache.cD if not ab then ab={c=aa()}a.cache.cD=ab end return ab.c end end do local aa=function()
+return ab end a.cG=function()local ab=a.cache.cG if not ab then ab={c=aa()}a.cache.cG=ab end return ab.c end end do local aa=function()
 
-local aa=a.cD()
+local aa=a.cG()
 
 return{
 {
@@ -13698,7 +14866,7 @@ local ad=aa.clear(ab.commandsList)
 ab:notify("Aliases Modified",`Removed {ad} custom alias(es)`)
 end
 }
-}end a.cE=function()local ab=a.cache.cE if not ab then ab={c=aa()}a.cache.cE=ab end return ab.c end end do local aa=function()
+}end a.cH=function()local ab=a.cache.cH if not ab then ab={c=aa()}a.cache.cH=ab end return ab.c end end do local aa=function()
 
 return{
 
@@ -13707,7 +14875,7 @@ extensions={".luau",".lua",".txt",".iy"},
 translateClassic=true,
 
 sectionName="plugin commands",
-}end a.cF=function()local ab=a.cache.cF if not ab then ab={c=aa()}a.cache.cF=ab end return ab.c end end do local aa=function()
+}end a.cI=function()local ab=a.cache.cI if not ab then ab={c=aa()}a.cache.cI=ab end return ab.c end end do local aa=function()
 
 
 
@@ -13838,7 +15006,7 @@ af(ah)
 return ai end
 
 
-return ac end a.cG=function()local ab=a.cache.cG if not ab then ab={c=aa()}a.cache.cG=ab end return ab.c end end do local aa=function()
+return ac end a.cJ=function()local ab=a.cache.cJ if not ab then ab={c=aa()}a.cache.cJ=ab end return ab.c end end do local aa=function()
 
 
 
@@ -13867,8 +15035,8 @@ return ac end a.cG=function()local ab=a.cache.cG if not ab then ab={c=aa()}a.cac
 local aa=a.a()
 local ab=a.j()
 local ac=a.m()
-local ad=a.cF()
-local ae=a.cG()
+local ad=a.cI()
+local ae=a.cJ()
 
 local af={}
 
@@ -14430,9 +15598,9 @@ end)
 return p end
 
 
-return af end a.cH=function()local ab=a.cache.cH if not ab then ab={c=aa()}a.cache.cH=ab end return ab.c end end do local aa=function()
+return af end a.cK=function()local ab=a.cache.cK if not ab then ab={c=aa()}a.cache.cK=ab end return ab.c end end do local aa=function()
 
-local aa=a.cH()
+local aa=a.cK()
 
 return{
 {
@@ -14504,7 +15672,7 @@ end
 ab:notify("Plugins",ae)
 end
 }
-}end a.cI=function()local ab=a.cache.cI if not ab then ab={c=aa()}a.cache.cI=ab end return ab.c end end do local aa=function()
+}end a.cL=function()local ab=a.cache.cL if not ab then ab={c=aa()}a.cache.cL=ab end return ab.c end end do local aa=function()
 
 local aa=a.d()
 local ab=a.v()local ac=function(
@@ -14580,57 +15748,57 @@ changed=ab.new(),
 return ac({
 {
 name="general",
-commands=a.av()
+commands=a.ax()
 },
 {
 name="bypass",
-commands=a.aA()
+commands=a.aC()
 },
 {
 name="interface",
-commands=a.aO()
+commands=a.aQ()
 },
 {
 name="character",
-commands=a.bo()
+commands=a.bw()
 },
 {
 name="waypoints",
-commands=a.br()
+commands=a.bz()
 },
 {
 name="teleport",
-commands=a.bL()
+commands=a.bT()
 },
 {
 name="communication",
-commands=a.bW()
+commands=a.b3()
 },
 {
 name="visual",
-commands=a.b1()
+commands=a.b9()
 },
 {
 name="camera",
-commands=a.cj()
+commands=a.cm()
 },
 {
 name="workspace",
-commands=a.cu()
+commands=a.cx()
 },
 {
 name="lighting",
-commands=a.cC()
+commands=a.cF()
 },
 {
 name="aliases",
-commands=a.cE()
+commands=a.cH()
 },
 {
 name="plugins",
-commands=a.cI()
+commands=a.cL()
 }
-})end a.cJ=function()local ab=a.cache.cJ if not ab then ab={c=aa()}a.cache.cJ=ab end return ab.c end end do local aa=function()
+})end a.cM=function()local ab=a.cache.cM if not ab then ab={c=aa()}a.cache.cM=ab end return ab.c end end do local aa=function()
 
 
 
@@ -15788,7 +16956,7 @@ end
 return ag end
 
 
-return aa end a.cK=function()local ab=a.cache.cK if not ab then ab={c=aa()}a.cache.cK=ab end return ab.c end end do local aa=function()
+return aa end a.cN=function()local ab=a.cache.cN if not ab then ab={c=aa()}a.cache.cN=ab end return ab.c end end do local aa=function()
 
 
 
@@ -15799,7 +16967,7 @@ return aa end a.cK=function()local ab=a.cache.cK if not ab then ab={c=aa()}a.cac
 
 local aa=a.k()
 local ab=a.j()
-local ac=a.aB()
+local ac=a.aD()
 
 local ad={}
 
@@ -15841,10 +17009,10 @@ end
 aa:writeFile(ah,ag)end
 
 
-return ad end a.cL=function()local ab=a.cache.cL if not ab then ab={c=aa()}a.cache.cL=ab end return ab.c end end do local aa=function()
+return ad end a.cO=function()local ab=a.cache.cO if not ab then ab={c=aa()}a.cache.cO=ab end return ab.c end end do local aa=function()
 
-local aa=a.aC()
-local ab=a.cL()
+local aa=a.aE()
+local ab=a.cO()
 local ac=a.d()
 
 local ad=aa.owner
@@ -15965,7 +17133,7 @@ end
 return g end
 
 
-return ah end a.cM=function()local ab=a.cache.cM if not ab then ab={c=aa()}a.cache.cM=ab end return ab.c end end do local aa=function()
+return ah end a.cP=function()local ab=a.cache.cP if not ab then ab={c=aa()}a.cache.cP=ab end return ab.c end end do local aa=function()
 
 local aa=a.f()
 local ab=aa.CoreGui
@@ -15993,13 +17161,13 @@ message=Instance.new("Message")
 },ac)end
 
 
-return ac end a.cN=function()local ab=a.cache.cN if not ab then ab={c=aa()}a.cache.cN=ab end return ab.c end end do local aa=function()
+return ac end a.cQ=function()local ab=a.cache.cQ if not ab then ab={c=aa()}a.cache.cQ=ab end return ab.c end end do local aa=function()
 return{
 isEnabled=true,
 animationScale=1,
 scrollSpeed=1
-}end a.cO=function()local ab=a.cache.cO if not ab then ab={c=aa()}a.cache.cO=ab end return ab.c end end do local aa=function()
-local aa=a.cO()
+}end a.cR=function()local ab=a.cache.cR if not ab then ab={c=aa()}a.cache.cR=ab end return ab.c end end do local aa=function()
+local aa=a.cR()
 
 local ab={}
 
@@ -16011,20 +17179,20 @@ ab.getScrollSpeed=function(ac, ad)
 return(ad*aa.scrollSpeed)end
 
 
-return ab end a.cP=function()local ab=a.cache.cP if not ab then ab={c=aa()}a.cache.cP=ab end return ab.c end end do local aa=function()
+return ab end a.cS=function()local ab=a.cache.cS if not ab then ab={c=aa()}a.cache.cS=ab end return ab.c end end do local aa=function()
 return{
-createService=a.b3(),
-specialProps=a.b2(),
+createService=a.aS(),
+specialProps=a.aR(),
 
-connectionService=a.aJ(),
-fetchService=a.cM(),
-keyboardService=a.aM(),
+connectionService=a.aL(),
+fetchService=a.cP(),
+keyboardService=a.aO(),
 localPlayer=a.g(),
-messageService=a.cN(),
+messageService=a.cQ(),
 playerService=a.af(),
 rbxServices=a.f(),
-tweenService=a.cP(),
-}end a.cQ=function()local ab=a.cache.cQ if not ab then ab={c=aa()}a.cache.cQ=ab end return ab.c end end do local aa=function()
+tweenService=a.cS(),
+}end a.cT=function()local ab=a.cache.cT if not ab then ab={c=aa()}a.cache.cT=ab end return ab.c end end do local aa=function()
 
 return{
 DisplayName="Classic",
@@ -16079,7 +17247,7 @@ SliderBar=Color3.fromRGB(1,76,105),
 SliderNumber=Color3.fromRGB(232,233,235),
 },
 },
-}end a.cR=function()local ab=a.cache.cR if not ab then ab={c=aa()}a.cache.cR=ab end return ab.c end end do local aa=function()
+}end a.cU=function()local ab=a.cache.cU if not ab then ab={c=aa()}a.cache.cU=ab end return ab.c end end do local aa=function()
 
 return{
 DisplayName="Dark",
@@ -16129,7 +17297,7 @@ SliderBar=Color3.fromRGB(1,76,105),
 SliderNumber=Color3.fromRGB(232,233,235),
 },
 }
-}end a.cS=function()local ab=a.cache.cS if not ab then ab={c=aa()}a.cache.cS=ab end return ab.c end end do local aa=function()
+}end a.cV=function()local ab=a.cache.cV if not ab then ab={c=aa()}a.cache.cV=ab end return ab.c end end do local aa=function()
 return{
 DisplayName="Light",
 
@@ -16178,7 +17346,7 @@ SliderBar=Color3.fromRGB(120,130,240),
 SliderNumber=Color3.fromRGB(40,40,48),
 },
 },
-}end a.cT=function()local ab=a.cache.cT if not ab then ab={c=aa()}a.cache.cT=ab end return ab.c end end do local aa=function()
+}end a.cW=function()local ab=a.cache.cW if not ab then ab={c=aa()}a.cache.cW=ab end return ab.c end end do local aa=function()
 
 return{
 DisplayName="M3 Dark",
@@ -16230,12 +17398,12 @@ SliderBar=Color3.fromRGB(208,188,255),
 SliderNumber=Color3.fromRGB(230,224,233),
 },
 },
-}end a.cU=function()local ab=a.cache.cU if not ab then ab={c=aa()}a.cache.cU=ab end return ab.c end end do local aa=function()
+}end a.cX=function()local ab=a.cache.cX if not ab then ab={c=aa()}a.cache.cX=ab end return ab.c end end do local aa=function()
 
-local aa={a.cR()
-,a.cS()
-,a.cT()
-,a.cU()
+local aa={a.cU()
+,a.cV()
+,a.cW()
+,a.cX()
 
 }
 
@@ -16246,7 +17414,7 @@ local ae=string.lower(ad.DisplayName)
 ab[ae]=ad
 end
 
-return ab end a.cV=function()local ab=a.cache.cV if not ab then ab={c=aa()}a.cache.cV=ab end return ab.c end end do local aa=function()
+return ab end a.cY=function()local ab=a.cache.cY if not ab then ab={c=aa()}a.cache.cY=ab end return ab.c end end do local aa=function()
 
 
 
@@ -16263,14 +17431,14 @@ options={
 {key="darkGreen",color=Color3.fromRGB(34,110,62)},
 {key="red",color=Color3.fromRGB(214,58,58)},
 },
-}end a.cW=function()local ab=a.cache.cW if not ab then ab={c=aa()}a.cache.cW=ab end return ab.c end end do local aa=function()
+}end a.cZ=function()local ab=a.cache.cZ if not ab then ab={c=aa()}a.cache.cZ=ab end return ab.c end end do local aa=function()
 
-local aa=a.cV()
-local ab=a.cW()
+local aa=a.cY()
+local ab=a.cZ()
 local ac=a.n()
 
 local ad=a.d()
-local ae=a.b6()
+local ae=a.aV()
 
 
 
@@ -16452,15 +17620,15 @@ aj:selectTheme(ak.theme)
 end end
 
 
-return af end a.cX=function()local ab=a.cache.cX if not ab then ab={c=aa()}a.cache.cX=ab end return ab.c end end do local aa=function()
+return af end a.c_=function()local ab=a.cache.c_ if not ab then ab={c=aa()}a.cache.c_=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.cQ()
+local aa=a.cT()
 local ab=a.d()
 
 local ac=aa.specialProps
-local ad=a.cX()
+local ad=a.c_()
 
 ac.ThemeTag=function(ae, af)
 if type(af)~="table"then
@@ -16471,7 +17639,7 @@ end
 ad:addObject(ae,af)end
 
 
-return a.b3()end a.cY=function()local ab=a.cache.cY if not ab then ab={c=aa()}a.cache.cY=ab end return ab.c end end do local aa=function()local aa="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"local ab={}for ac=1,#aa do ab[string.byte(aa,ac)]=ac-1 end local ac={}ac.decode=function(ad)local ae={}local af=0 local ag=0
+return a.aS()end a.c0=function()local ab=a.cache.c0 if not ab then ab={c=aa()}a.cache.c0=ab end return ab.c end end do local aa=function()local aa="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"local ab={}for ac=1,#aa do ab[string.byte(aa,ac)]=ac-1 end local ac={}ac.decode=function(ad)local ae={}local af=0 local ag=0
 
 for ah=1,#ad do
 local ai=ab[string.byte(ad,ah)]
@@ -16500,7 +17668,7 @@ end
 return table.concat(ae)end
 
 
-return ac end a.cZ=function()local ab=a.cache.cZ if not ab then ab={c=aa()}a.cache.cZ=ab end return ab.c end end do local aa=function()
+return ac end a.c1=function()local ab=a.cache.c1 if not ab then ab={c=aa()}a.cache.c1=ab end return ab.c end end do local aa=function()
 
 return{
 
@@ -16550,7 +17718,7 @@ return{
 ["lucide-blend"]=138161723939087,
 ["lucide-eye-off"]=122453588278564,
 ["lucide-rotate-ccw-clock"]=94201058681961,
-}end a.c_=function()local ab=a.cache.c_ if not ab then ab={c=aa()}a.cache.c_=ab end return ab.c end end do local aa=function()
+}end a.c2=function()local ab=a.cache.c2 if not ab then ab={c=aa()}a.cache.c2=ab end return ab.c end end do local aa=function()
 
 
 
@@ -16567,7 +17735,7 @@ return{
 ["lucide-palette"]="edittheme",
 ["lucide-keyboard"]="editkeybinds",
 ["lucide-blocks"]="bindsandplugins",
-}end a.c0=function()local ab=a.cache.c0 if not ab then ab={c=aa()}a.cache.c0=ab end return ab.c end end do local aa=function()
+}end a.c3=function()local ab=a.cache.c3 if not ab then ab={c=aa()}a.cache.c3=ab end return ab.c end end do local aa=function()
 
 
 
@@ -16617,7 +17785,7 @@ return{remake=
 "iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAQAAABLCVATAAAABGdBTUEAALGPC/xhBQAAAAJiS0dEAP+Hj8y/AAAAB3RJTUUH4wcXDAMMCGuWNgAAAVtJREFUSMfdlr1OAkEUhc8YE9daTTaa+BYatHEfxG2gdSvs3QpCQg08gPY8gjaC+w5QGMOSXUuNlRybBRkzM8xMrDjd5s79cs+9Oz/A1kroQ7zENc5whBDfKFEiw4N4dqIz4A2nVGnKhIEtJmZBkwrGNpg72ijdhBlYYUhyYMK0rTEk2dZh6k4Ykqwrxs8AbzhQ8J/wCCDClSL2jlPx9beepqmtTDXR5jJ/Z0W6tfw7ZK2ydqt6agg1SyOmACJNNGRNjNeNdZwbvVRHtnbuZWwts7KGE+1C09QA4Fj64qd5M2inRn7I1hbe1iiDcm9QLoNm3qCZDMq8QS8yaOgNGsqgkWeXcowlkCC6XqCuqKb2e4zs4xWHiqWuxwjAhvM+a2jqZMsJ0zJYZs8a09/QvX+6jgCAMedGyNzqggQABkw4UUImTLinyjE9Ii4QV4+IBQqUyHAvRpa1bJN+AFElufnK4ja7AAAAAElFTkSuQmCC",settings=
 "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAQAAAD9CzEMAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAAmJLR0QA/4ePzL8AAAAHdElNRQfhCxoGHBsxJwxuAAACQklEQVRYw+2XvU9UQRTF5+0+I4Kria6xATWoJAoWliY2qBHJxlBYSG9iFFx1MYbOwkQrLUj8R1ArCxIbYyJYgWiDH2yWSk2AuLKS/Cx8u2Z27sybxz4KEk43d889Zz7u3Hmr1Da2CHhPM6bTlN+LhD0+uRkvh8MJoikaHNpCBl1itLM5wC4PLc5R5TVX2RGNu5lgWTzkMiN1STJcZopfHI+TD5mL0is8pIt7VHFhkQLt3ORTNJ6MMxglOfT1nXfJ5/m5AQMd8/XNlQyetSwPULTJn2I9FYMf7JcNXjrTZinRS548fYw1SkHGE0m+35FQ4xZZjZ3lDjUrf42jpkGBP1b6RXHFlxwWQ1LCWcoi+UbCol7lmi3hAK+Evc9aDbJ8MPjv6HHdhMDY26Jy8e82ndW4fTr/kz5qSSec3D6N+y1WXCmlWNGSdju5OY27bjKkdq03Xbxm9Q9VP4MlbeR+VvRfK7EGZBhXB7WQeAcaGNBGRygRONh0MmWU3RyhlR8yb/An2WejX+G7eHFKVoP7Iv8rZyTykPXa1xgQ5QetzaUmXDaOseawSNbs4LQ0o6e4MEuJk7TRRm9su34h72iOCmngN91imQYr6oFKAxPBgq0qMky3PP8lcg5zLmjkZS9JnTUSsz6eR8QFinRQsDxCdXxhkA5u87lRCmGcQQ+rzDBcJ9LOqMWkzHV2RqyQYWao0u9xRuYnLI9Fg0c+Jy5008BsuvJD4vW8+H2+b7rBYoLoRtDKn0Bfi7eG/JsU5bexqfgL1SjLmuYaxYMAAAAASUVORK5CYII=",
 },
-}end a.c1=function()local ab=a.cache.c1 if not ab then ab={c=aa()}a.cache.c1=ab end return ab.c end end do local aa=function()
+}end a.c4=function()local ab=a.cache.c4 if not ab then ab={c=aa()}a.cache.c4=ab end return ab.c end end do local aa=function()
 
 
 
@@ -16633,17 +17801,17 @@ return{remake=
 
 
 local aa=a.a()
-local ab=a.aE()
+local ab=a.aG()
 local ac=a.n()
 local ad=a.k()
-local ae=a.cL()
-local af=a.cM()
-local ag=a.cZ()
+local ae=a.cO()
+local af=a.cP()
+local ag=a.c1()
 local ah=a.d()
 
-local ai=a.c_()
-local aj=a.c0()
-local ak=a.c1()
+local ai=a.c2()
+local aj=a.c3()
+local ak=a.c4()
 
 local al=ab.storage.imagePath
 local am=ab.ui.legacyIconsKey
@@ -16771,7 +17939,7 @@ m.Image=k(n)or""
 end end
 
 
-return b end a.c2=function()local ab=a.cache.c2 if not ab then ab={c=aa()}a.cache.c2=ab end return ab.c end end do local aa=function()
+return b end a.c5=function()local ab=a.cache.c5 if not ab then ab={c=aa()}a.cache.c5=ab end return ab.c end end do local aa=function()
 
 return{
 uiScale=Instance.new("UIScale"),
@@ -16787,7 +17955,7 @@ ac.Scale=ab
 ac:SetAttribute("REAL_SCALE",ab)
 end
 end
-}end a.c3=function()local ab=a.cache.c3 if not ab then ab={c=aa()}a.cache.c3=ab end return ab.c end end do local aa=function()
+}end a.c6=function()local ab=a.cache.c6 if not ab then ab={c=aa()}a.cache.c6=ab end return ab.c end end do local aa=function()
 
 
 
@@ -16827,7 +17995,7 @@ flashTime=0.5,
 
 
 copyFeedbackTime=1.5,
-}end a.c4=function()local ab=a.cache.c4 if not ab then ab={c=aa()}a.cache.c4=ab end return ab.c end end do local aa=function()
+}end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local aa=function()
 
 local aa=Color3.fromRGB(248,109,115)
 local ab=Color3.fromRGB(223,215,136)
@@ -16862,7 +18030,7 @@ ah,client=
 ab,deprecated=
 ae
 }
-}end a.c5=function()local ab=a.cache.c5 if not ab then ab={c=aa()}a.cache.c5=ab end return ab.c end end do local aa=function()
+}end a.c8=function()local ab=a.cache.c8 if not ab then ab={c=aa()}a.cache.c8=ab end return ab.c end end do local aa=function()
 
 
 
@@ -16871,8 +18039,8 @@ ae
 
 
 
-local aa=a.c5().args
-local ab=a.b6()
+local aa=a.c8().args
+local ab=a.aV()
 
 local ac={}
 
@@ -16992,21 +18160,21 @@ end
 return table.concat(am)end
 
 
-return ac end a.c6=function()local ab=a.cache.c6 if not ab then ab={c=aa()}a.cache.c6=ab end return ab.c end end do local aa=function()
+return ac end a.c9=function()local ab=a.cache.c9 if not ab then ab={c=aa()}a.cache.c9=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.cY()
-local ab=a.c2()
+local aa=a.c0()
+local ab=a.c5()
 local ac=a.a()
-local ad=a.cX()
-local ae=a.c3()
+local ad=a.c_()
+local ae=a.c6()
 
-local af=a.aJ()
+local af=a.aL()
 local ag=a.f()
-local ah=a.c4()
+local ah=a.c7()
 
-local ai=a.c6()
+local ai=a.c9()
 
 local aj=4
 local ak=8
@@ -17440,8 +18608,9 @@ actionsHeight=if k then ah.actionHeight+ah.actionsTopGap+am else 0,
 local n=l~=nil and l.copy==true and ac.setclipboard~=nil
 
 local o,p
-m.frame,m.titleLabel,m.textLabel,m.pinButton,m.closeButton,o,p=
-d(g.container,g.nextOrder,n)
+
+m.frame,m.titleLabel,m.textLabel,m.pinButton,m.closeButton,o,p
+=d(g.container,g.nextOrder,n)
 
 
 m.copyButton=p
@@ -17534,9 +18703,12 @@ end)end
 
 
 c.notify=function(g, h, i, j, k)
-if i==nil then
-i=h
-h=ah.defaultTitle
+if type(i)~="string"then
+i,h,k,j=h,ah.defaultTitle,j,i
+end
+
+if typeof(j)=="table"then
+k,j=j,nil
 end
 
 h=tostring(h)
@@ -17574,7 +18746,7 @@ table.clear(g.queue)
 g.container=nil end
 
 
-return c end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local aa=function()
+return c end a.da=function()local ab=a.cache.da if not ab then ab={c=aa()}a.cache.da=ab end return ab.c end end do local aa=function()
 
 
 
@@ -17653,23 +18825,23 @@ ab:expect(af,{"number"},"'loopService:remove' #1")
 ae._callbacks[af]=nil end
 
 
-return ac end a.c8=function()local ab=a.cache.c8 if not ab then ab={c=aa()}a.cache.c8=ab end return ab.c end end do local aa=function()
+return ac end a.db=function()local ab=a.cache.db if not ab then ab={c=aa()}a.cache.db=ab end return ab.c end end do local aa=function()
 local aa=a.b()
 local ab=a.a()
 
-local ac=a.cJ()
+local ac=a.cM()
 local ad=a.v()
 local ae=a.d()
 
 local af=a.t().usedCmds
 local ag=a.j()
 local ah=a.f()
-local ai=a.aE()
+local ai=a.aG()
 
-local aj=a.cK()
-local ak=a.W()
-local al=a.cD()
-local am=a.cH()
+local aj=a.cN()
+local ak=a.X()
+local al=a.cG()
+local am=a.cK()
 local b=a.ag()
 
 local c=ai.commands.cmdsRank
@@ -17708,6 +18880,16 @@ return i.garbages[j]~=nil end
 
 h.getGarbage=function(i, j)
 return i.garbages[j]end
+
+
+
+
+h.isRunning=function(i, j)
+local k=i.garbages[j]
+if k==nil then return false end
+
+local l=aa.iyStoppedGarbages
+return not(l and l[k])end
 
 
 h.collectGarbage=function(i, j)
@@ -17835,6 +19017,12 @@ ae:warn(`missing command run func: {q.name}`)
 return
 end
 
+
+if q.platform=="PC"and m.isMobile and not ah.UserInputService.KeyboardEnabled then
+m:notify(q.name,"this command only works on a computer")
+return
+end
+
 if not t then
 s={reported=false}
 j[r]=s
@@ -17915,9 +19103,9 @@ return b(o)end
 h.init=function(n, o)
 ae:assert(o,"'commandsController:init' #1 expected a config to init")
 
-local p=a.aJ()
-local q=a.bp()
-local r=a.c7()
+local p=a.aL()
+local q=a.bx()
+local r=a.da()
 
 
 n.notify=function(s, ...)
@@ -17959,7 +19147,7 @@ n.getRootPart=n.getRoot
 n.Connect=n.connect
 
 
-local s=a.b4()
+local s=a.aT()
 n.isMobile=s
 n.isPC=not s
 
@@ -17991,7 +19179,7 @@ n.userGameSettings=n.userSettings:GetService("UserGameSettings")
 n.gameNetworkSettings=n.gameSettings:GetService("NetworkSettings")
 
 
-n.loopService=a.c8()
+n.loopService=a.db()
 
 
 n.storage=a.t()
@@ -18023,7 +19211,7 @@ n:notify("Plugins",`'{t}' is still loading. It may be waiting for something that
 end)end
 
 
-return h end a.c9=function()local ab=a.cache.c9 if not ab then ab={c=aa()}a.cache.c9=ab end return ab.c end end do local aa=function()
+return h end a.dc=function()local ab=a.cache.dc if not ab then ab={c=aa()}a.cache.dc=ab end return ab.c end end do local aa=function()
 
 
 return{
@@ -18035,15 +19223,15 @@ bundleName="compiled.luau",
 
 
 localBundlePath="iy-remake/compiled.luau",
-}end a.da=function()local ab=a.cache.da if not ab then ab={c=aa()}a.cache.da=ab end return ab.c end end do local aa=function()
+}end a.dd=function()local ab=a.cache.dd if not ab then ab={c=aa()}a.cache.dd=ab end return ab.c end end do local aa=function()
 
 
 
 local aa=a.a()
-local ab=a.aJ()
+local ab=a.aL()
 local ac=a.f()
-local ad=a.cM()
-local ae=a.da()
+local ad=a.cP()
+local ae=a.dd()
 local af=a.n()
 local ag=a.d()
 
@@ -18110,7 +19298,7 @@ ah.enable(b)
 end end
 
 
-return ah end a.db=function()local ab=a.cache.db if not ab then ab={c=aa()}a.cache.db=ab end return ab.c end end do local aa=function()
+return ah end a.de=function()local ab=a.cache.de if not ab then ab={c=aa()}a.cache.de=ab end return ab.c end end do local aa=function()
 
 
 
@@ -18186,16 +19374,16 @@ conditions={
 },
 },
 },
-}end a.dc=function()local ab=a.cache.dc if not ab then ab={c=aa()}a.cache.dc=ab end return ab.c end end do local aa=function()
+}end a.df=function()local ab=a.cache.df if not ab then ab={c=aa()}a.cache.df=ab end return ab.c end end do local aa=function()
 
 local aa=a.f()
 local ab=a.ag()
-local ac=a.cJ()
+local ac=a.cM()
 local ad=a.l()
 local ae=a.p()
 local af=a.m()
-local ag=a.cH()
-local ah=a.b6()
+local ag=a.cK()
+local ah=a.aV()
 
 
 
@@ -18598,16 +19786,16 @@ end
 return v(u,t)end
 
 
-return ai end a.dd=function()local ab=a.cache.dd if not ab then ab={c=aa()}a.cache.dd=ab end return ab.c end end do local aa=function()
+return ai end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local aa=function()
 
-local aa=a.c9()
-local ab=a.cK()
+local aa=a.dc()
+local ab=a.cN()
 
-local ac=a.cJ()
-local ad=a.c5()
+local ac=a.cM()
+local ad=a.c8()
 
-local ae=a.b6()
-local af=a.dd()
+local ae=a.aV()
+local af=a.dg()
 
 local ag=ae.colorFromRGB
 local ah=ae.escapeRichText
@@ -18853,219 +20041,278 @@ return t end
 
 
 
-p.parseArg=function(q, r, s, t, u)
-local v=s.value
-local w=af:validate(r,v)
-local x=w.success and#v>0
+local q={
+string=true,
+text=true,
+object=true,
+player=true,
+team=true,
+waypoint=true,
+}
 
-local y={success=x,text=v}
-if x then
-y.value=w.value
+
+local r={
+vector3=true,
+color3=true,
+player=true,
+}local s=function(
+
+
+s, t, u)
+local v={t[1]}
+local w=2
+
+for x,y in u do
+local z=t[w]
+if not z then break end
+
+local A=z
+
+if r[y.kind]then
+local B=t[w+1]
+
+while B and not A.usedChar and(A.raw:sub(-1)==","or B.raw:sub(1,1)==",")do
+A=B
+w=w+1
+B=t[w+1]
 end
-u.args[t]=y
-
-if x then
-
-local z=if w.display then m(w.display,s.usedChar)else ah(s.raw)
-return{success=true,display=e(z,w.color or"valid")}
 end
 
-local z=af.getOptions(r,w)
-local A
-
-if#v>0 then
-A=ab:searchAtArray(z,v)[1]
+if x==#u and q[y.kind]and not y.variadic then
+A=t[#t]
+w=#t
 end
+
+if A~=z then
+z=j("identifier",s:sub(z.from,A.to),s,z.from,A.to)
+end
+
+table.insert(v,z)
+w=w+1
+end
+
+
+for x=w,#t do
+table.insert(v,t[x])
+end
+
+return v end
+
+
+
+p.parseArg=function(t, u, v, w, x)
+local y=v.value
+local z=af:validate(u,y)
+local A=z.success and#y>0
+
+local B={success=A,text=y}
+if A then
+B.value=z.value
+end
+x.args[w]=B
 
 if A then
-local B,C,D=k(A,v)
-u.correction=n(s.from,s.to,A,s.usedChar)
 
-local E=ah(B)..e(ah(C),"warn")..ah(D)
+local C=if z.display then m(z.display,v.usedChar)else ah(v.raw)
+return{success=true,display=e(C,z.color or"valid")}
+end
+
+local C=af.getOptions(u,z)
+local D
+
+if#y>0 then
+D=ab:searchAtArray(C,y)[1]
+end
+
+if D then
+local E,F,G=k(D,y)
+x.correction=n(v.from,v.to,D,v.usedChar)
+
+local H=ah(E)..e(ah(F),"warn")..ah(G)
 return{
 success=false,
 suggestion=true,
-display=e(m(E,s.usedChar),"comment"),
+display=e(m(H,v.usedChar),"comment"),
 }
 end
 
 return{
 success=false,
-display=e(ah(s.raw),w.color or"warn"),
-message=w.message,
-comment=w.comment,
+display=e(ah(v.raw),z.color or"warn"),
+message=z.message,
+comment=z.comment,
 }end
 
 
 
-p.parsePending=function(q, r, s, t)
-local u=af:validate(r,"")
-local v=af.getOptions(r,u)
+p.parsePending=function(t, u, v, w)
+local x=af:validate(u,"")
+local y=af.getOptions(u,x)
 
-if#v==0 then
+if#y==0 then
 return nil
 end
 
-local w=v[1]
+local z=y[1]
 
 
-if not r.optional then
-s.correction={from=t.stop,to=t.stop-1,text=l(w)}
+if not u.optional then
+v.correction={from=w.stop,to=w.stop-1,text=l(z)}
 else
-s.hasGhost=true
+v.hasGhost=true
 end
 
-return e(ah(w),"comment")end
+return e(ah(z),"comment")end
 
 
 
-p.highlightArgs=function(q, r, s, t, u, v, w)
-local x=t.tokens
-local y=s.args
-local z=#x-1
-local A=y[#y]
-if A and A.variadic then
-y=table.clone(y)
-local B=z+(if u then 1 else 0)
-while#y<B do
-table.insert(y,A)
+p.highlightArgs=function(t, u, v, w, x, y, z)
+local A=v.args
+local B=s(t.cmdInput.rawText,w.tokens,A)
+local C=#B-1
+local D=A[#A]
+if D and D.variadic then
+A=table.clone(A)
+local E=C+(if x then 1 else 0)
+while#A<E do
+table.insert(A,D)
 end
 end
-local B=#y
+local E=#A
 
-local C=1
-local D
+local F=1
+local G
 
-for E,F in y do
-local G=x[E+1]
+for H,I in A do
+local J=B[H+1]
 
-if G==nil then
-if u then
-local H=q:parsePending(F,r,t)
-if H then
-table.insert(v,H)
+if J==nil then
+if x then
+local K=t:parsePending(I,u,w)
+if K then
+table.insert(y,K)
 end
 end
 break
 end
 
-local H=q:parseArg(F,G,E,r)
-C=E+1
+local K=t:parseArg(I,J,H,u)
+F=H+1
 
-if H.display then
-table.insert(v,H.display)
+if K.display then
+table.insert(y,K.display)
 end
 
-if not H.success then
-D={index=E,result=H}
+if not K.success then
+G={index=H,result=K}
 break
 end
 end
 
 
-for E=C+1,math.min(#x,B+1)do
-table.insert(v,ah(x[E].raw))
+for H=F+1,math.min(#B,E+1)do
+table.insert(y,ah(B[H].raw))
 end
 
-if#x>B+1 then
-local E=q.cmdInput.rawText:sub(x[B+2].from,x[#x].to)
-table.insert(v,e(`<b>{ah(E)}</b>`,"warn"))
+if#B>E+1 then
+local H=t.cmdInput.rawText:sub(B[E+2].from,B[#B].to)
+table.insert(y,e(`<b>{ah(H)}</b>`,"warn"))
 
-r.runError=" - extra arg"
-r.comment={text=" - extra arg",color="warn"}
+u.runError=" - extra arg"
+u.comment={text=" - extra arg",color="warn"}
 return
 end
 
-if D then
-local E=D.result
+if G then
+local H=G.result
 
 
-r.runError=` - {g(y[D.index],D.index)} is invalid`
+u.runError=` - {g(A[G.index],G.index)} is invalid`
 
-if E.message and not E.suggestion then
-r.comment={text=E.message,color=if E.comment then"comment"else"warn"}
+if H.message and not H.suggestion then
+u.comment={text=H.message,color=if H.comment then"comment"else"warn"}
 end
 return
 end
 
 
-for E=z+1,B do
-local F=y[E]
+for H=C+1,E do
+local I=A[H]
 
-if not F.optional then
-r.runError=` - {g(F,E)} is missing`
+if not I.optional then
+u.runError=` - {g(I,H)} is missing`
 break
 end
 end
 
-local E
+local H
 
-if u then
-E=z+1
-elseif z>0 then
-E=z
+if x then
+H=C+1
+elseif C>0 then
+H=C
 end
 
-local F=E and y[E]
+local I=H and A[H]
 
 
-if F and w then
-local G=if u then""else": "
-r.comment={text=`{G}({q:highlightArgType(F)})`}
+if I and z then
+local J=if x then""else": "
+u.comment={text=`{J}({t:highlightArgType(I)})`}
 end end
 
 
-p.highlightArgType=function(q, r)
-local s=r.optional and e("?","symbol")or""
-local t=`{e(r.kind,r.kind)}{s}`
+p.highlightArgType=function(t, u)
+local v=u.optional and e("?","symbol")or""
+local w=`{e(u.kind,u.kind)}{v}`
 
-if r.name then
-return`{f(r.name)}: {t}`
+if u.name then
+return`{f(u.name)}: {w}`
 end
 
-return t end
+return w end
 
 
-p.highlightArgsType=function(q, r)
-if#r==0 then return""end
+p.highlightArgsType=function(t, u)
+if#u==0 then return""end
 
-local s={}
+local v={}
 
-for t,u in r do
-table.insert(s,q:highlightArgType(u))
+for w,x in u do
+table.insert(v,t:highlightArgType(x))
 end
 
-return`({table.concat(s,", ")})`end
+return`({table.concat(v,", ")})`end
 
 
-p.resetInput=function(q)
-local r=q.cmdInput
+p.resetInput=function(t)
+local u=t.cmdInput
 
-r.highlightText=""
-r.commandName=""
-r.commandData=nil
-r.isValidCommand=false
-r.isAbreviated=false
-r.bestMatch=nil
-r.bestMatches={}
-r.correctionText=nil
-r.correction=nil
-r.runError=nil
-r.hasGhost=false
-r.args={}
-r.statements={}
+u.highlightText=""
+u.commandName=""
+u.commandData=nil
+u.isValidCommand=false
+u.isAbreviated=false
+u.bestMatch=nil
+u.bestMatches={}
+u.correctionText=nil
+u.correction=nil
+u.runError=nil
+u.hasGhost=false
+u.args={}
+u.statements={}
 
-q:setComment("")end
+t:setComment("")end
 
 
 
-p.highlightStatement=function(q, r, s)
-local t=q.cmdInput
-local u=r.tokens
-local v={
-lead=r.lead,
+p.highlightStatement=function(t, u, v)
+local w=t.cmdInput
+local x=u.tokens
+local y={
+lead=u.lead,
 text="",
-trailing=r.spaces,
+trailing=u.spaces,
 args={},
 commandName="",
 bestMatches={},
@@ -19073,208 +20320,208 @@ isValidCommand=false,
 isAbreviated=false,
 }
 
-if#u==0 then
-v.empty=true
-return v
+if#x==0 then
+y.empty=true
+return y
 end
 
-local w=u[1]
-local x=#r.spaces>0
-local y=w.value
-local z=y
-local A
-local B
-local C=false
+local z=x[1]
+local A=#u.spaces>0
+local B=z.value
+local C=B
+local D
+local E
+local F=false
 
 
-if w.kind=="identifier"then
-local D,E=y:match("^(.*%^)(.*)$")
+if z.kind=="identifier"then
+local G,H=B:match("^(.*%^)(.*)$")
 
-if D then
-A,B=o(D:sub(1,-2))
-z=E
+if G then
+D,E=o(G:sub(1,-2))
+C=H
 end
 
-if z:sub(1,1)==al then
-C=true
-z=z:sub(2)
+if C:sub(1,1)==al then
+F=true
+C=C:sub(2)
 end
 end
 
-local D=y:sub(1,#y-#z)
-local E=z:lower()
-local F=d(E)
+local G=B:sub(1,#B-#C)
+local H=C:lower()
+local I=d(H)
 
-v.commandName=E
-v.commandData=F
-v.isValidCommand=F~=nil
-v.isAbreviated=F~=nil and F.name~=E
-v.loop=A
+y.commandName=H
+y.commandData=I
+y.isValidCommand=I~=nil
+y.isAbreviated=I~=nil and I.name~=H
+y.loop=D
 
-if B then
-v.text=e(ah(y),"error")
-v.runError=B
-v.comment={text=B,color="error"}
-return v
+if E then
+y.text=e(ah(B),"error")
+y.runError=E
+y.comment={text=E,color="error"}
+return y
 end
 
-local G=""
-if D~=""then
-G=e(ah(D),"comment")
+local J=""
+if G~=""then
+J=e(ah(G),"comment")
 end
 
-if not F then
-local H=aa:search(E)
-local I=H[1]
+if not I then
+local K=aa:search(H)
+local L=K[1]
 
-v.bestMatches=H
-v.bestMatch=I
+y.bestMatches=K
+y.bestMatch=L
 
-if x or#u>1 or not I then
-local J=t.rawText:sub(w.from,u[#u].to)
+if A or#x>1 or not L then
+local M=w.rawText:sub(z.from,x[#x].to)
 
-v.text=e(ah(J),"error")
-v.runError=" - invalid command"
-v.comment={text=" - invalid command",color="error"}
-return v
+y.text=e(ah(M),"error")
+y.runError=" - invalid command"
+y.comment={text=" - invalid command",color="error"}
+return y
 end
 
 
-local J,K,L=k(I,z)
+local M,N,O=k(L,C)
 
-v.text=G..e(ah(J)..e(ah(K),"warn")..ah(L),"comment")
-v.correction=n(w.from,w.to,D..I,w.usedChar)
-v.correctionText=I
-v.runError=" - invalid command"
-return v
+y.text=J..e(ah(M)..e(ah(N),"warn")..ah(O),"comment")
+y.correction=n(z.from,z.to,G..L,z.usedChar)
+y.correctionText=L
+y.runError=" - invalid command"
+return y
 end
 
-local H={G..e(ah(z),"valid")}
+local K={J..e(ah(C),"valid")}
 
 
-if s and#u==1 and not x and#F.aliases>1 then
-local I=table.clone(F.aliases)
-local J=table.find(I,E)
+if v and#x==1 and not A and#I.aliases>1 then
+local L=table.clone(I.aliases)
+local M=table.find(L,H)
 
-if J then
-table.remove(I,J)
+if M then
+table.remove(L,M)
 end
 
-v.comment={text=`: [{table.concat(I,", ")}]`,color="comment"}
+y.comment={text=`: [{table.concat(L,", ")}]`,color="comment"}
 end
 
-if C and#u==1 then
+if F and#x==1 then
 
-v.repeatLast=true
+y.repeatLast=true
 
-if#F.args>0 and aa:getLastArgs(F.name)==nil then
-v.runError=" - no previous arguments"
-v.comment={text=" - no previous arguments",color="error"}
+if#I.args>0 and aa:getLastArgs(I.name)==nil then
+y.runError=" - no previous arguments"
+y.comment={text=" - no previous arguments",color="error"}
 end
 else
-q:highlightArgs(v,F,r,x,H,s)
+t:highlightArgs(y,I,u,A,K,v)
 end
 
-v.text=table.concat(H," ")
-return v end
-
-
-
-
-p.highlight=function(q, r)
-local s=q.cmdInput
-q:resetInput()
-
-local t=#r
-local u={}
-
-for v,w in r do
-u[v]=q:highlightStatement(w,v==t)
-end
-
-local v=u[t]
-
-s.statements=u
-s.commandName=v.commandName
-s.commandData=v.commandData
-s.isValidCommand=v.isValidCommand
-s.isAbreviated=v.isAbreviated
-s.bestMatch=v.bestMatch
-s.bestMatches=v.bestMatches
-s.args=v.args
-
-
-local w
-
-for x,y in u do
-
-if y.empty and t>1 then
-y.runError=" - command missing"
-end
-
-if y.runError and s.runError==nil then
-s.runError=y.runError
-end
-
-if y.correction and s.correction==nil then
-s.correction=y.correction
-end
-
-if y.hasGhost then
-s.hasGhost=true
-end
-
-if y.comment and w==nil then
-w=y.comment
-end
-end
-
-if w then
-q:setComment(w.text,w.color)
-end
-
-local x={}
-
-for y,z in u do
-
-local A=if z.correction or z.hasGhost then""else z.trailing
-local B=z.lead..z.text..A
-
-if y<t then
-B=B..e(ah(ai),"symbol")
-end
-
-table.insert(x,B)
-end
-
-local y=table.concat(x)
-s.highlightText=y
-
+y.text=table.concat(K," ")
 return y end
 
 
-p.setComment=function(q, ...)
-return q.setCommentCallback(...)end
 
 
-p.new=function(q, r)
+p.highlight=function(t, u)
+local v=t.cmdInput
+t:resetInput()
+
+local w=#u
+local x={}
+
+for y,z in u do
+x[y]=t:highlightStatement(z,y==w)
+end
+
+local y=x[w]
+
+v.statements=x
+v.commandName=y.commandName
+v.commandData=y.commandData
+v.isValidCommand=y.isValidCommand
+v.isAbreviated=y.isAbreviated
+v.bestMatch=y.bestMatch
+v.bestMatches=y.bestMatches
+v.args=y.args
+
+
+local z
+
+for A,B in x do
+
+if B.empty and w>1 then
+B.runError=" - command missing"
+end
+
+if B.runError and v.runError==nil then
+v.runError=B.runError
+end
+
+if B.correction and v.correction==nil then
+v.correction=B.correction
+end
+
+if B.hasGhost then
+v.hasGhost=true
+end
+
+if B.comment and z==nil then
+z=B.comment
+end
+end
+
+if z then
+t:setComment(z.text,z.color)
+end
+
+local A={}
+
+for B,C in x do
+
+local D=if C.correction or C.hasGhost then""else C.trailing
+local E=C.lead..C.text..D
+
+if B<w then
+E=E..e(ah(ai),"symbol")
+end
+
+table.insert(A,E)
+end
+
+local B=table.concat(A)
+v.highlightText=B
+
+return B end
+
+
+p.setComment=function(t, ...)
+return t.setCommentCallback(...)end
+
+
+p.new=function(t, u)
 return setmetatable({
-cmdInput=q,
-setCommentCallback=r
+cmdInput=t,
+setCommentCallback=u
 },p)end
 
 
-return p end a.de=function()local ab=a.cache.de if not ab then ab={c=aa()}a.cache.de=ab end return ab.c end end do local aa=function()
+return p end a.dh=function()local ab=a.cache.dh if not ab then ab={c=aa()}a.cache.dh=ab end return ab.c end end do local aa=function()
 
 
 
 
 
 
-local aa=a.c9()
-local ab=a.de()
-local ac=a.W()
-local ad=a.c8()
+local aa=a.dc()
+local ab=a.dh()
+local ac=a.X()
+local ad=a.db()
 local ae=a.d()
 
 local af={}
@@ -19385,7 +20632,7 @@ end
 return true end
 
 
-return af end a.df=function()local ab=a.cache.df if not ab then ab={c=aa()}a.cache.df=ab end return ab.c end end do local aa=function()
+return af end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cache.di=ab end return ab.c end end do local aa=function()
 
 
 
@@ -19394,10 +20641,10 @@ return af end a.df=function()local ab=a.cache.df if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.dc()
+local aa=a.df()
 local ab=a.r()
-local ac=a.df()
-local ad=a.c9()
+local ac=a.di()
+local ad=a.dc()
 local ae=a.ag()
 
 local af=aa.ANY
@@ -19659,7 +20906,7 @@ end
 end end
 
 
-return ag end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local aa=function()
+return ag end a.dj=function()local ab=a.cache.dj if not ab then ab={c=aa()}a.cache.dj=ab end return ab.c end end do local aa=function()
 
 
 
@@ -19669,8 +20916,8 @@ return ag end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cac
 
 
 local aa=a.f()
-local ab=a.aJ()
-local ac=a.dg()
+local ab=a.aL()
+local ac=a.dj()
 
 local ad=aa.Players
 local ae=aa.TextChatService
@@ -19807,7 +21054,7 @@ end
 ac.fire("OnExecute")end
 
 
-return af end a.dh=function()local ab=a.cache.dh if not ab then ab={c=aa()}a.cache.dh=ab end return ab.c end end do local aa=function()
+return af end a.dk=function()local ab=a.cache.dk if not ab then ab={c=aa()}a.cache.dk=ab end return ab.c end end do local aa=function()
 
 
 
@@ -19834,7 +21081,7 @@ defaultOpacity=0.5,
 
 
 slowSeconds=10,
-}end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cache.di=ab end return ab.c end end do local aa=function()
+}end a.dl=function()local ab=a.cache.dl if not ab then ab={c=aa()}a.cache.dl=ab end return ab.c end end do local aa=function()
 
 
 
@@ -19853,8 +21100,8 @@ slowSeconds=10,
 
 
 
-local aa=a.da()
-local ab=a.aE()
+local aa=a.dd()
+local ab=a.aG()
 
 return{
 
@@ -20209,7 +21456,7 @@ items={
 },
 },
 },
-}end a.dj=function()local ab=a.cache.dj if not ab then ab={c=aa()}a.cache.dj=ab end return ab.c end end do local aa=function()
+}end a.dm=function()local ab=a.cache.dm if not ab then ab={c=aa()}a.cache.dm=ab end return ab.c end end do local aa=function()
 
 
 
@@ -20224,13 +21471,13 @@ items={
 
 
 local aa=a.a()
-local ab=a.cM()
+local ab=a.cP()
 local ac=a.n()
 local ad=a.s()
 local ae=a.k()
 
-local af=a.di()
-local ag=a.dj().pages.background
+local af=a.dl()
+local ag=a.dm().pages.background
 
 local ah={
 frame=nil,
@@ -20544,7 +21791,7 @@ end
 end)end
 
 
-return ah end a.dk=function()local ab=a.cache.dk if not ab then ab={c=aa()}a.cache.dk=ab end return ab.c end end do local aa=function()
+return ah end a.dn=function()local ab=a.cache.dn if not ab then ab={c=aa()}a.cache.dn=ab end return ab.c end end do local aa=function()
 
 return{NEW_YEAR=
 "🎆",VALENTINE_DAYS=
@@ -20553,14 +21800,14 @@ return{NEW_YEAR=
 "🎃",CHRISTMAS=
 "🎄",EASTER=
 "🥚",
-}end a.dl=function()local ab=a.cache.dl if not ab then ab={c=aa()}a.cache.dl=ab end return ab.c end end do local aa=function()
+}end a.dp=function()local ab=a.cache.dp if not ab then ab={c=aa()}a.cache.dp=ab end return ab.c end end do local aa=function()
 
 
 
 local aa={}
 
-local ab=a.aE()
-local ac=a.dl()
+local ab=a.aG()
+local ac=a.dp()
 
 aa.getEasterDate=function()
 local ad=tonumber(os.date("%Y"))
@@ -20618,7 +21865,7 @@ end
 return ad end
 
 
-return aa end a.dm=function()local ab=a.cache.dm if not ab then ab={c=aa()}a.cache.dm=ab end return ab.c end end do local aa=function()
+return aa end a.dq=function()local ab=a.cache.dq if not ab then ab={c=aa()}a.cache.dq=ab end return ab.c end end do local aa=function()
 
 
 
@@ -20699,14 +21946,14 @@ room=math.max(f,0),
 }end
 
 
-return aa end a.dn=function()local ab=a.cache.dn if not ab then ab={c=aa()}a.cache.dn=ab end return ab.c end end do local aa=function()
+return aa end a.dr=function()local ab=a.cache.dr if not ab then ab={c=aa()}a.cache.dr=ab end return ab.c end end do local aa=function()
 
 
 
 
 
 
-local aa=a.cY()
+local aa=a.c0()
 
 local ab={}
 
@@ -20779,9 +22026,9 @@ reference=ai
 }end
 
 
-return ab end a.dp=function()local ab=a.cache.dp if not ab then ab={c=aa()}a.cache.dp=ab end return ab.c end end do local aa=function()
+return ab end a.ds=function()local ab=a.cache.ds if not ab then ab={c=aa()}a.cache.ds=ab end return ab.c end end do local aa=function()
 
-local aa=a.cY()
+local aa=a.c0()
 
 local ab={up=
 function(ab,ac)
@@ -20862,11 +22109,11 @@ BackgroundColor3="Colors.Icons"
 end
 
 return ag
-end end a.dq=function()local ab=a.cache.dq if not ab then ab={c=aa()}a.cache.dq=ab end return ab.c end end do local aa=function()
+end end a.dt=function()local ab=a.cache.dt if not ab then ab={c=aa()}a.cache.dt=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.aJ()
+local aa=a.aL()
 local ab=a.f()
 
 local ac=ab.UserInputService
@@ -20916,18 +22163,18 @@ af.isMovingInput=function(ag)
 return ae[ag.UserInputType]~=nil end
 
 
-return af end a.dr=function()local ab=a.cache.dr if not ab then ab={c=aa()}a.cache.dr=ab end return ab.c end end do local aa=function()
-local aa=a.aJ()
-local ab=a.cY()
+return af end a.du=function()local ab=a.cache.du if not ab then ab={c=aa()}a.cache.du=ab end return ab.c end end do local aa=function()
+local aa=a.aL()
+local ab=a.c0()
 local ac=a.af()
-local ad=a.cX()
+local ad=a.c_()
 
-local ae=a.dq()
-local af=a.c3()
+local ae=a.dt()
+local af=a.c6()
 
 local ag=a.v()
 
-local ah=a.dr()
+local ah=a.du()
 
 local ai={}
 ai.__index=ai
@@ -21414,7 +22661,7 @@ ak.downButtoName=ak.isHorizontal and"right"or"down"
 return ak end
 
 
-return ai end a.ds=function()local ab=a.cache.ds if not ab then ab={c=aa()}a.cache.ds=ab end return ab.c end end do local aa=function()
+return ai end a.dv=function()local ab=a.cache.dv if not ab then ab={c=aa()}a.cache.dv=ab end return ab.c end end do local aa=function()
 local aa={}
 aa.__index=aa
 
@@ -21433,28 +22680,28 @@ description=ab.description
 },aa)end
 
 
-return aa end a.dt=function()local ab=a.cache.dt if not ab then ab={c=aa()}a.cache.dt=ab end return ab.c end end do local aa=function()
-local aa=a.aJ()
+return aa end a.dw=function()local ab=a.cache.dw if not ab then ab={c=aa()}a.cache.dw=ab end return ab.c end end do local aa=function()
+local aa=a.aL()
 local ab=a.f()
 local ac=a.af()
-local ad=a.cY()
-local ae=a.dt()
+local ad=a.c0()
+local ae=a.dw()
 
-local af=a.de()
-local ag=a.df()
+local af=a.dh()
+local ag=a.di()
 
-local ah=a.dr()
-local ai=a.c2()
-local aj=a.cJ()
+local ah=a.du()
+local ai=a.c5()
+local aj=a.cM()
 
 local ak=a.v()
 local al=a.d()
-local am=a.b6()
-local b=a.c3()
+local am=a.aV()
+local b=a.c6()
 
 local c=a.n()
-local d=a.c5().commands
-local e=a.b4()
+local d=a.c8().commands
+local e=a.aT()
 
 local f=ab.UserInputService
 local g=ab.RunService
@@ -21492,67 +22739,77 @@ return math[(y<0)and"ceil"or"floor"](y)end local z=function(
 z)
 z=z:gsub("[\r\n]+$","")
 z=z:gsub("[\r\n]+"," ")
-return z end
+return z end local A=function(
 
 
-k.refresh=function(A, B, C)
-A:syncCommandsData()
-local D=A.parser:parse(B)
-A.parser:highlight(D)
 
-A:updateSearchBoxHighlight()
+A)
+for B,C in A do
+if C.empty then continue end
+if C.commandData==nil then return true end
+end
 
-if C then
-A:scheduleSearchedCommand()
+return false end
+
+
+k.refresh=function(B, C, D)
+B:syncCommandsData()
+local E=B.parser:parse(C)
+B.parser:highlight(E)
+
+B:updateSearchBoxHighlight()
+
+if D then
+B:scheduleSearchedCommand()
 else
-A.scrollToken=A.scrollToken+1
-A:updateSearchedCommand()
+B.scrollToken=B.scrollToken+1
+B:updateSearchedCommand()
 end end
 
 
 
 
-k.scheduleSearchedCommand=function(A)
-A.scrollToken=A.scrollToken+1
-local B=A.scrollToken
+k.scheduleSearchedCommand=function(B)
+B.scrollToken=B.scrollToken+1
+local C=B.scrollToken
 
 task.delay(l,function()
-if B~=A.scrollToken then return end
-A:updateSearchedCommand()
+if C~=B.scrollToken then return end
+B:updateSearchedCommand()
 end)end
 
 
-k.applyCorrection=function(A)
-local B=A.commandInput
-local C=B.correction
-local D=B.rawText
+k.applyCorrection=function(B)
+local C=B.commandInput
+local D=C.correction
+local E=C.rawText
 
-local E=D:sub(1,C.from-1)..C.text..D:sub(C.to+1)
+local F=E:sub(1,D.from-1)..D.text..E:sub(D.to+1)
 
 if c:getValue("spaceAfterCorrection")then
-E=E.." "
+F=F.." "
 end
 
-A:writeText(E)end
+B:writeText(F)end
 
 
 
 
 
-k.ensureFocus=function(A)
-local B=A.searchBox
-if not B then return end
+k.ensureFocus=function(B)
+local C=B.searchBox
+if not C then return end
 
-A.focusRequest=(A.focusRequest or 0)+1
-local C=A.focusRequest
+B.focusRequest=(B.focusRequest or 0)+1
+local D=B.focusRequest
 
 task.spawn(function()
-for D=1,n do
-if C~=A.focusRequest or not A.isEnabled then return end
-if B:IsFocused()then return end
+for E=1,n do
+if D~=B.focusRequest or not B.isEnabled then return end
+if C:IsFocused()then return end
 
-if B.Parent~=nil then
-B:CaptureFocus()
+if C.Parent~=nil then
+C:CaptureFocus()
 end
 
 g.Heartbeat:Wait()
@@ -21561,361 +22818,381 @@ end)end
 
 
 
-k.sendText=function(A)
-local B=z(A.searchBox.Text)
-if not B:match("%S")then return end
-
-A:refresh(B)
-A:sendInputCommand()end
 
 
 
+k.openBar=function(B)
+local C=B.invalidSentText
+B.invalidSentText=nil
 
-
-k.updateSendButton=function(A)
-local B=A.sendButton
-local C=A.searchBox
-if not(B and C)then return end
-
-local D=not C:IsFocused()and C.Text:match("%S")~=nil
-if D==A.sendShown then return end
-
-A.sendShown=D
-B.Visible=D
-A:tweenSearchBar(if D then v else u)end
-
-
-
-k.tweenSearchBar=function(A, B)
-local C=A.searchBoxHolder
-if not C then return end
-
-if A.barTween then
-A.barTween:Cancel()
-A.barTween=nil
+if C~=nil and z(B.searchBox.Text)==C then
+B:writeText("")
 end
 
-if C.Size==B then return end
+B:ensureFocus()end
 
 
-if not A.isEnabled then
-C.Size=B
+
+k.sendText=function(B)
+local C=z(B.searchBox.Text)
+if not C:match("%S")then return end
+
+B:refresh(C)
+B:sendInputCommand()end
+
+
+
+
+
+k.updateSendButton=function(B)
+local C=B.sendButton
+local D=B.searchBox
+if not(C and D)then return end
+
+local E=not D:IsFocused()and D.Text:match("%S")~=nil
+if E==B.sendShown then return end
+
+B.sendShown=E
+C.Visible=E
+B:tweenSearchBar(if E then v else u)end
+
+
+
+k.tweenSearchBar=function(B, C)
+local D=B.searchBoxHolder
+if not D then return end
+
+if B.barTween then
+B.barTween:Cancel()
+B.barTween=nil
+end
+
+if D.Size==C then return end
+
+
+if not B.isEnabled then
+D.Size=C
 return
 end
 
-local D=h:Create(C,TweenInfo.new(t,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{
-Size=B,
+local E=h:Create(D,TweenInfo.new(t,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{
+Size=C,
 })
 
-A.barTween=D
-D:Play()end
+B.barTween=E
+E:Play()end
 
 
-k.captureFocus=function(A)
-local B=A.searchBox
-if not B then return end
-
-
-
+k.captureFocus=function(B)
+local C=B.searchBox
+if not C then return end
 
 
 
-if B.Parent~=nil then
-B:CaptureFocus()
+
+
+
+if C.Parent~=nil then
+C:CaptureFocus()
 end end
 
 
 
 
 
-k.setInteractive=function(A, B)
-B=B==true
-if A.interactive==B then return end
-A.interactive=B
+k.setInteractive=function(B, C)
+C=C==true
+if B.interactive==C then return end
+B.interactive=C
 
-A.scrollBar:setLocked(not B)
+B.scrollBar:setLocked(not C)
 
 
-if not B then
-local C=A.searchBox
+if not C then
+local D=B.searchBox
 
-if C and C:IsFocused()then
-C:ReleaseFocus()
+if D and D:IsFocused()then
+D:ReleaseFocus()
 end
 end end
 
 
-k.isInteractive=function(A)
-return A.interactive end
+k.isInteractive=function(B)
+return B.interactive end
 
 
-k.awake=function(A)
-local B=A.commandInput
-local C=A.searchBox
-local D=A.searchBoxHolder
-local E=A.inputMarker
+k.awake=function(B)
+local C=B.commandInput
+local D=B.searchBox
+local E=B.searchBoxHolder
+local F=B.inputMarker
 
-local F=D.Placeholder
+local G=E.Placeholder
 
 aa:Connect(aj.changed,function()
-if A:syncCommandsData()then
-A:refresh(z(C.Text))
+if B:syncCommandsData()then
+B:refresh(z(D.Text))
 end
 end)
 
-local G=C:GetPropertyChangedSignal("Text")
+local H=D:GetPropertyChangedSignal("Text")
 
-local H=0 local I=function()
-
-
-if(tick()-H)>0.5 then
-E.Visible=not E.Visible
-H=tick()
-end end local J=function()
+local I=0 local J=function()
 
 
-
-if C:IsFocused()then
-C:ReleaseFocus()
+if(tick()-I)>0.5 then
+F.Visible=not F.Visible
+I=tick()
 end end local K=function()
 
 
 
-if B.correction then
-A:applyCorrection()
-A:ensureFocus()
+if D:IsFocused()then
+D:ReleaseFocus()
+end end local L=function()
+
+
+
+if C.correction then
+B:applyCorrection()
+B:ensureFocus()
 return true
 end
 
 
-A:sendInputCommand()
-return false end local L=function()
+B:sendInputCommand()
+return false end local M=function()
 
 
 
-local L=not C:IsFocused()and#C.Text==0
-F.Visible=L
+local M=not D:IsFocused()and#D.Text==0
+G.Visible=M
 
-A:updateSendButton()end
+B:updateSendButton()end
 
 
-A.commandClickedSignal:Connect(function(M)
-if not A.interactive then return end
+B.commandClickedSignal:Connect(function(N)
+if not B.interactive then return end
 
-A:writeText(M.aliases[1])
-A:ensureFocus()
+
+local O=N.aliases[1]
+B:writeText(if#N.args>0 then`{O} `else O)
+B:ensureFocus()
 end)
 
-aa:Connect(D.Activated,function()
-if not A.interactive then return end
+aa:Connect(E.Activated,function()
+if not B.interactive then return end
 
-A:ensureFocus()
+B:openBar()
 end)
 
-aa:Connect(A.sendButton.Activated,function()
-if not A.interactive then return end
+aa:Connect(B.sendButton.Activated,function()
+if not B.interactive then return end
 
 
-if C:IsFocused()then
-C:ReleaseFocus()
+if D:IsFocused()then
+D:ReleaseFocus()
 end
 
-A:sendText()
+B:sendText()
 end)
 
-aa:Connect(C.Focused,function()
-if A.onInteraction then A.onInteraction()end
+aa:Connect(D.Focused,function()
+if B.onInteraction then B.onInteraction()end
 
-L()
-A.markerConnection=aa:Connect(g.Stepped,I)
+M()
+B.markerConnection=aa:Connect(g.Stepped,J)
 
-if#C.Text==0 then
-A:setComment("")
-end
-end)
-
-aa:Connect(C.FocusLost,function(M)
-L()
-E.Visible=true
-aa:disconnect(A.markerConnection)
-
-if M then
-A:refresh(z(C.Text))
-K()
+if#D.Text==0 then
+B:setComment("")
 end
 end)
 
-aa:Connect(G,function()
-if A.onInteraction then A.onInteraction()end
-
-local M=C.Text
-
-
-if M:find("\t")then
-C.Text=(M:gsub("\t",""))
-return
-end
-
-
-if A.historyIndex and M~=A.historyText then
-A.historyIndex=nil
-end
-
-local N=M:sub(-1)=="\n"or M:sub(-1)=="\r"
-
-if M:find("[\r\n]")then
-M=z(M)
-C.Text=M
+aa:Connect(D.FocusLost,function(N)
+M()
+F.Visible=true
+aa:disconnect(B.markerConnection)
 
 if N then
-A:refresh(M)
+B:refresh(z(D.Text))
+L()
+end
+end)
 
-if not K()then
-J()
+aa:Connect(H,function()
+if B.onInteraction then B.onInteraction()end
+
+local N=D.Text
+
+
+if N:find("\t")then
+D.Text=(N:gsub("\t",""))
+return
+end
+
+
+if B.historyIndex and N~=B.historyText then
+B.historyIndex=nil
+end
+
+local O=N:sub(-1)=="\n"or N:sub(-1)=="\r"
+
+if N:find("[\r\n]")then
+N=z(N)
+D.Text=N
+
+if O then
+B:refresh(N)
+
+if not L()then
+K()
 end
 return
 end
 end
 
 
-local O=#M<#A.lastText
-A.lastText=M
+local P=#N<#B.lastText
+B.lastText=N
 
-L()
-A:refresh(M,O)
+M()
+B:refresh(N,P)
 end)
 
 
-aa:Connect(f.InputBegan,function(M)
-if not C:IsFocused()then return end
+aa:Connect(f.InputBegan,function(N)
+if not D:IsFocused()then return end
 
-if M.KeyCode==Enum.KeyCode.Up then
-A:browseHistory(-1)
-elseif M.KeyCode==Enum.KeyCode.Down then
-A:browseHistory(1)
-elseif M.KeyCode==Enum.KeyCode.Tab and A.commandInput.correction then
-A:applyCorrection()
-A:ensureFocus()
+if N.KeyCode==Enum.KeyCode.Up then
+B:browseHistory(-1)
+elseif N.KeyCode==Enum.KeyCode.Down then
+B:browseHistory(1)
+elseif N.KeyCode==Enum.KeyCode.Tab and B.commandInput.correction then
+B:applyCorrection()
+B:ensureFocus()
 end
 end)end
 
 
-local A=50
+local B=50
 
 
-k.sendInputCommand=function(B)
-local C=B.commandInput
+k.sendInputCommand=function(C)
+local D=C.commandInput
 
-if C.runError then
-B:setComment(C.runError,"error")
+
+C.invalidSentText=if A(D.statements)then D.rawText else nil
+
+if D.runError then
+C:setComment(D.runError,"error")
 return
 end
 
-local D=C.statements
+local E=D.statements
 
-for E,F in D do
-if not F.commandData then return end
+for F,G in E do
+if not G.commandData then return end
 end
 
 
-if B.onCommandSent then
-B.onCommandSent()
+if C.onCommandSent then
+C.onCommandSent()
 end
 
-local E=C.rawText
-local F,G
+local F=D.rawText
+local G,H
 
-for H,I in D do
-local J,K=pcall(function()
-B:runStatement(I)
+for I,J in E do
+local K,L=pcall(function()
+C:runStatement(J)
 end)
 
-if not J then
-F=K
-G=I.commandData.name
+if not K then
+G=L
+H=J.commandData.name
 break
 end
 end
 
 if c:getValue("clearOnEnter")then
-B:writeText("")
+C:writeText("")
 end
 
-B.historyIndex=nil
+C.historyIndex=nil
 
-if F then
-B:setComment(`failed - {F}`,"error")
-al:error(`failed to run command '{G}': {F}`)
+if G then
+C:setComment(`failed - {G}`,"error")
+al:error(`failed to run command '{H}': {G}`)
 else
-B:addToHistory(E)
+C:addToHistory(F)
 end end
 
 
 
-k.runStatement=function(B, C)
-ag.runStatement(C)end
+k.runStatement=function(C, D)
+ag.runStatement(D)end
 
 
-k.addToHistory=function(B, C)
-local D=(C or""):match("^(.-)%s*$")
+k.addToHistory=function(C, D)
+local E=(D or""):match("^(.-)%s*$")
 
-if D==""then return end
+if E==""then return end
 
-local E=B.history
+local F=C.history
 
-if E[#E]==D then return end
+if F[#F]==E then return end
 
-table.insert(E,D)
+table.insert(F,E)
 
-if#E>A then
-table.remove(E,1)
+if#F>B then
+table.remove(F,1)
 end end
 
 
 
-k.browseHistory=function(B, C)
-local D=B.history
+k.browseHistory=function(C, D)
+local E=C.history
 
-if#D==0 then return end
+if#E==0 then return end
 
-local E
+local F
 
-if B.historyIndex==nil then
-if C>0 then return end
-E=#D
+if C.historyIndex==nil then
+if D>0 then return end
+F=#E
 else
-E=B.historyIndex+C
+F=C.historyIndex+D
 end
 
-if E<1 then
-E=1
+if F<1 then
+F=1
 end
 
-if E>#D then
-B.historyIndex=nil
-B:setSearchText("")
+if F>#E then
+C.historyIndex=nil
+C:setSearchText("")
 return
 end
 
-B.historyIndex=E
-B:setSearchText(D[E])end
+C.historyIndex=F
+C:setSearchText(E[F])end
 
 
-k.setSearchText=function(B, C)
-B.historyText=C
-B:writeText(C)end
+k.setSearchText=function(C, D)
+C.historyText=D
+C:writeText(D)end
 
 
 
 
-k.writeText=function(B, C)
-B.searchBox.Text=C
-B.lastText=C
-B:refresh(C)end
+k.writeText=function(C, D)
+C.searchBox.Text=D
+C.lastText=D
+C:refresh(D)end
 
 
-k.create=function(B)
-B.searchBoxHolder=ad.new("ImageButton",{
+k.create=function(C)
+C.searchBoxHolder=ad.new("ImageButton",{
 Size=u,
 Position=UDim2.new(0,r,0,0),
 AnchorPoint=Vector2.new(0,1),
@@ -21933,7 +23210,7 @@ TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Center,
 AutomaticSize=Enum.AutomaticSize.X,
 BackgroundTransparency=1,
-TextSize=B.configs.textSize,
+TextSize=C.configs.textSize,
 Visible=false,
 RichText=true,
 ThemeTag={
@@ -21953,8 +23230,8 @@ AnchorPoint=Vector2.new(0,0.5),
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Center,
 BackgroundTransparency=1,
-TextSize=B.configs.textSize-1,
-Text=B.configs.placeholderText,
+TextSize=C.configs.textSize-1,
+Text=C.configs.placeholderText,
 ThemeTag={
 TextColor3="Colors.Text.Dark",
 Font="Font.MonoSpace"
@@ -21962,10 +23239,10 @@ Font="Font.MonoSpace"
 }),
 })
 
-local C=B.searchBoxHolder
-local D=C.Input.Holder
+local D=C.searchBoxHolder
+local E=D.Input.Holder
 
-B.inputMarker=ad.new("Frame","Marker",D,{
+C.inputMarker=ad.new("Frame","Marker",E,{
 Size=UDim2.new(0,1.5,1,-3),
 Position=UDim2.new(1,0.2,0.5,0),
 AnchorPoint=Vector2.new(0,0.5),
@@ -21974,14 +23251,14 @@ Visible=false,
 ThemeTag={BackgroundColor3="Colors.Primary"}
 })
 
-B.inputComment=ad.new("TextLabel","Comment",D,{
+C.inputComment=ad.new("TextLabel","Comment",E,{
 Size=UDim2.fromScale(1,1),
 Position=UDim2.fromScale(1,0.5),
 AnchorPoint=Vector2.new(0,0.5),
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Center,
 BackgroundTransparency=1,
-TextSize=B.configs.textSize,
+TextSize=C.configs.textSize,
 RichText=true,
 Text="",
 ThemeTag={
@@ -21990,14 +23267,14 @@ Font="Font.MonoSpace"
 }
 })
 
-B.commandInfo=ad.new("TextLabel","Info",{
+C.commandInfo=ad.new("TextLabel","Info",{
 Size=UDim2.new(1,-25,0,0),
 Position=UDim2.new(0,10,0,0),
 AutomaticSize=Enum.AutomaticSize.Y,
 TextYAlignment=Enum.TextYAlignment.Center,
 TextXAlignment=Enum.TextXAlignment.Left,
-Font=B.configs.textFont,
-TextSize=B.configs.textSize-5,
+Font=C.configs.textFont,
+TextSize=C.configs.textSize-5,
 Visible=false,
 ad.new("UICorner",{
 CornerRadius=UDim.new(0,4)
@@ -22008,7 +23285,7 @@ TextColor3="Colors.Text.Default"
 }
 })
 
-B.searchBox=ad.new("TextBox","SearchBox",{
+C.searchBox=ad.new("TextBox","SearchBox",{
 BackgroundTransparency=1,
 BorderSizePixel=0,
 TextTransparency=1,
@@ -22023,21 +23300,21 @@ MultiLine=true
 
 
 
-B.searchBox.ZIndex=0
+C.searchBox.ZIndex=0
 pcall(function()
-B.searchBox.Interactable=false
+C.searchBox.Interactable=false
 end)
 
-B.commandsFolder=ad.new("Folder","Commands")
+C.commandsFolder=ad.new("Folder","Commands")
 
-B:createSendButton()end
-
-
-
-k.createSendButton=function(B)
+C:createSendButton()end
 
 
-local C=ad.new("TextButton","Send",{
+
+k.createSendButton=function(C)
+
+
+local D=ad.new("TextButton","Send",{
 AnchorPoint=Vector2.new(1,1),
 AutoButtonColor=false,
 BorderSizePixel=0,
@@ -22054,7 +23331,7 @@ CornerRadius=UDim.new(0,4),
 }),
 })
 
-local D=ad.new("ImageLabel","Icon",C,{
+local E=ad.new("ImageLabel","Icon",D,{
 AnchorPoint=Vector2.new(0.5,0.5),
 BackgroundTransparency=1,
 Position=UDim2.fromScale(0.5,0.5),
@@ -22065,208 +23342,208 @@ ImageColor3="Colors.Icons",
 },
 })
 
-ai:loadImage(D,"lucide-send")
+ai:loadImage(E,"lucide-send")
 
-B.sendIcon=D
-B.sendButton=C
-B.sendShown=false end
+C.sendIcon=E
+C.sendButton=D
+C.sendShown=false end
 
 
-k.createCommandsData=function(B)
-local C={}
+k.createCommandsData=function(C)
 local D={}
-for E,F in aj.original do
-local G=F.commandData or ae.new(F)
-F.commandData=G
-G.position=E-1
-C[F]=true
-table.insert(D,G)
+local E={}
+for F,G in aj.original do
+local H=G.commandData or ae.new(G)
+G.commandData=H
+H.position=F-1
+D[G]=true
+table.insert(E,H)
 end
-for E,F in B.renderedCommands or{}do
-if not C[F]then
-local G=F.commandData
-if G and G.element then G.element:Destroy()end
-F.commandData=nil
+for F,G in C.renderedCommands or{}do
+if not D[G]then
+local H=G.commandData
+if H and H.element then H.element:Destroy()end
+G.commandData=nil
 end
 end
-B.commandsData=D
-B.renderedCommands=table.clone(aj.original)
-B.commandsRevision=aj.revision or 0
-B.hoveredCommand=nil
-B:clearHoverDescription()end
+C.commandsData=E
+C.renderedCommands=table.clone(aj.original)
+C.commandsRevision=aj.revision or 0
+C.hoveredCommand=nil
+C:clearHoverDescription()end
 
 
-k.syncCommandsData=function(B)
-if B.commandsRevision==(aj.revision or 0)then return false end
-B:createCommandsData()
-B.scrollBar:setTotalSpace(B:calculateTotalSpace())
-if B.isEnabled then B:updateElements()end
+k.syncCommandsData=function(C)
+if C.commandsRevision==(aj.revision or 0)then return false end
+C:createCommandsData()
+C.scrollBar:setTotalSpace(C:calculateTotalSpace())
+if C.isEnabled then C:updateElements()end
 return true end
 
 
-k.updateSearchBoxHighlight=function(B)
-local C=B.commandInput.highlightText
-local D=B.searchBoxHolder
-local E=D.Input
-local F=b:getScale()
+k.updateSearchBoxHighlight=function(C)
+local D=C.commandInput.highlightText
+local E=C.searchBoxHolder
+local F=E.Input
+local G=b:getScale()
 
-E.Text=C
-E.Visible=#C>0
+F.Text=D
+F.Visible=#D>0
 
-local G=D.AbsoluteSize.X*F
-local H=G/2
-local I=E.AbsoluteSize.X*F
+local H=E.AbsoluteSize.X*G
+local I=H/2
+local J=F.AbsoluteSize.X*G
 
-if I<=H then
-E.AnchorPoint=Vector2.new(0,0.5)
-E.Position=UDim2.new(0,5,0.5,0)
+if J<=I then
+F.AnchorPoint=Vector2.new(0,0.5)
+F.Position=UDim2.new(0,5,0.5,0)
 else
-E.AnchorPoint=Vector2.new(1,0.5)
-E.Position=UDim2.new(0.5,0,0.5,0)
+F.AnchorPoint=Vector2.new(1,0.5)
+F.Position=UDim2.new(0.5,0,0.5,0)
 end end
 
 
 
 
-k.updateSearchBoxPosition=function(B)
-local C=B.searchBox
-local D=B.searchBoxHolder
-local E=B.screenGui
-local F=B.scrollHolder and B.scrollHolder.Parent
+k.updateSearchBoxPosition=function(C)
+local D=C.searchBox
+local E=C.searchBoxHolder
+local F=C.screenGui
+local G=C.scrollHolder and C.scrollHolder.Parent
 
-if not B.isEnabled or not(C and D and E and F)then return end
+if not C.isEnabled or not(D and E and F and G)then return end
 
-local G=E.AbsoluteSize
-local H=math.max(b:getScale(),0.01)
-
-
-
-local I=F.Position
-local J=I.X.Scale*G.X+I.X.Offset*H
-local K=I.Y.Scale*G.Y+I.Y.Offset*H
+local H=F.AbsoluteSize
+local I=math.max(b:getScale(),0.01)
 
 
 
-local L=J+(D.AbsolutePosition.X-F.AbsolutePosition.X)
-local M=K+(D.AbsolutePosition.Y-F.AbsolutePosition.Y)
+local J=G.Position
+local K=J.X.Scale*H.X+J.X.Offset*I
+local L=J.Y.Scale*H.Y+J.Y.Offset*I
 
 
-local N=D.AbsoluteSize
-local O=math.max(math.min(N.X,G.X),1)
-local P=math.max(math.min(N.Y,G.Y),1)
 
-local Q=B:calculateLabelSize()*m*H
-
-local R=math.clamp(L,0,math.max(G.X-O,0))
-local S=math.clamp(M+P+Q,0,math.max(G.Y-P,0))
+local M=K+(E.AbsolutePosition.X-G.AbsolutePosition.X)
+local N=L+(E.AbsolutePosition.Y-G.AbsolutePosition.Y)
 
 
-local T=UDim2.fromOffset(R/H,S/H)
-local V=UDim2.fromOffset(O/H,P/H)
+local O=E.AbsoluteSize
+local P=math.max(math.min(O.X,H.X),1)
+local Q=math.max(math.min(O.Y,H.Y),1)
+
+local R=C:calculateLabelSize()*m*I
+
+local S=math.clamp(M,0,math.max(H.X-P,0))
+local T=math.clamp(N+Q+R,0,math.max(H.Y-Q,0))
 
 
-if C.Position~=T or C.Size~=V then
-C.Position=T
-C.Size=V
+local V=UDim2.fromOffset(S/I,T/I)
+local W=UDim2.fromOffset(P/I,Q/I)
+
+
+if D.Position~=V or D.Size~=W then
+D.Position=V
+D.Size=W
 end end
 
 
-k.updateSearchedCommand=function(B)
-B:syncCommandsData()
-local C=B.commandInput.bestMatch
-local D=B.commandInput.commandName
-if D==""then return end
+k.updateSearchedCommand=function(C)
+C:syncCommandsData()
+local D=C.commandInput.bestMatch
+local E=C.commandInput.commandName
+if E==""then return end
 
-local E=x(D)
-or(C and x(C))
+local F=x(E)
+or(D and x(D))
 
-if E and E.commandData then
-B.scrollBar:scrollTo(E.commandData.position)
+if F and F.commandData then
+C.scrollBar:scrollTo(F.commandData.position)
 end end
 
 
-k.setComment=function(B, C, D)
-if D~=nil then
-C=af.colorFromName(C,D)
+k.setComment=function(C, D, E)
+if E~=nil then
+D=af.colorFromName(D,E)
 end
 
-B.inputComment.Text=C
-B.inputComment.Visible=#C>0 end
+C.inputComment.Text=D
+C.inputComment.Visible=#D>0 end
 
 
-k.updateElementColor=function(B, C, D)
-local E=if D%2==1 then 1 else 0.96
-C.BackgroundTransparency=E end
+k.updateElementColor=function(C, D, E)
+local F=if E%2==1 then 1 else 0.96
+D.BackgroundTransparency=F end
 
 
-k.updateElements=function(B)
-local C=0
+k.updateElements=function(C)
 local D=0
-local E={}
-local F=B.scrollBar
-local G=B.commandsFolder
+local E=0
+local F={}
+local G=C.scrollBar
+local H=C.commandsFolder
 
-for H,I in B.commandsData do
-local J=F:isVisible(I.position)
+for I,J in C.commandsData do
+local K=G:isVisible(J.position)
 
-if not J then
-if I.element then I.element.Parent=nil end
+if not K then
+if J.element then J.element.Parent=nil end
 continue
 end
 
-local K=I.element
-if not K then
-K=B:createCommandElement(I)
-I.element=K
+local L=J.element
+if not L then
+L=C:createCommandElement(J)
+J.element=L
 end
 
-if not I.isSection then
-if#I.args>0 and#I.name>D then
-D=#I.name
+if not J.isSection then
+if#J.args>0 and#J.name>E then
+E=#J.name
 end
-table.insert(E,I)
+table.insert(F,J)
 end
 
-B:updateElementColor(K,H)
-K.Parent=G
-K.Position=UDim2.fromOffset(
+C:updateElementColor(L,I)
+L.Parent=H
+L.Position=UDim2.fromOffset(
 0,
-C*(K.Size.Y.Offset+B.configs.padding)
+D*(L.Size.Y.Offset+C.configs.padding)
 )
-C=C+1
+D=D+1
 end
 
-for H,I in E do
-B:updateDisplayName(I,D+3)
+for I,J in F do
+C:updateDisplayName(J,E+3)
 end
 
-B.visibleCommands=E end
+C.visibleCommands=F end
 
 
-k.setCommandInfo=function(B, C)
-C=C or""
+k.setCommandInfo=function(C, D)
+D=D or""
 
-if C==""then
-B.commandInfo.Visible=false
+if D==""then
+C.commandInfo.Visible=false
 return
 end
 
-B.commandInfo.Visible=true
-B.commandInfo.Text=C end
+C.commandInfo.Visible=true
+C.commandInfo.Text=D end
 
 
-k.createSection=function(B, C)
+k.createSection=function(C, D)
 
 
-local D=ad.new("TextLabel","Command",{
+local E=ad.new("TextLabel","Command",{
 Size=UDim2.fromScale(1,1),
 Position=UDim2.fromOffset(5,0),
 BackgroundTransparency=1,
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Bottom,
 RichText=true,
-TextSize=B.configs.textSize-3,
-Text=`<b>#{C.sectionName}</b>`,
+TextSize=C.configs.textSize-3,
+Text=`<b>#{D.sectionName}</b>`,
 ThemeTag={
 TextColor3="Colors.Text.Darker",
 Font="Font.MonoSpace"
@@ -22274,26 +23551,26 @@ Font="Font.MonoSpace"
 })
 
 return ad.new("Frame",{
-Size=UDim2.new(1,-10,0,B.configs.labelSize),
+Size=UDim2.new(1,-10,0,C.configs.labelSize),
 BackgroundTransparency=1,
 
-D
+E
 })end
 
 
-k.createCommandElement=function(B, C)
-if C.isSection then
-return B:createSection(C)
+k.createCommandElement=function(C, D)
+if D.isSection then
+return C:createSection(D)
 end
 
-local D=ad.new("TextLabel","Command",{
+local E=ad.new("TextLabel","Command",{
 Size=UDim2.fromScale(0,1),
 Position=UDim2.fromOffset(5,0),
 BackgroundTransparency=1,
 TextXAlignment=Enum.TextXAlignment.Left,
 AutomaticSize=Enum.AutomaticSize.X,
 RichText=true,
-TextSize=B.configs.textSize,
+TextSize=C.configs.textSize,
 ThemeTag={
 TextColor3="Colors.Text.Default",
 Font="Font.MonoSpace"
@@ -22301,24 +23578,24 @@ Font="Font.MonoSpace"
 })
 
 return ad.new("Frame",{
-Size=UDim2.new(1,0,0,B.configs.labelSize),
+Size=UDim2.new(1,0,0,C.configs.labelSize),
 AutomaticSize=Enum.AutomaticSize.X,
 BackgroundTransparency=1,
-D
+E
 })end
 
 
-k.createCommandDescription=function(B, C)
-if C.isSection then return end
-if not C.description then return end
+k.createCommandDescription=function(C, D)
+if D.isSection then return end
+if not D.description then return end
 
-local D=ad.new("TextLabel","Description",{
+local E=ad.new("TextLabel","Description",{
 Size=UDim2.fromScale(1,1),
 Position=UDim2.fromOffset(25,0),
 BackgroundTransparency=1,
 TextXAlignment=Enum.TextXAlignment.Left,
 RichText=true,
-TextSize=B.configs.textSize,
+TextSize=C.configs.textSize,
 ThemeTag={
 TextColor3="Colors.Text.Dark",
 Font="Font.MonoSpace"
@@ -22326,88 +23603,88 @@ Font="Font.MonoSpace"
 })
 
 return ad.new("Frame","Description",{
-Size=UDim2.new(1,-30,0,B.configs.labelSize),
+Size=UDim2.new(1,-30,0,C.configs.labelSize),
 BackgroundTransparency=1,
-D
+E
 })end
 
 
-k.getCommandColor=function(B, C, D)
-local E=x(C)
-if not E then return C end
+k.getCommandColor=function(C, D, E)
+local F=x(D)
+if not F then return D end
 
-local F=
-if type(E.run)~="function"then"undefined"
-elseif D.isClient then"client"
-elseif D.isDeprecated then"deprecated"
+local G=
+if type(F.run)~="function"then"undefined"
+elseif E.isClient then"client"
+elseif E.isDeprecated then"deprecated"
 else nil
 
-if F~=nil then
-C=j(C,d[F])
+if G~=nil then
+D=j(D,d[G])
 end
 
-return C end
+return D end
 
 
-k.updateDisplayName=function(B, C, D)
-local E=C.element
-local F=C.name
+k.updateDisplayName=function(C, D, E)
+local F=D.element
+local G=D.name
 
-local G=string.rep("—",(D-#F)-2)
+local H=string.rep("—",(E-#G)-2)
 
-F=B:getCommandColor(F,C)
-local H=`{F} {af.colorFromName(G,"comment")} `
+G=C:getCommandColor(G,D)
+local I=`{G} {af.colorFromName(H,"comment")} `
 
-local I=B.parser:highlightArgsType(C.args)
-local J=H..I
+local J=C.parser:highlightArgsType(D.args)
+local K=I..J
 
-if C.isHolding then
-C.originalText=J
+if D.isHolding then
+D.originalText=K
 else
-B:setCommandText(C,J)
+C:setCommandText(D,K)
 end end
 
 
-k.setCommandText=function(B, C, D)
-local E=C.element
-if not E then return end
+k.setCommandText=function(C, D, E)
+local F=D.element
+if not F then return end
 
-E.Command.Text=D end
-
-
-k.getCommandText=function(B, C)
-local D=C.element
-return D and D.Command.Text or""end
+F.Command.Text=E end
 
 
-k.calculateTotalSpace=function(B)
-return#B.commandsData end
+k.getCommandText=function(C, D)
+local E=D.element
+return E and E.Command.Text or""end
 
 
-k.calculateVisibleSpace=function(B)
-local C=B.scrollContainer.AbsoluteSize.Y
-return math.floor(C/B:calculateLabelSize())end
+k.calculateTotalSpace=function(C)
+return#C.commandsData end
 
 
-k.calculateLabelSize=function(B)
-return B.configs.padding+B.configs.labelSize end
+k.calculateVisibleSpace=function(C)
+local D=C.scrollContainer.AbsoluteSize.Y
+return math.floor(D/C:calculateLabelSize())end
 
 
-k.getElementMouseIn=function(B)
-for C,D in B.visibleCommands do
-if ac:isMouseInGuiObject(D.element)then
-return D
+k.calculateLabelSize=function(C)
+return C.configs.padding+C.configs.labelSize end
+
+
+k.getElementMouseIn=function(C)
+for D,E in C.visibleCommands do
+if ac:isMouseInGuiObject(E.element)then
+return E
 end
 end end
 
 
-k.horizontalScroll=function(B, C)
-for D,E in B.visibleCommands do
-local F=E.element
+k.horizontalScroll=function(C, D)
+for E,F in C.visibleCommands do
+local G=F.element
 
-F.Position=UDim2.fromOffset(
-math.min(F.Position.X.Offset+C,0),
-F.Position.Y.Offset
+G.Position=UDim2.fromOffset(
+math.min(G.Position.X.Offset+D,0),
+G.Position.Y.Offset
 )
 end end
 
@@ -22416,233 +23693,233 @@ end end
 
 
 
-k.showHoverDescription=function(B, C)
-local D=B.inputComment
-local E=B.hoverText~=nil and D.Text==B.hoverText
+k.showHoverDescription=function(C, D)
+local E=C.inputComment
+local F=C.hoverText~=nil and E.Text==C.hoverText
 
-if not E then
-if D.Text~=""then
-B.hoverText=nil
+if not F then
+if E.Text~=""then
+C.hoverText=nil
 return false
 end
 
-B.savedComment=D.Text
+C.savedComment=E.Text
 end
 
-B.hoverText=af.colorFromName(C,"comment")
-D.Text=B.hoverText
-D.Visible=true
+C.hoverText=af.colorFromName(D,"comment")
+E.Text=C.hoverText
+E.Visible=true
 return true end
 
 
-k.clearHoverDescription=function(B)
-if B.hoverText==nil then return end
+k.clearHoverDescription=function(C)
+if C.hoverText==nil then return end
 
-local C=B.inputComment
+local D=C.inputComment
 
 
-if C.Text==B.hoverText then
-C.Text=B.savedComment or""
-C.Visible=#C.Text>0
+if D.Text==C.hoverText then
+D.Text=C.savedComment or""
+D.Visible=#D.Text>0
 end
 
-B.hoverText=nil
-B.savedComment=nil end
+C.hoverText=nil
+C.savedComment=nil end
 
 
-k.updateHoverDescription=function(B)
-local C
+k.updateHoverDescription=function(C)
+local D
 
-if B.interactive and ac:isMouseInGuiObject(B.scrollContainer)then
-C=B:getElementMouseIn()
+if C.interactive and ac:isMouseInGuiObject(C.scrollContainer)then
+D=C:getElementMouseIn()
 end
 
-local D=C and C.description
-if not D then
-B.hoveredCommand=nil
-B:clearHoverDescription()
+local E=D and D.description
+if not E then
+C.hoveredCommand=nil
+C:clearHoverDescription()
 return
 end
 
-if C==B.hoveredCommand then return end
+if D==C.hoveredCommand then return end
 
 
-if B:showHoverDescription(D)then
-B.hoveredCommand=C
+if C:showHoverDescription(E)then
+C.hoveredCommand=D
 end end
 
 
-k.startedHoldingContainer=function(B, C)
-if not B.interactive then return end
-if not ah.isPressingInput(C)then return end
-if B.scrollBar:isScrollBarDisabled()then return end
+k.startedHoldingContainer=function(C, D)
+if not C.interactive then return end
+if not ah.isPressingInput(D)then return end
+if C.scrollBar:isScrollBarDisabled()then return end
 
-B.scrollAxis=nil
-B.scrollBar:disableScroll()
+C.scrollAxis=nil
+C.scrollBar:disableScroll()
 
-local D=ac:getMouse()
-local E=B:calculateLabelSize()
-local F=B:getElementMouseIn()
-local G=tick()
+local E=ac:getMouse()
+local F=C:calculateLabelSize()
+local G=C:getElementMouseIn()
+local H=tick()
 
-if F and F.description then
-F.isHolding=true
+if G and G.description then
+G.isHolding=true
 
-local H=B.parser.colorFromName(F.description,"comment")
+local I=C.parser.colorFromName(G.description,"comment")
 
-F.originalText=B:getCommandText(F)
-B:setCommandText(F,H)
+G.originalText=C:getCommandText(G)
+C:setCommandText(G,I)
 end
 
-local H=D.Y
-local I=D.X
+local I=E.Y
+local J=E.X
 
 
 
-local J=D.Y
-local K=B.scrollBar.index<=0
-local L=0
-local M=false
+local K=E.Y
+local L=C.scrollBar.index<=0
+local M=0
+local N=false
 
-local N local O=function()
-
-
-B.scrollBar:enableScroll()
+local O local P=function()
 
 
-if K and B.scrollAxis=="y"and L>=w and B.onSwipeDown then
-M=true
-B.onSwipeDown(L)
+C.scrollBar:enableScroll()
+
+
+if L and C.scrollAxis=="y"and M>=w and C.onSwipeDown then
+N=true
+C.onSwipeDown(M)
 end
 
-if F then
-F.isHolding=nil
+if G then
+G.isHolding=nil
 
-if F.originalText then
-B:setCommandText(F,F.originalText)
-F.originalText=nil
+if G.originalText then
+C:setCommandText(G,G.originalText)
+G.originalText=nil
 end
 
-if(tick()-G)<=0.15 and not M then
-B.commandClickedSignal:Fire(F)
+if(tick()-H)<=0.15 and not N then
+C.commandClickedSignal:Fire(G)
 end
 end
 
-if N then N:Disconnect()end end
+if O then O:Disconnect()end end
 
 
-ah.onReleaseEvent(O)
+ah.onReleaseEvent(P)
 
-N=ah.onMouseEvent(function(P)
+O=ah.onMouseEvent(function(Q)
 
-if not B.interactive then return end
-L=D.Y-J
+if not C.interactive then return end
+M=E.Y-K
 
-local Q=D.X-I
-local R=D.Y-H
+local R=E.X-J
+local S=E.Y-I
 
-if not B.scrollAxis then
-if math.abs(Q)>4 or math.abs(R)>4 then
-B.scrollAxis=math.abs(Q)>math.abs(R)and"x"or"y"
+if not C.scrollAxis then
+if math.abs(R)>4 or math.abs(S)>4 then
+C.scrollAxis=math.abs(R)>math.abs(S)and"x"or"y"
 end
 return
 end
 
-if B.scrollAxis=="x"then
-local S=y(Q/3)
-if math.floor(S)~=0 then
-B:horizontalScroll(S)
-I=D.X
+if C.scrollAxis=="x"then
+local T=y(R/3)
+if math.floor(T)~=0 then
+C:horizontalScroll(T)
+J=E.X
 end
 else
-local S=y(R/E)
-if math.floor(S)~=0 then
-B.scrollBar:scrollTo(B.scrollBar.index-S)
-H=D.Y
+local T=y(S/F)
+if math.floor(T)~=0 then
+C.scrollBar:scrollTo(C.scrollBar.index-T)
+I=E.Y
 end
 end
 end)end
 
 
-k.update=function(B)
-B:syncCommandsData()
-B.scrollBar:setVisibleSpace(B:calculateVisibleSpace())
-B.scrollBar:setTotalSpace(B:calculateTotalSpace())
-B:updateElements()end
+k.update=function(C)
+C:syncCommandsData()
+C.scrollBar:setVisibleSpace(C:calculateVisibleSpace())
+C.scrollBar:setTotalSpace(C:calculateTotalSpace())
+C:updateElements()end
 
 
-k.enable=function(B)
-if B.isEnabled then return end
-local C=B.scrollContainer
-B.isEnabled=true
+k.enable=function(C)
+if C.isEnabled then return end
+local D=C.scrollContainer
+C.isEnabled=true
 
-B.commandsFolder.Parent=C
-B.searchBox.Parent=B.screenGui
-B.searchBoxHolder.Parent=B.scrollHolder
-B.sendButton.Parent=B.scrollHolder
-B.commandInfo.Parent=B.scrollHolder
+C.commandsFolder.Parent=D
+C.searchBox.Parent=C.screenGui
+C.searchBoxHolder.Parent=C.scrollHolder
+C.sendButton.Parent=C.scrollHolder
+C.commandInfo.Parent=C.scrollHolder
 
-B.scrollConnection=B.scrolledSignal:Connect(function()
-B:updateElements()
+C.scrollConnection=C.scrolledSignal:Connect(function()
+C:updateElements()
 end)
 
-B.containerConnection=C.InputBegan:Connect(function(D)
-B:startedHoldingContainer(D)
+C.containerConnection=D.InputBegan:Connect(function(E)
+C:startedHoldingContainer(E)
 end)
 
-B:update()
-B:updateSearchBoxPosition()
+C:update()
+C:updateSearchBoxPosition()
 
 
-B.searchBoxConnection=aa:Connect(g.RenderStepped,function()
-B:updateSearchBoxPosition()
+C.searchBoxConnection=aa:Connect(g.RenderStepped,function()
+C:updateSearchBoxPosition()
 end)
 
 
 if not e then
-B.hoverConnection=aa:Connect(g.RenderStepped,function()
-B:updateHoverDescription()
+C.hoverConnection=aa:Connect(g.RenderStepped,function()
+C:updateHoverDescription()
 end)
 end end
 
 
-k.disable=function(B)
-if not B.isEnabled then return end
-B.isEnabled=false
+k.disable=function(C)
+if not C.isEnabled then return end
+C.isEnabled=false
 
-B.commandsFolder.Parent=nil
-B.searchBox.Parent=nil
-B.searchBoxHolder.Parent=nil
-B.sendButton.Parent=nil
-B.commandInfo.Parent=nil
+C.commandsFolder.Parent=nil
+C.searchBox.Parent=nil
+C.searchBoxHolder.Parent=nil
+C.sendButton.Parent=nil
+C.commandInfo.Parent=nil
 
-aa:disconnect(B.containerConnection)
-aa:disconnect(B.markerConnection)
-aa:disconnect(B.scrollConnection)
-aa:disconnect(B.searchBoxConnection)
-aa:disconnect(B.hoverConnection)
+aa:disconnect(C.containerConnection)
+aa:disconnect(C.markerConnection)
+aa:disconnect(C.scrollConnection)
+aa:disconnect(C.searchBoxConnection)
+aa:disconnect(C.hoverConnection)
 
-B.hoveredCommand=nil
-B:clearHoverDescription()end
-
-
-k.new=function(B)local C=function(
-C)
-return assert(B.configs[C],`missing config.configs['{C}']`)end
+C.hoveredCommand=nil
+C:clearHoverDescription()end
 
 
-local D=setmetatable({
-scrollContainer=B.scrollContainer,
-scrolledSignal=B.scrolledSignal,
-scrollHolder=B.scrollHolder,
-scrollBar=B.scrollBar,
-screenGui=B.screenGui,
+k.new=function(C)local D=function(
+D)
+return assert(C.configs[D],`missing config.configs['{D}']`)end
+
+
+local E=setmetatable({
+scrollContainer=C.scrollContainer,
+scrolledSignal=C.scrolledSignal,
+scrollHolder=C.scrollHolder,
+scrollBar=C.scrollBar,
+screenGui=C.screenGui,
 
 configs={
-placeholderText=C("placeholderText"),
-padding=C("padding"),
-labelSize=C("labelSize"),
-textSize=C("textSize")
+placeholderText=D("placeholderText"),
+padding=D("padding"),
+labelSize=D("labelSize"),
+textSize=D("textSize")
 },
 
 commandClickedSignal=ak.new(),
@@ -22666,20 +23943,18 @@ history={},
 historyIndex=nil,
 historyText="",
 lastText="",
+invalidSentText=nil,
 scrollToken=0,
 },k)
 
-D.parser=af.new(D.commandInput,function(E,F)
-return D:setComment(E,F)
+E.parser=af.new(E.commandInput,function(F,G)
+return E:setComment(F,G)
 end)
 
-return D end
+return E end
 
 
-return k end a.du=function()local ab=a.cache.du if not ab then ab={c=aa()}a.cache.du=ab end return ab.c end end do local aa=function()
-
-
-
+return k end a.dx=function()local ab=a.cache.dx if not ab then ab={c=aa()}a.cache.dx=ab end return ab.c end end do local aa=function()
 
 
 
@@ -22690,7 +23965,10 @@ return k end a.du=function()local ab=a.cache.du if not ab then ab={c=aa()}a.cach
 
 
 
-local aa=a.dr()
+
+
+
+local aa=a.du()
 local ab=a.f()
 local ac=a.v()
 
@@ -22939,11 +24217,11 @@ dragEnded=ac.new(),
 },ai)end
 
 
-return ai end a.dv=function()local ab=a.cache.dv if not ab then ab={c=aa()}a.cache.dv=ab end return ab.c end end do local aa=function()
+return ai end a.dy=function()local ab=a.cache.dy if not ab then ab={c=aa()}a.cache.dy=ab end return ab.c end end do local aa=function()
 
-local aa=a.c3().uiScale
-return a.dv().new(aa)end a.dw=function()local ab=a.cache.dw if not ab then ab={c=aa()}a.cache.dw=ab end return ab.c end end do local aa=function()
-local aa=a.b6()
+local aa=a.c6().uiScale
+return a.dy().new(aa)end a.dz=function()local ab=a.cache.dz if not ab then ab={c=aa()}a.cache.dz=ab end return ab.c end end do local aa=function()
+local aa=a.aV()
 
 local ab={a=
 "\a",b="\b",f="\f",n="\n",r=
@@ -23000,7 +24278,7 @@ supportsInterpolatedStrings=true,
 supportsTypeAnnotations=true,
 supportsCompounds=true,
 supportsIfElseInLine=true,
-}end a.dx=function()local ab=a.cache.dx if not ab then ab={c=aa()}a.cache.dx=ab end return ab.c end end do local aa=function()
+}end a.dA=function()local ab=a.cache.dA if not ab then ab={c=aa()}a.cache.dA=ab end return ab.c end end do local aa=function()
 
 
 
@@ -23011,9 +24289,9 @@ supportsIfElseInLine=true,
 
 
 
-local aa=a.dx()
-local ab=a.c5().args
-local ac=a.b6()
+local aa=a.dA()
+local ab=a.c8().args
+local ac=a.aV()
 
 local ad=ac.lookupify({
 "and","break","continue","do","else","elseif","end","export","for","function","if","in","local",
@@ -23304,16 +24582,16 @@ aj.new=function()
 return setmetatable({},aj)end
 
 
-return aj end a.dy=function()local ab=a.cache.dy if not ab then ab={c=aa()}a.cache.dy=ab end return ab.c end end do local aa=function()
+return aj end a.dB=function()local ab=a.cache.dB if not ab then ab={c=aa()}a.cache.dB=ab end return ab.c end end do local aa=function()
 
 
 
 
 
 
-local aa=a.dy()
+local aa=a.dB()
 local ab=a.j()
-local ac=a.cF()local ad=function(
+local ac=a.cI()local ad=function(
 ad)
 return aa:apply(ad)end
 
@@ -23393,12 +24671,12 @@ return{
 {"text","The full set of types for the plugin API, in Luau. Copy it to check your plugin files with a Luau type checker, so they use the same names and fields as the API."},
 {"file","plugins/types.luau"},
 },
-}end a.dz=function()local ab=a.cache.dz if not ab then ab={c=aa()}a.cache.dz=ab end return ab.c end end do local aa=function()
+}end a.dC=function()local ab=a.cache.dC if not ab then ab={c=aa()}a.cache.dC=ab end return ab.c end end do local aa=function()
 
-local aa=a.b6().colorFromRGB
-local ab=a.c5().commands
+local aa=a.aV().colorFromRGB
+local ab=a.c8().commands
 
-local ac=a.c6()local ad=function(
+local ac=a.c9()local ad=function(
 
 ad)
 return ac:apply(ad)end
@@ -23501,7 +24779,7 @@ sections={
 
 ae.pages={
 {id="types",title="Types",sections=ae.sections},
-{id="plugins",title="Plugins",sections=a.dz(),paged=true},
+{id="plugins",title="Plugins",sections=a.dC(),paged=true},
 }
 
 ae.navigation={
@@ -23515,26 +24793,26 @@ loading="Loading...",
 failed="Could not load this code. Open this page again to retry.",
 }
 
-return ae end a.dA=function()local ab=a.cache.dA if not ab then ab={c=aa()}a.cache.dA=ab end return ab.c end end do local aa=function()
+return ae end a.dD=function()local ab=a.cache.dD if not ab then ab={c=aa()}a.cache.dD=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.cY()
-local ab=a.cX()
-local ac=a.c2()
-local ad=a.dw()
-local ae=a.ds()
+local aa=a.c0()
+local ab=a.c_()
+local ac=a.c5()
+local ad=a.dz()
+local ae=a.dv()
 
-local af=a.c3()
-local ag=a.aJ()
+local af=a.c6()
+local ag=a.aL()
 local ah=a.a()
-local ai=a.cM()
-local aj=a.aE()
+local ai=a.cP()
+local aj=a.aG()
 local ak=a.f()
-local al=a.cP()
+local al=a.cS()
 
-local am=a.dA()
-local b=a.dy()
+local am=a.dD()
+local b=a.dB()
 
 local c=ak.TweenService
 
@@ -24464,7 +25742,7 @@ aF.closeIcon=aJ
 return aG end
 
 
-return X end a.dB=function()local ab=a.cache.dB if not ab then ab={c=aa()}a.cache.dB=ab end return ab.c end end do local aa=function()
+return X end a.dE=function()local ab=a.cache.dE if not ab then ab={c=aa()}a.cache.dE=ab end return ab.c end end do local aa=function()
 
 
 
@@ -24531,27 +25809,27 @@ unknownPlace="Unknown",
 alreadyEnabled="the info menu is already enabled",
 noClipboard="this executor doesn't support clipboard",
 },
-}end a.dC=function()local ab=a.cache.dC if not ab then ab={c=aa()}a.cache.dC=ab end return ab.c end end do local aa=function()
+}end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cache.dF=ab end return ab.c end end do local aa=function()
 
 
-local aa=a.cY()
-local ab=a.c2()
-local ac=a.cX()
+local aa=a.c0()
+local ab=a.c5()
+local ac=a.c_()
 
-local ad=a.dw()
-local ae=a.c7()
+local ad=a.dz()
+local ae=a.da()
 
-local af=a.b6()
+local af=a.aV()
 
-local ag=a.c3()
-local ah=a.aJ()
+local ag=a.c6()
+local ah=a.aL()
 local ai=a.a()
 local aj=a.g()
 local ak=a.f()
 local al=a.b()
 
-local am=a.dC()
-local an=a.c6()
+local am=a.dF()
+local an=a.c9()
 
 local ao=UDim2.new(0.5,-am.window.width/2,0,am.window.shownY)
 local ap=UDim2.new(0.5,-am.window.width/2,0,am.window.hiddenY)
@@ -24885,7 +26163,7 @@ aD.frame:Destroy()
 end)end
 
 
-return aq end a.dD=function()local ab=a.cache.dD if not ab then ab={c=aa()}a.cache.dD=ab end return ab.c end end do local aa=function()
+return aq end a.dG=function()local ab=a.cache.dG if not ab then ab={c=aa()}a.cache.dG=ab end return ab.c end end do local aa=function()
 
 
 return{
@@ -24945,27 +26223,27 @@ chatCopied="Message copied to the clipboard",
 joinCopied="User ID copied to the clipboard:",
 noClipboard="Your executor has no clipboard function",
 },
-}end a.dE=function()local ab=a.cache.dE if not ab then ab={c=aa()}a.cache.dE=ab end return ab.c end end do local aa=function()
+}end a.dH=function()local ab=a.cache.dH if not ab then ab={c=aa()}a.cache.dH=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.cY()
-local ab=a.c2()
-local ac=a.cX()
-local ad=a.dw()
-local ae=a.c3()
-local af=a.ds()
-local ag=a.c7()
+local aa=a.c0()
+local ab=a.c5()
+local ac=a.c_()
+local ad=a.dz()
+local ae=a.c6()
+local af=a.dv()
+local ag=a.da()
 
 local ah=a.b()
-local ai=a.dE()
+local ai=a.dH()
 local aj=a.f()
 local ak=a.a()
-local al=a.cP()
-local am=a.bO()
-local an=a.c5().args
-local ao=a.c6()
-local ap=a.b6()
+local al=a.cS()
+local am=a.bW()
+local an=a.c8().args
+local ao=a.c9()
+local ap=a.aV()
 local aq=a.n()
 
 local ar=ai.window
@@ -25527,7 +26805,7 @@ end
 f.window=nil end
 
 
-return aJ end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cache.dF=ab end return ab.c end end do local aa=function()
+return aJ end a.dI=function()local ab=a.cache.dI if not ab then ab={c=aa()}a.cache.dI=ab end return ab.c end end do local aa=function()
 
 
 
@@ -25535,14 +26813,14 @@ return aJ end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.cY()
-local ab=a.c2()
-local ac=a.cX()
-local ad=a.aM()
+local aa=a.c0()
+local ab=a.c5()
+local ac=a.c_()
+local ad=a.aO()
 local ae=a.f()
-local af=a.dr()
-local ag=a.c3()
-local ah=a.dj()
+local af=a.du()
+local ag=a.c6()
+local ah=a.dm()
 
 local ai=ah.panel
 local aj=ah.row
@@ -26435,7 +27713,7 @@ PaddingLeft=UDim.new(0,aj.labelInset),
 })end
 
 
-return ap end a.dG=function()local ab=a.cache.dG if not ab then ab={c=aa()}a.cache.dG=ab end return ab.c end end do local aa=function()
+return ap end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cache.dJ=ab end return ab.c end end do local aa=function()
 
 
 
@@ -26443,10 +27721,10 @@ return ap end a.dG=function()local ab=a.cache.dG if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.dk()
-local ab=a.c7()
-local ac=a.dG()
-local ad=a.dj()
+local aa=a.dn()
+local ab=a.da()
+local ac=a.dJ()
+local ad=a.dm()
 
 local ae=ad.pages.background
 
@@ -26540,7 +27818,7 @@ aa:setOpacity(an)
 end)end
 
 
-return af end a.dH=function()local ab=a.cache.dH if not ab then ab={c=aa()}a.cache.dH=ab end return ab.c end end do local aa=function()
+return af end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cache.dK=ab end return ab.c end end do local aa=function()
 
 
 
@@ -26551,15 +27829,15 @@ return af end a.dH=function()local ab=a.cache.dH if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.cY()
-local ab=a.cX()
+local aa=a.c0()
+local ab=a.c_()
 local ac=a.n()
-local ad=a.dj()
-local ae=a.dG()
-local af=a.dH()
+local ad=a.dm()
+local ae=a.dJ()
+local af=a.dK()
 local ag=a.a()
-local ah=a.c2()
-local ai=a.c7()
+local ah=a.c5()
+local ai=a.da()
 
 local aj=ad.panel
 local ak=ad.box
@@ -26754,7 +28032,7 @@ af.addSection(as)
 ay()end
 
 
-return aq end a.dI=function()local ab=a.cache.dI if not ab then ab={c=aa()}a.cache.dI=ab end return ab.c end end do local aa=function()
+return aq end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cache.dL=ab end return ab.c end end do local aa=function()
 
 
 
@@ -26765,10 +28043,10 @@ return aq end a.dI=function()local ab=a.cache.dI if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.aM()
-local ab=a.aK()
-local ac=a.dj()
-local ad=a.dG()
+local aa=a.aO()
+local ab=a.aM()
+local ac=a.dm()
+local ad=a.dJ()
 
 local ae=ac.panel
 local af=ac.value local ag=function(
@@ -26905,7 +28183,7 @@ resetIcon=ac.pages.commands.resetIcon,
 resetAtTop=true,
 groups=ab.groups,
 }),
-}end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cache.dJ=ab end return ab.c end end do local aa=function()
+}end a.dM=function()local ab=a.cache.dM if not ab then ab={c=aa()}a.cache.dM=ab end return ab.c end end do local aa=function()
 
 
 
@@ -26916,13 +28194,13 @@ groups=ab.groups,
 
 
 
-local aa=a.cX()
-local ab=a.c7()
-local ac=a.dG()
+local aa=a.c_()
+local ab=a.da()
+local ac=a.dJ()
 
-local ad=a.aE()
+local ad=a.aG()
 local ae=a.a()
-local af=a.dj()
+local af=a.dm()
 local ag=a.t()
 local ah=a.i()
 
@@ -27056,7 +28334,7 @@ ar.Size=UDim2.new(1,0,0,96)
 ac.note(aq,ai.hint)end
 
 
-return ao end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cache.dK=ab end return ab.c end end do local aa=function()
+return ao end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cache.dN=ab end return ab.c end end do local aa=function()
 
 
 
@@ -27067,11 +28345,11 @@ return ao end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cac
 
 
 local aa=a.p()
-local ab=a.cD()
-local ac=a.cJ()
-local ad=a.dj()
-local ae=a.c7()
-local af=a.dG()
+local ab=a.cG()
+local ac=a.cM()
+local ad=a.dm()
+local ae=a.da()
+local af=a.dJ()
 
 local ag=ad.panel
 local ah=ad.value
@@ -27218,7 +28496,7 @@ end)
 at()end
 
 
-return al end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cache.dL=ab end return ab.c end end do local aa=function()
+return al end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cache.dO=ab end return ab.c end end do local aa=function()
 
 
 
@@ -27232,11 +28510,11 @@ return al end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.bq()
+local aa=a.by()
 local ab=a.af()
-local ac=a.dj()
-local ad=a.c7()
-local ae=a.dG()
+local ac=a.dm()
+local ad=a.da()
+local ae=a.dJ()
 
 local af=ac.panel
 local ag=ac.box
@@ -27488,7 +28766,7 @@ end)
 aD()end
 
 
-return al end a.dM=function()local ab=a.cache.dM if not ab then ab={c=aa()}a.cache.dM=ab end return ab.c end end do local aa=function()
+return al end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cache.dP=ab end return ab.c end end do local aa=function()
 
 
 
@@ -27501,12 +28779,12 @@ return al end a.dM=function()local ab=a.cache.dM if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.cH()
-local ab=a.cJ()
-local ac=a.dj()
-local ad=a.cF()
-local ae=a.c7()
-local af=a.dG()
+local aa=a.cK()
+local ab=a.cM()
+local ac=a.dm()
+local ad=a.cI()
+local ae=a.da()
+local af=a.dJ()
 
 local ag=ac.panel
 local ah=ac.value
@@ -27721,7 +28999,7 @@ end)
 at()end
 
 
-return ak end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cache.dN=ab end return ab.c end end do local aa=function()
+return ak end a.dQ=function()local ab=a.cache.dQ if not ab then ab={c=aa()}a.cache.dQ=ab end return ab.c end end do local aa=function()
 
 
 
@@ -27734,10 +29012,10 @@ return ak end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.dg()
-local ab=a.dj()
-local ac=a.c7()
-local ad=a.dG()
+local aa=a.dj()
+local ab=a.dm()
+local ac=a.da()
+local ad=a.dJ()
 
 local ae=ab.panel
 local af=ab.value
@@ -28001,7 +29279,7 @@ end
 av()end
 
 
-return am end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cache.dO=ab end return ab.c end end do local aa=function()
+return am end a.dR=function()local ab=a.cache.dR if not ab then ab={c=aa()}a.cache.dR=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28012,10 +29290,10 @@ return am end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.aE()
+local aa=a.aG()
 local ab=a.n()
-local ac=a.dj()
-local ad=a.dG()
+local ac=a.dm()
+local ad=a.dJ()
 
 local ae=ac.panel
 local af=ac.box
@@ -28104,7 +29382,7 @@ aq.setHidden(as)
 end)end
 
 
-return an end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cache.dP=ab end return ab.c end end do local aa=function()
+return an end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cache.dS=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28114,24 +29392,24 @@ return an end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.cY()
-local ab=a.aJ()
+local aa=a.c0()
+local ab=a.aL()
 local ac=a.n()
-local ad=a.dj()
-local ae=a.aE()
+local ad=a.dm()
+local ae=a.aG()
 local af=a.f()
-local ag=a.cP()
+local ag=a.cS()
 local ah=a.t()
 
-local ai=a.dG()
-local aj=a.dI()
-local ak=a.dJ()
-local al=a.dK()
-local am=a.dL()
-local an=a.dM()
-local ao=a.dN()
-local ap=a.dO()
-local aq=a.dP()
+local ai=a.dJ()
+local aj=a.dL()
+local ak=a.dM()
+local al=a.dN()
+local am=a.dO()
+local an=a.dP()
+local ao=a.dQ()
+local ap=a.dR()
+local aq=a.dS()
 
 local ar=ad.panel
 local as=ad.box
@@ -28766,7 +30044,7 @@ aK:setShown(aK.isOpen)
 end)end
 
 
-return aE end a.dQ=function()local ab=a.cache.dQ if not ab then ab={c=aa()}a.cache.dQ=ab end return ab.c end end do local aa=function()
+return aE end a.dT=function()local ab=a.cache.dT if not ab then ab={c=aa()}a.cache.dT=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28825,7 +30103,7 @@ noPart="select a part first",
 noPath="select a part to copy its path",
 noClipboard="this executor doesn't support clipboard",
 },
-}end a.dR=function()local ab=a.cache.dR if not ab then ab={c=aa()}a.cache.dR=ab end return ab.c end end do local aa=function()
+}end a.dU=function()local ab=a.cache.dU if not ab then ab={c=aa()}a.cache.dU=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28897,7 +30175,7 @@ end
 return ah end
 
 
-return ae end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cache.dS=ab end return ab.c end end do local aa=function()
+return ae end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cache.dV=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28905,21 +30183,21 @@ return ae end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.cY()
-local ab=a.c2()
-local ac=a.cX()
-local ad=a.c7()
-local ae=a.dw()
-local af=a.b5()
+local aa=a.c0()
+local ab=a.c5()
+local ac=a.c_()
+local ad=a.da()
+local ae=a.dz()
+local af=a.aU()
 
-local ag=a.aJ()
+local ag=a.aL()
 local ah=a.af()
 local ai=a.a()
-local aj=a.dR()
+local aj=a.dU()
 
-local ak=a.dS()
-local al=a.c6()
-local am=a.b6()
+local ak=a.dV()
+local al=a.c9()
+local am=a.aV()
 
 local an=aj.window
 local ao=aj.textSizes
@@ -29397,7 +30675,7 @@ aA.pathLabel=nil
 aA.copyButton=nil end
 
 
-return au end a.dT=function()local ab=a.cache.dT if not ab then ab={c=aa()}a.cache.dT=ab end return ab.c end end do local aa=function()
+return au end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cache.dW=ab end return ab.c end end do local aa=function()
 
 
 
@@ -29446,8 +30724,8 @@ return au end a.dT=function()local ab=a.cache.dT if not ab then ab={c=aa()}a.cac
 
 
 local aa=a.f()
-local ab=a.aJ()
-local ac=a.cP()
+local ab=a.aL()
+local ac=a.cS()
 
 local ad=aa.TweenService
 local ae=aa.UserInputService
@@ -30130,49 +31408,49 @@ table.clear(az.touches)
 table.clear(az.outsideTouches)end
 
 
-return ax end a.dU=function()local ab=a.cache.dU if not ab then ab={c=aa()}a.cache.dU=ab end return ab.c end end do local aa=function()
+return ax end a.dX=function()local ab=a.cache.dX if not ab then ab={c=aa()}a.cache.dX=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.aE()
-local ab=a.c4()
+local aa=a.aG()
+local ab=a.c7()
 local ac=a.b()
 local ad=a.a()
-local ae=a.aJ()
-local af=a.aM()
+local ae=a.aL()
+local af=a.aO()
 local ag=a.f()
-local ah=a.b4()
+local ah=a.aT()
 
 local ai=a.af()
 
 local aj=a.n()
 local ak=a.d()
-local al=a.b6()
+local al=a.aV()
 
-local am=a.cY()
-local an=a.c2()
-local ao=a.cX()
-local ap=a.dk()
+local am=a.c0()
+local an=a.c5()
+local ao=a.c_()
+local ap=a.dn()
 
-local aq=a.cV()
-local ar=a.b5()
-local as=a.c7()
+local aq=a.cY()
+local ar=a.aU()
+local as=a.da()
 
-local at=a.dm()
-local au=a.c3()
-local av=a.dn()
+local at=a.dq()
+local au=a.c6()
+local av=a.dr()
 
-local aw=a.dp()
-local ax=a.ds()
-local ay=a.du()
-local az=a.dB()
-local aA=a.dD()
-local aB=a.dF()
-local aC=a.dQ()
-local aD=a.dT()
+local aw=a.ds()
+local ax=a.dv()
+local ay=a.dx()
+local az=a.dE()
+local aA=a.dG()
+local aB=a.dI()
+local aC=a.dT()
+local aD=a.dW()
 
-local aE=a.dw()
-local aG=a.dU()
+local aE=a.dz()
+local aG=a.dX()
 
 local aH=450
 local aI=au.uiScale
@@ -30693,7 +31971,7 @@ aN:revealWindow()
 aN.dock:onSettled(function()
 if aN.dock.state=="minimized"then return end
 
-aN.commands:ensureFocus()
+aN.commands:openBar()
 end)end
 
 
@@ -30852,7 +32130,7 @@ aN.screenGui=nil
 aN.awoken=false end
 
 
-return aJ end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cache.dV=ab end return ab.c end end do local aa=function()a.e()
+return aJ end a.dY=function()local ab=a.cache.dY if not ab then ab={c=aa()}a.cache.dY=ab end return ab.c end end do local aa=function()a.e()
 
 
 :init()a.u()
@@ -30861,17 +32139,17 @@ return aJ end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.c9()
-local ab=a.db()
+local aa=a.dc()
+local ab=a.de()
 local ac=a.af()
-local ad=a.cM()
-local ae=a.dh()
-local af=a.cG()
-local ag=a.df()
+local ad=a.cP()
+local ae=a.dk()
+local af=a.cJ()
+local ag=a.di()
 
 
 
-local ah=a.dV()
+local ah=a.dY()
 
 local ai={}
 
@@ -30894,7 +32172,7 @@ ah:awake()
 ae.start()end
 
 
-return ai end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cache.dW=ab end return ab.c end end end
+return ai end a.dZ=function()local ab=a.cache.dZ if not ab then ab={c=aa()}a.cache.dZ=ab end return ab.c end end end
 
 
 
@@ -30915,4 +32193,4 @@ return ai end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cac
 
 
 
-return a.dW():boot()
+return a.dZ():boot()

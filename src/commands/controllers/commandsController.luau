@@ -54,6 +54,16 @@ function commandsController:getGarbage(name: string): boolean
 	return self.garbages[name]
 end
 
+-- True while a command that keeps running (a loop or a connection) is really on. When IY runs again the garbage of the
+-- last run is still there, but its connections are gone: then this is false, so the command can be turned on again
+function commandsController:isRunning(name: string): boolean
+	local garbage = self.garbages[name]
+	if garbage == nil then return false end
+
+	local stopped = privateEnv.iyStoppedGarbages
+	return not (stopped and stopped[garbage])
+end
+
 function commandsController:collectGarbage(name: string): { [any]: any }
 	local garbage = self.garbages[name]
 	
@@ -176,6 +186,12 @@ function commandsController:run(cmdName: string, args: unknown, asUser: boolean?
 
 	if cmdData.run == nil then
 		logger:warn(`missing command run func: {cmdData.name}`)
+		return
+	end
+
+	-- a tablet with a keyboard can use the PC commands too
+	if cmdData.platform == "PC" and self.isMobile and not robloxServices.UserInputService.KeyboardEnabled then
+		self:notify(cmdData.name, "this command only works on a computer")
 		return
 	end
 

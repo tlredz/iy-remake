@@ -34,9 +34,9 @@ return {
 			local humanoid = self.playerService:getHumanoid()
 			if not humanoid then return end
 			
-			local power = args:nextValue() or 50
-			local property = if humanoid.UseJumpPower then "JumpPower" else "JumpHeight"
-			objectDecoy.setProperty(humanoid, property, power)
+			-- A game that uses JumpHeight measures the jump in studs, so 50 would be a huge jump there
+			objectDecoy.setProperty(humanoid, "UseJumpPower", true)
+			objectDecoy.setProperty(humanoid, "JumpPower", args:nextValue() or 50)
 		end
 	},
 	{
@@ -65,14 +65,15 @@ return {
 	humanoidToggle("unnorotate|autorotate", "Lets your character auto rotate again", "AutoRotate", true),
 	{
 		action = "trip",
-		description = "Trips your character forward",
-		run = function(self)
+		description = "Trips your character forward (default power is 30)",
+		args = { kind = "number", name = "power", optional = true },
+		run = function(self, args)
 			local humanoid = self.playerService:getHumanoid()
 			local root = self.playerService:getRootPart()
 			if not (humanoid and root) then return end
 			
 			humanoid:ChangeState(Enum.HumanoidStateType.FallingDown)
-			root.AssemblyLinearVelocity = root.CFrame.LookVector * 30
+			root.AssemblyLinearVelocity = root.CFrame.LookVector * (args:nextValue() or 30)
 		end
 	},
 	{

@@ -559,7 +559,7 @@ function interface:showCommandBar()
 	self.dock:onSettled(function()
 		if self.dock.state == "minimized" then return end
 
-		self.commands:ensureFocus()
+		self.commands:openBar()
 	end)
 end
 

@@ -250,6 +250,65 @@ function commandParser:parse(command: string)
 	return statements
 end
 
+-- The kinds that can have spaces. As the last argument they take the rest of the text: chat hello everyone
+local TEXT_KINDS = {
+	string = true,
+	text = true,
+	object = true,
+	player = true,
+	team = true,
+	waypoint = true,
+}
+
+-- The kinds written as a list with commas. "10, 5, 20" is one argument, the same as "10,5,20"
+local LIST_KINDS = {
+	vector3 = true,
+	color3 = true,
+	player = true,
+}
+
+-- Joins the tokens that belong to one argument, so quotes are only needed in the arguments before the last one
+local function joinTokens(command: string, tokens, args)
+	local joined = { tokens[1] }
+	local position = 2
+
+	for index, arg in args do
+		local first = tokens[position]
+		if not first then break end
+
+		local last = first
+
+		if LIST_KINDS[arg.kind] then
+			local following = tokens[position + 1]
+
+			while following and not last.usedChar and (last.raw:sub(-1) == "," or following.raw:sub(1, 1) == ",") do
+				last = following
+				position += 1
+				following = tokens[position + 1]
+			end
+		end
+
+		if index == #args and TEXT_KINDS[arg.kind] and not arg.variadic then
+			last = tokens[#tokens]
+			position = #tokens
+		end
+
+		if last ~= first then
+			first = makeToken("identifier", command:sub(first.from, last.to), command, first.from, last.to)
+		end
+
+		table.insert(joined, first)
+		position += 1
+	end
+
+	-- what is left does not fit any argument
+	for index = position, #tokens do
+		table.insert(joined, tokens[index])
+	end
+
+	return joined
+end
+
 -- Validates the token of one argument. Stores the value in info.args and returns what to show.
 function commandParser:parseArg(arg, token, index, info)
 	local text = token.value
@@ -318,8 +377,8 @@ end
 
 -- Highlights the arguments of a valid command and decides the comment and the run error.
 function commandParser:highlightArgs(info, cmdData, statement, hasSpaces, buffer, isLast: boolean)
-	local tokens = statement.tokens
 	local args = cmdData.args
+	local tokens = joinTokens(self.cmdInput.rawText, statement.tokens, args)
 	local typedCount = #tokens - 1
 	local lastArg = args[#args]
 	if lastArg and lastArg.variadic then

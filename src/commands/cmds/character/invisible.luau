@@ -37,7 +37,7 @@ local function startInvisible(self)
 		applyInvisible(self, garbage)
 	end)
 	
-	self:notify("Invisible", "other players can no longer see your character")
+	self:notify("Invisible", "your character is hidden on your screen (other players can still see it)")
 end
 
 local function stopInvisible(self): boolean
@@ -60,14 +60,14 @@ end
 return {
 	{
 		action = "invisible|invis",
-		description = "Makes you invisible to other players",
+		description = "Hides your character on your screen (CLIENT)",
 		run = function(self)
 			startInvisible(self)
 		end
 	},
 	{
 		action = "visible|vis|uninvisible",
-		description = "Makes you visible to other players",
+		description = "Shows your character again (CLIENT)",
 		run = function(self)
 			if not stopInvisible(self) then
 				self:notify("Visible", "you are already visible")
@@ -83,7 +83,7 @@ return {
 	},
 	{
 		action = "toolinvisible|toolinvis|tinvis",
-		description = "Makes you invisible to other players and able to use tools",
+		description = "Hides your character on your screen, tools still work (CLIENT)",
 		run = function(self)
 			startInvisible(self)
 		end

@@ -23,10 +23,11 @@ local function stopSwim(self)
 end
 
 local function startSwim(self)
-	if self:hasGarbage("swim") then
+	if self:isRunning("swim") then
 		self:notify("swim is already enabled")
 		return
 	end
+	stopSwim(self)
 
 	local humanoid = self.playerService:getHumanoid()
 	if not humanoid then
@@ -50,12 +51,13 @@ local function startSwim(self)
 		stopSwim(self)
 	end))
 
-	-- Stops the character from sinking or drifting, unless it is moving or holding Space
+	-- Stops the character from sinking or drifting, unless it is moving or holding Space (the jump button on a phone)
 	table.insert(garbage.connections, self:connect(self.runService.Heartbeat, function()
 		local root = self.playerService:getRootPart()
 		if not root then return end
 
 		local moving = humanoid.MoveDirection ~= Vector3.zero
+			or humanoid.Jump
 			or self.robloxServices.UserInputService:IsKeyDown(Enum.KeyCode.Space)
 		if not moving then
 			root.AssemblyLinearVelocity = Vector3.zero
@@ -82,7 +84,7 @@ return {
 		action = "toggleswim",
 		description = "Toggles swimming",
 		run = function(self)
-			if self:hasGarbage("swim") then
+			if self:isRunning("swim") then
 				stopSwim(self)
 			else
 				startSwim(self)

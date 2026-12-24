@@ -19,7 +19,8 @@ return {
 			},
 			{
 				kind = "boolean",
-				name = "confirm"
+				name = "confirm",
+				optional = true
 			}
 		},
 		run = function(self, args)
@@ -47,7 +48,8 @@ return {
 			},
 			{
 				kind = "boolean",
-				name = "confirm"
+				name = "confirm",
+				optional = true
 			}
 		},
 		run = function(self, args)

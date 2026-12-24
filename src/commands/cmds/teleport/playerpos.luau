@@ -59,6 +59,7 @@ return {
 			local text = getPositionText(self, args:nextValue())
 			if text then
 				setclipboard(text)
+				self:notify("Position", `copied {text}`)
 			else
 				self:notify("Position", "character is not loaded")
 			end

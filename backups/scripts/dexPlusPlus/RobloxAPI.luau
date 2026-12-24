@@ -257,82 +257,6 @@ return [[{
         {
             "Members": [
                 {
-                    "MemberType": "Function",
-                    "Name": "Destroy",
-                    "Parameters": [
-                    ],
-                    "ReturnType": {
-                        "Category": "Primitive",
-                        "Name": "null"
-                    },
-                    "Security": "RobloxScriptSecurity",
-                    "ThreadSafety": "Unsafe"
-                },
-                {
-                    "MemberType": "Function",
-                    "Name": "GetMimeType",
-                    "Parameters": [
-                    ],
-                    "ReturnType": {
-                        "Category": "Primitive",
-                        "Name": "string"
-                    },
-                    "Security": "RobloxScriptSecurity",
-                    "ThreadSafety": "Unsafe"
-                },
-                {
-                    "MemberType": "Function",
-                    "Name": "GetSizeBytes",
-                    "Parameters": [
-                    ],
-                    "ReturnType": {
-                        "Category": "Primitive",
-                        "Name": "int64"
-                    },
-                    "Security": "RobloxScriptSecurity",
-                    "ThreadSafety": "Unsafe"
-                },
-                {
-                    "MemberType": "Function",
-                    "Name": "ReadBytesAsync",
-                    "Parameters": [
-                        {
-                            "Name": "start",
-                            "Type": {
-                                "Category": "Primitive",
-                                "Name": "int64?"
-                            }
-                        },
-                        {
-                            "Name": "length",
-                            "Type": {
-                                "Category": "Primitive",
-                                "Name": "int64?"
-                            }
-                        }
-                    ],
-                    "ReturnType": {
-                        "Category": "DataType",
-                        "Name": "buffer"
-                    },
-                    "Security": "RobloxScriptSecurity",
-                    "Tags": [
-                        "Yields"
-                    ],
-                    "ThreadSafety": "Unsafe"
-                }
-            ],
-            "MemoryCategory": "Instances",
-            "Name": "Blob",
-            "Superclass": "Object",
-            "Tags": [
-                "NotCreatable",
-                "NotReplicated"
-            ]
-        },
-        {
-            "Members": [
-                {
                     "Capabilities": {
                         "Read": [
                             "Capture"
@@ -759,7 +683,7 @@ return [[{
                         "Category": "Group",
                         "Name": "Array"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -781,7 +705,7 @@ return [[{
                         "Category": "Enum",
                         "Name": "DataModelChangeType?"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -796,7 +720,7 @@ return [[{
                         "Category": "Group",
                         "Name": "Array"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -818,7 +742,7 @@ return [[{
                         "Category": "Group",
                         "Name": "Array"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 }
             ],
@@ -6769,6 +6693,21 @@ return [[{
                         "Monetization"
                     ],
                     "MemberType": "Function",
+                    "Name": "GetInterstitialAdStatus",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Monetization"
+                    ],
+                    "MemberType": "Function",
                     "Name": "GetReportAdInfo",
                     "Parameters": [
                     ],
@@ -8481,6 +8420,49 @@ return [[{
         {
             "Members": [
                 {
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "SlotName",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                },
+                {
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Target",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Class",
+                        "Name": "Instance"
+                    }
+                }
+            ],
+            "MemoryCategory": "Animation",
+            "Name": "AnimationBinding",
+            "Superclass": "Instance"
+        },
+        {
+            "Members": [
+                {
                     "Capabilities": {
                         "Read": [
                             "Animation"
@@ -8718,7 +8700,7 @@ return [[{
                         "Category": "DataType",
                         "Name": "RBXScriptSignal"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -8944,7 +8926,7 @@ return [[{
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
@@ -8976,7 +8958,7 @@ return [[{
                         "Category": "Group",
                         "Name": "Array"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
@@ -9001,7 +8983,7 @@ return [[{
                         "Category": "Group",
                         "Name": "Array"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
@@ -9040,7 +9022,7 @@ return [[{
                         "Category": "Primitive",
                         "Name": "int"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
@@ -9582,8 +9564,8 @@ return [[{
                     "MemberType": "Property",
                     "Name": "AnimationContent",
                     "Security": {
-                        "Read": "RobloxScriptSecurity",
-                        "Write": "RobloxScriptSecurity"
+                        "Read": "None",
+                        "Write": "None"
                     },
                     "Serialization": {
                         "CanLoad": true,
@@ -9600,8 +9582,8 @@ return [[{
                     "MemberType": "Property",
                     "Name": "AutoPlay",
                     "Security": {
-                        "Read": "RobloxScriptSecurity",
-                        "Write": "RobloxScriptSecurity"
+                        "Read": "None",
+                        "Write": "None"
                     },
                     "Serialization": {
                         "CanLoad": true,
@@ -9639,8 +9621,8 @@ return [[{
                     "MemberType": "Property",
                     "Name": "Enabled",
                     "Security": {
-                        "Read": "RobloxScriptSecurity",
-                        "Write": "RobloxScriptSecurity"
+                        "Read": "None",
+                        "Write": "None"
                     },
                     "Serialization": {
                         "CanLoad": true,
@@ -9655,10 +9637,33 @@ return [[{
                 {
                     "Category": "Playback",
                     "MemberType": "Property",
-                    "Name": "IsPlaying",
+                    "Name": "IsActive",
                     "Security": {
                         "Read": "RobloxScriptSecurity",
                         "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "Hidden",
+                        "ReadOnly",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Category": "Playback",
+                    "MemberType": "Property",
+                    "Name": "IsPlaying",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
                     },
                     "Serialization": {
                         "CanLoad": false,
@@ -9679,8 +9684,8 @@ return [[{
                     "MemberType": "Property",
                     "Name": "Loop",
                     "Security": {
-                        "Read": "RobloxScriptSecurity",
-                        "Write": "RobloxScriptSecurity"
+                        "Read": "None",
+                        "Write": "None"
                     },
                     "Serialization": {
                         "CanLoad": true,
@@ -9719,8 +9724,8 @@ return [[{
                     "MemberType": "Property",
                     "Name": "Speed",
                     "Security": {
-                        "Read": "RobloxScriptSecurity",
-                        "Write": "RobloxScriptSecurity"
+                        "Read": "None",
+                        "Write": "None"
                     },
                     "Serialization": {
                         "CanLoad": true,
@@ -9737,8 +9742,8 @@ return [[{
                     "MemberType": "Property",
                     "Name": "TimePosition",
                     "Security": {
-                        "Read": "RobloxScriptSecurity",
-                        "Write": "RobloxScriptSecurity"
+                        "Read": "None",
+                        "Write": "None"
                     },
                     "Serialization": {
                         "CanLoad": false,
@@ -9787,7 +9792,7 @@ return [[{
                         "Category": "Group",
                         "Name": "Variant"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -9811,7 +9816,7 @@ return [[{
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -9823,7 +9828,7 @@ return [[{
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -9849,7 +9854,7 @@ return [[{
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -9861,7 +9866,7 @@ return [[{
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -9869,7 +9874,7 @@ return [[{
                     "Name": "Ended",
                     "Parameters": [
                     ],
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -9877,7 +9882,7 @@ return [[{
                     "Name": "Stopped",
                     "Parameters": [
                     ],
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 }
             ],
@@ -10659,6 +10664,23 @@ return [[{
                         "Name": "Dictionary"
                     },
                     "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Animation",
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetInternalDebugData",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "None",
+                    "SimulationAccess": true,
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -14235,6 +14257,51 @@ return [[{
             "Members": [
                 {
                     "MemberType": "Function",
+                    "Name": "CloneAndFixUpForUpload",
+                    "Parameters": [
+                        {
+                            "Name": "root",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Class",
+                        "Name": "Instance"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetBundleUploadParts",
+                    "Parameters": [
+                        {
+                            "Name": "root",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Name": "bundleTypeId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
                     "Name": "FetchAssetQualitySummaryFromGltfAsync",
                     "Parameters": [
                         {
@@ -14471,6 +14538,49 @@ return [[{
                         "Yields"
                     ],
                     "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "ValidateForUploadAsync",
+                    "Parameters": [
+                        {
+                            "Name": "instances",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        },
+                        {
+                            "Name": "assetTypeIds",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        },
+                        {
+                            "Name": "bundleTypeId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        },
+                        {
+                            "Name": "consumerName",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
                 }
             ],
             "MemoryCategory": "Instances",
@@ -14563,6 +14673,28 @@ return [[{
                         "Name": "Instance"
                     },
                     "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetComposedDecalLayers",
+                    "Parameters": [
+                        {
+                            "Name": "decal",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Decal"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -15009,6 +15141,45 @@ return [[{
                 },
                 {
                     "Capabilities": [
+                        "AssetCreateUpdate"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "CreatePlatformContentAsync",
+                    "Parameters": [
+                        {
+                            "Name": "object",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Object"
+                            }
+                        },
+                        {
+                            "Name": "assetType",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "AssetType"
+                            }
+                        },
+                        {
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary?"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "Content"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
                         "Basic"
                     ],
                     "MemberType": "Function",
@@ -15383,6 +15554,28 @@ return [[{
                 },
                 {
                     "MemberType": "Function",
+                    "Name": "ReadImageContentAsync",
+                    "Parameters": [
+                        {
+                            "Name": "content",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Content"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "buffer"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
                     "Name": "ReadTextContentAsync",
                     "Parameters": [
                         {
@@ -15688,6 +15881,32 @@ return [[{
                     "Category": "Appearance",
                     "MemberType": "Property",
                     "Name": "Offset",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "float"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Environment"
+                        ],
+                        "Write": [
+                            "Environment"
+                        ]
+                    },
+                    "Category": "Appearance",
+                    "MemberType": "Property",
+                    "Name": "StartDistance",
                     "Security": {
                         "Read": "None",
                         "Write": "None"
@@ -16188,6 +16407,7 @@ return [[{
                         "CanLoad": true,
                         "CanSave": false
                     },
+                    "SimulationAccess": true,
                     "Tags": [
                         "NotReplicated"
                     ],
@@ -16471,7 +16691,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioAnalyzer",
             "Superclass": "Instance"
         },
@@ -16592,7 +16812,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioChannelMixer",
             "Superclass": "Instance"
         },
@@ -16713,7 +16933,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioChannelSplitter",
             "Superclass": "Instance"
         },
@@ -16903,7 +17123,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioChorus",
             "Superclass": "Instance"
         },
@@ -17165,7 +17385,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioCompressor",
             "Superclass": "Instance"
         },
@@ -17625,7 +17845,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioDeviceInput",
             "Superclass": "Instance"
         },
@@ -17746,7 +17966,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioDeviceOutput",
             "Superclass": "Instance"
         },
@@ -17890,7 +18110,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioDistortion",
             "Superclass": "Instance"
         },
@@ -18141,7 +18361,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioEcho",
             "Superclass": "Instance"
         },
@@ -18575,8 +18795,8 @@ return [[{
                         "Category": "DataType",
                         "Name": "CoordinateFrame?"
                     },
-                    "Security": "RobloxScriptSecurity",
-                    "ThreadSafety": "Unsafe"
+                    "Security": "None",
+                    "ThreadSafety": "Safe"
                 },
                 {
                     "Capabilities": [
@@ -18668,7 +18888,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioEmitter",
             "Superclass": "Instance"
         },
@@ -18907,7 +19127,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioEqualizer",
             "Superclass": "Instance"
         },
@@ -19051,7 +19271,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioFader",
             "Superclass": "Instance"
         },
@@ -19312,7 +19532,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioFilter",
             "Superclass": "Instance"
         },
@@ -19502,7 +19722,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioFlanger",
             "Superclass": "Instance"
         },
@@ -19867,7 +20087,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioGate",
             "Superclass": "Instance"
         },
@@ -20060,7 +20280,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioLimiter",
             "Superclass": "Instance"
         },
@@ -20442,8 +20662,8 @@ return [[{
                         "Category": "DataType",
                         "Name": "CoordinateFrame?"
                     },
-                    "Security": "RobloxScriptSecurity",
-                    "ThreadSafety": "Unsafe"
+                    "Security": "None",
+                    "ThreadSafety": "Safe"
                 },
                 {
                     "Capabilities": [
@@ -20550,7 +20770,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioListener",
             "Superclass": "Instance"
         },
@@ -20717,7 +20937,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioPitchShifter",
             "Superclass": "Instance"
         },
@@ -21312,7 +21532,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioPlayer",
             "Superclass": "Instance"
         },
@@ -21339,6 +21559,32 @@ return [[{
                     "ValueType": {
                         "Category": "Primitive",
                         "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Audio"
+                        ],
+                        "Write": [
+                            "Audio"
+                        ]
+                    },
+                    "Category": "State",
+                    "MemberType": "Property",
+                    "Name": "Layout",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Enum",
+                        "Name": "AudioChannelLayout"
                     }
                 },
                 {
@@ -21559,7 +21805,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioRecorder",
             "Superclass": "Instance",
             "Tags": [
@@ -21974,7 +22220,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioReverb",
             "Superclass": "Instance"
         },
@@ -22592,6 +22838,38 @@ return [[{
                         "Audio"
                     ],
                     "MemberType": "Event",
+                    "Name": "TranscriptionFinished",
+                    "Parameters": [
+                        {
+                            "Name": "status",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "text",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "pendingCount",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Audio"
+                    ],
+                    "MemberType": "Event",
                     "Name": "WiringChanged",
                     "Parameters": [
                         {
@@ -22627,7 +22905,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioSpeechToText",
             "Superclass": "Instance"
         },
@@ -22887,7 +23165,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioStreamReader",
             "Superclass": "Instance",
             "Tags": [
@@ -23140,7 +23418,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioStreamWriter",
             "Superclass": "Instance",
             "Tags": [
@@ -23663,7 +23941,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioTextToSpeech",
             "Superclass": "Instance"
         },
@@ -23922,7 +24200,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioTremolo",
             "Superclass": "Instance"
         },
@@ -24150,7 +24428,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "AudioWindSynthesizer",
             "Superclass": "Instance",
             "Tags": [
@@ -24294,6 +24572,63 @@ return [[{
             "Tags": [
                 "NotCreatable",
                 "Deprecated"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": [
+                        "Players",
+                        "Social"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "CanPromptAccountLinkAsync",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Enum",
+                        "Name": "AccountLinkAvailability"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Players",
+                        "Social"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "PromptAccountLinkAsync",
+                    "Parameters": [
+                        {
+                            "Name": "authorizeUrl",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Enum",
+                        "Name": "PromptAccountLinkResult"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "AuthService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
+                "NotReplicated"
             ]
         },
         {
@@ -24531,6 +24866,24 @@ return [[{
                         "Category": "Primitive",
                         "Name": "bool"
                     }
+                },
+                {
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "HighFidelityMotionEnabled",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
                 }
             ],
             "MemoryCategory": "Instances",
@@ -24576,9 +24929,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25136,9 +25492,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25159,9 +25518,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25182,9 +25544,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25205,9 +25570,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25274,9 +25642,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25297,9 +25668,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25320,9 +25694,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25422,7 +25799,7 @@ return [[{
                     },
                     "Category": "Data",
                     "MemberType": "Property",
-                    "Name": "ClimbAnimationOverride",
+                    "Name": "CheerEmoteOverride",
                     "Security": {
                         "Read": "None",
                         "Write": "None"
@@ -25431,6 +25808,32 @@ return [[{
                         "CanLoad": true,
                         "CanSave": true
                     },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "AvatarAppearance"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "ClimbAnimationOverride",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25965,7 +26368,7 @@ return [[{
                     },
                     "Category": "Data",
                     "MemberType": "Property",
-                    "Name": "FallAnimationOverride",
+                    "Name": "Dance2EmoteOverride",
                     "Security": {
                         "Read": "None",
                         "Write": "None"
@@ -25974,6 +26377,78 @@ return [[{
                         "CanLoad": true,
                         "CanSave": true
                     },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "AvatarAppearance"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Dance3EmoteOverride",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "AvatarAppearance"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "DanceEmoteOverride",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "AvatarAppearance"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "FallAnimationOverride",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -25994,9 +26469,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -26017,9 +26495,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -26035,6 +26516,32 @@ return [[{
                     "Category": "Data",
                     "MemberType": "Property",
                     "Name": "JumpAnimationOverride",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "AvatarAppearance"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "LaughEmoteOverride",
                     "Security": {
                         "Read": "None",
                         "Write": "None"
@@ -26063,6 +26570,32 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "AvatarAppearance"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "PointEmoteOverride",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
                         "CanLoad": true,
                         "CanSave": true
                     },
@@ -26086,9 +26619,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -26109,9 +26645,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -26132,9 +26671,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -26150,6 +26692,32 @@ return [[{
                     "Category": "Data",
                     "MemberType": "Property",
                     "Name": "WalkAnimationOverride",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "AvatarAppearance"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "WaveEmoteOverride",
                     "Security": {
                         "Read": "None",
                         "Write": "None"
@@ -27123,9 +27691,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -27172,9 +27743,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -27195,9 +27769,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -27218,9 +27795,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -27241,9 +27821,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -27287,9 +27870,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -27578,9 +28164,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -27601,9 +28190,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -27624,9 +28216,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28320,9 +28915,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28343,9 +28941,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28366,9 +28967,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28412,9 +29016,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28435,9 +29042,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28458,9 +29068,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28481,9 +29094,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28504,9 +29120,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28527,9 +29146,12 @@ return [[{
                         "Write": "None"
                     },
                     "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
+                        "CanLoad": false,
+                        "CanSave": false
                     },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
@@ -28750,6 +29372,21 @@ return [[{
         {
             "Members": [
                 {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ClearMockSelfieInput",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
                     "MemberType": "Function",
                     "Name": "DeserializeAvatarModel",
                     "Parameters": [
@@ -28826,6 +29463,28 @@ return [[{
                         "Name": "null"
                     },
                     "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetMockSelfieInput",
+                    "Parameters": [
+                        {
+                            "Name": "mockImage",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "EditableImage"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -29239,6 +29898,7 @@ return [[{
                     "Name": "ValidateUGCAccessoryAsync",
                     "Parameters": [
                         {
+                            "Default": "nil",
                             "Name": "player",
                             "Type": {
                                 "Category": "Class",
@@ -29246,6 +29906,7 @@ return [[{
                             }
                         },
                         {
+                            "Default": "nil",
                             "Name": "accessory",
                             "Type": {
                                 "Category": "Class",
@@ -29253,6 +29914,7 @@ return [[{
                             }
                         },
                         {
+                            "Default": "Unknown",
                             "Name": "accessoryType",
                             "Type": {
                                 "Category": "Enum",
@@ -29275,6 +29937,7 @@ return [[{
                     "Name": "ValidateUGCBodyPartAsync",
                     "Parameters": [
                         {
+                            "Default": "nil",
                             "Name": "player",
                             "Type": {
                                 "Category": "Class",
@@ -29282,6 +29945,7 @@ return [[{
                             }
                         },
                         {
+                            "Default": "nil",
                             "Name": "instance",
                             "Type": {
                                 "Category": "Class",
@@ -29289,6 +29953,7 @@ return [[{
                             }
                         },
                         {
+                            "Default": "Head",
                             "Name": "bodyPart",
                             "Type": {
                                 "Category": "Enum",
@@ -29311,6 +29976,7 @@ return [[{
                     "Name": "ValidateUGCFullBodyAsync",
                     "Parameters": [
                         {
+                            "Default": "nil",
                             "Name": "player",
                             "Type": {
                                 "Category": "Class",
@@ -29318,6 +29984,7 @@ return [[{
                             }
                         },
                         {
+                            "Default": "nil",
                             "Name": "humanoidDescription",
                             "Type": {
                                 "Category": "Class",
@@ -31727,6 +32394,21 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "MemberType": "Function",
+                    "Name": "PublishAsync",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
                     "MemberType": "Event",
                     "Name": "RefreshPluginState",
                     "Parameters": [
@@ -31880,7 +32562,8 @@ return [[{
                     },
                     "Security": "None",
                     "Tags": [
-                        "Yields"
+                        "Yields",
+                        "Deprecated"
                     ],
                     "ThreadSafety": "Unsafe"
                 },
@@ -34092,6 +34775,33 @@ return [[{
                 {
                     "Capabilities": {
                         "Read": [
+                            "UI",
+                            "PluginOrOpenCloud"
+                        ],
+                        "Write": [
+                            "PluginOrOpenCloud"
+                        ]
+                    },
+                    "Category": "Behavior",
+                    "MemberType": "Property",
+                    "Name": "InteractionMode",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Enum",
+                        "Name": "UIInteractionMode"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
                             "UI"
                         ]
                     },
@@ -34269,7 +34979,11 @@ return [[{
                 {
                     "Capabilities": {
                         "Read": [
-                            "UI"
+                            "UI",
+                            "PluginOrOpenCloud"
+                        ],
+                        "Write": [
+                            "PluginOrOpenCloud"
                         ]
                     },
                     "Category": "Behavior",
@@ -34283,9 +34997,6 @@ return [[{
                         "CanLoad": true,
                         "CanSave": true
                     },
-                    "Tags": [
-                        "NotScriptable"
-                    ],
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Enum",
@@ -35644,6 +36355,72 @@ return [[{
                         "Category": "DataType",
                         "Name": "Content"
                     }
+                },
+                {
+                    "Capabilities": [
+                        "AvatarAppearance"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "BeginReferenceFaceBindingPreview",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "int"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "AvatarAppearance"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "CancelReferenceFaceBindingPreview",
+                    "Parameters": [
+                        {
+                            "Name": "previewToken",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "AvatarAppearance"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "PreviewReferenceFaceBindingBatch",
+                    "Parameters": [
+                        {
+                            "Name": "previewToken",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        },
+                        {
+                            "Name": "operations",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
                 }
             ],
             "MemoryCategory": "Instances",
@@ -37695,42 +38472,117 @@ return [[{
         {
             "Members": [
                 {
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "MergeProtocolVersion",
+                    "Security": {
+                        "Read": "RobloxSecurity",
+                        "Write": "RobloxSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "Hidden"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int"
+                    }
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
-                    "Name": "CompleteMerge",
+                    "Name": "CancelMerge",
                     "Parameters": [
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "CompleteMerge",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "FindInstanceByIdentity",
+                    "Parameters": [
+                        {
+                            "Name": "identity",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "ScopedInstanceIdentity"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Class",
+                        "Name": "Instance"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
                     "Name": "GetInstanceConflicts",
                     "Parameters": [
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Group",
                         "Name": "Array"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
                     "Name": "GetMergeChanges",
                     "Parameters": [
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Class",
                         "Name": "DataModelDiff"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
                     "Name": "GetMergeResolution",
                     "Parameters": [
@@ -37749,26 +38601,46 @@ return [[{
                             }
                         }
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Enum",
                         "Name": "MergeResolution"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
                     "MemberType": "Function",
-                    "Name": "GetMergeStatus",
+                    "Name": "GetMergeSideEffectChanges",
                     "Parameters": [
                     ],
                     "ReturnType": {
-                        "Category": "Enum",
-                        "Name": "MergeStatus"
+                        "Category": "Class",
+                        "Name": "DataModelDiff"
                     },
                     "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetMergeStatus",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Enum",
+                        "Name": "MergeStatus"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
                     "Name": "SetMergeResolution",
                     "Parameters": [
@@ -37794,14 +38666,18 @@ return [[{
                             }
                         }
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
                     "Name": "ArchiveBranchAsync",
                     "Parameters": [
@@ -37813,11 +38689,12 @@ return [[{
                             }
                         }
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
@@ -37825,24 +38702,24 @@ return [[{
                 },
                 {
                     "MemberType": "Function",
-                    "Name": "CreateBranchAsync",
+                    "Name": "ComputeDiffAsync",
                     "Parameters": [
                         {
-                            "Name": "sourcePlaceId",
+                            "Name": "ancestorUrl",
                             "Type": {
                                 "Category": "Primitive",
-                                "Name": "int64"
+                                "Name": "string"
                             }
                         },
                         {
-                            "Name": "sourceVersionNumber",
+                            "Name": "sourceUrl",
                             "Type": {
                                 "Category": "Primitive",
-                                "Name": "int64"
+                                "Name": "string"
                             }
                         },
                         {
-                            "Name": "name",
+                            "Name": "uploadUrl",
                             "Type": {
                                 "Category": "Primitive",
                                 "Name": "string"
@@ -37860,6 +38737,49 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "CreateBranchAsync",
+                    "Parameters": [
+                        {
+                            "Name": "sourcePlaceId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int64"
+                            }
+                        },
+                        {
+                            "Name": "sourceVersionNumber",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int64?"
+                            }
+                        },
+                        {
+                            "Name": "name",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
                     "Name": "GetBranchesAsync",
                     "Parameters": [
@@ -37878,11 +38798,12 @@ return [[{
                             }
                         }
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Group",
                         "Name": "Dictionary"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
@@ -37925,6 +38846,75 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetMergeDetailsAsync",
+                    "Parameters": [
+                        {
+                            "Name": "identities",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        },
+                        {
+                            "Name": "maxValueBytes",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int?"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetMergeSideCopyAsync",
+                    "Parameters": [
+                        {
+                            "Name": "identity",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "ScopedInstanceIdentity"
+                            }
+                        },
+                        {
+                            "Name": "side",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "MergeResolution"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Class",
+                        "Name": "Instance"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
                     "Name": "RestoreBranchAsync",
                     "Parameters": [
@@ -37936,17 +38926,21 @@ return [[{
                             }
                         }
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
                     "Name": "StartMergeAsync",
                     "Parameters": [
@@ -37965,17 +38959,21 @@ return [[{
                             }
                         }
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Primitive",
                         "Name": "null"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
                     "MemberType": "Function",
                     "Name": "UpdateBranchAsync",
                     "Parameters": [
@@ -38001,11 +38999,12 @@ return [[{
                             }
                         }
                     ],
+                    "ReleaseState": "Ephemeral",
                     "ReturnType": {
                         "Category": "Group",
                         "Name": "Dictionary"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
@@ -38976,6 +39975,28 @@ return [[{
                         "Capture"
                     ],
                     "MemberType": "Function",
+                    "Name": "ApplySnapshotEnvironment",
+                    "Parameters": [
+                        {
+                            "Name": "snapshot",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "SceneSnapshot"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Class",
+                        "Name": "Instance"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Capture"
+                    ],
+                    "MemberType": "Function",
                     "Name": "CanCaptureVideo",
                     "Parameters": [
                     ],
@@ -39028,6 +40049,22 @@ return [[{
                             "Type": {
                                 "Category": "Primitive",
                                 "Name": "bool"
+                            }
+                        },
+                        {
+                            "Default": "false",
+                            "Name": "includeEnvironment",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "terrainRegion",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Region3?"
                             }
                         }
                     ],
@@ -39116,6 +40153,50 @@ return [[{
                     "ReturnType": {
                         "Category": "Class",
                         "Name": "Capture"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Capture"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetTerrainRegionExtents",
+                    "Parameters": [
+                        {
+                            "Name": "region",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "TerrainRegion"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Capture"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "HasSnapshot",
+                    "Parameters": [
+                        {
+                            "Name": "capture",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Capture"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
                     },
                     "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
@@ -39457,6 +40538,28 @@ return [[{
                         "Capture"
                     ],
                     "MemberType": "Function",
+                    "Name": "RevertSnapshotEnvironment",
+                    "Parameters": [
+                        {
+                            "Name": "handle",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Capture"
+                    ],
+                    "MemberType": "Function",
                     "Name": "SaveCaptureObjectToExternalStorage",
                     "Parameters": [
                         {
@@ -39515,6 +40618,29 @@ return [[{
                     "ReturnType": {
                         "Category": "Primitive",
                         "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Capture"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SaveScreenshotCaptureWithId",
+                    "Parameters": [
+                        {
+                            "Default": "",
+                            "Name": "additionalInfo",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
                     },
                     "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
@@ -39652,6 +40778,45 @@ return [[{
                         "Name": "null"
                     },
                     "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Capture"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "AttachSnapshotAsync",
+                    "Parameters": [
+                        {
+                            "Name": "capture",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Capture"
+                            }
+                        },
+                        {
+                            "Name": "snapshot",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "SceneSnapshot"
+                            }
+                        },
+                        {
+                            "Name": "extraRoots",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Instances"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -39991,6 +41156,31 @@ return [[{
                         "Name": "int64"
                     },
                     "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Capture"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "LoadSnapshotAsync",
+                    "Parameters": [
+                        {
+                            "Name": "capture",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Capture"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "RobloxScriptSecurity",
                     "Tags": [
                         "Yields"
                     ],
@@ -45051,6 +46241,320 @@ return [[{
             "MemoryCategory": "Instances",
             "Name": "CompositeValueCurve",
             "Superclass": "Instance"
+        },
+        {
+            "Members": [
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "ComputeFunctionEditingService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "MemberType": "Function",
+                    "Name": "Exists",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetComputeFunctions",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetPaths",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "CreateComputeFunctionAsync",
+                    "Parameters": [
+                        {
+                            "Name": "name",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "MoveAsync",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "fromPath",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "toPath",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "RemoveComputeFunctionAsync",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "RemovePathAsync",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "RenameComputeFunctionAsync",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "name",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "ComputeFunctionAdded",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "ComputeFunctionChanged",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "ComputeFunctionRemoved",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "FileMoved",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "fromPath",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "toPath",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "FileRemoved",
+                    "Parameters": [
+                        {
+                            "Name": "computeFunctionId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "ComputeFunctionService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
+                "NotReplicated"
+            ]
         },
         {
             "Members": [
@@ -52809,6 +54313,114 @@ return [[{
             "Members": [
                 {
                     "MemberType": "Function",
+                    "Name": "GetActivePlaceSession",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Variant"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "CustomLuaState"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "InstallAsync",
+                    "Parameters": [
+                        {
+                            "Name": "target",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Variant"
+                            }
+                        },
+                        {
+                            "Name": "commandModule",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Tuple"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "CustomLuaState"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "Uninstall",
+                    "Parameters": [
+                        {
+                            "Name": "handle",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Variant"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "CustomLuaState"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "PlaceSessionClosed",
+                    "Parameters": [
+                        {
+                            "Name": "session",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "PlaceSessionOpened",
+                    "Parameters": [
+                        {
+                            "Name": "session",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "CrossDMCommandService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "MemberType": "Function",
                     "Name": "IsWatchingScriptLine",
                     "Parameters": [
                         {
@@ -53157,6 +54769,18 @@ return [[{
             "Name": "CustomLog",
             "Superclass": "Instance",
             "Tags": [
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "DataModelChangeLogService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
                 "NotReplicated"
             ]
         },
@@ -56349,6 +57973,25 @@ return [[{
                     "ReturnType": {
                         "Category": "Enum",
                         "Name": "PrefetchDownloadStatus"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "SetSwitchToGameHeld",
+                    "Parameters": [
+                        {
+                            "Name": "held",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
                     },
                     "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
@@ -60211,6 +61854,28 @@ return [[{
                 {
                     "Category": "Data",
                     "MemberType": "Property",
+                    "Name": "AnimatedImageLabelSelectionEnabled",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "Hidden",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Category": "Data",
+                    "MemberType": "Property",
                     "Name": "HiddenSelectionEnabled",
                     "Security": {
                         "Read": "RobloxScriptSecurity",
@@ -60430,6 +62095,25 @@ return [[{
                 },
                 {
                     "MemberType": "Function",
+                    "Name": "SetPlaybackFramesPerStep",
+                    "Parameters": [
+                        {
+                            "Name": "framesPerStep",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
                     "Name": "SetPlaybackMode",
                     "Parameters": [
                         {
@@ -60525,6 +62209,63 @@ return [[{
                             "Type": {
                                 "Category": "Primitive",
                                 "Name": "int64"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "ScreenContextReplaying",
+                    "Parameters": [
+                        {
+                            "Name": "fullscreenViewport",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Rect"
+                            }
+                        },
+                        {
+                            "Name": "hardwareSafeAreaInsetTopLeft",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector2"
+                            }
+                        },
+                        {
+                            "Name": "hardwareSafeAreaInsetBottomRight",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector2"
+                            }
+                        },
+                        {
+                            "Name": "coreUISafeAreaInsetTopLeft",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector2"
+                            }
+                        },
+                        {
+                            "Name": "coreUISafeAreaInsetBottomRight",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector2"
+                            }
+                        },
+                        {
+                            "Name": "topbarInset",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Rect"
+                            }
+                        },
+                        {
+                            "Name": "rawScreenScale",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "float"
                             }
                         }
                     ],
@@ -62587,6 +64328,22 @@ return [[{
                 },
                 {
                     "Capabilities": [
+                        "Animation",
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetStaticFacialPose",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Class",
+                        "Name": "FaceControls"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
                         "Animation"
                     ],
                     "MemberType": "Function",
@@ -62598,6 +64355,29 @@ return [[{
                         "Name": "bool"
                     },
                     "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Animation",
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetStaticFacialPose",
+                    "Parameters": [
+                        {
+                            "Name": "pose",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -62615,6 +64395,102 @@ return [[{
             "MemoryCategory": "Animation",
             "Name": "FaceControls",
             "Superclass": "Instance"
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Animation"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "CustomControlNames",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                },
+                {
+                    "Capabilities": [
+                        "Animation"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetControl",
+                    "Parameters": [
+                        {
+                            "Name": "name",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "float"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Animation"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetControlNames",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Animation"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetControl",
+                    "Parameters": [
+                        {
+                            "Name": "name",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "value",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "float"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Animation",
+            "Name": "CustomFaceControls",
+            "Superclass": "FaceControls"
         },
         {
             "Members": [
@@ -65366,7 +67242,7 @@ return [[{
                     "ThreadSafety": "ReadSafe",
                     "ValueType": {
                         "Category": "Primitive",
-                        "Name": "int64"
+                        "Name": "string"
                     }
                 },
                 {
@@ -66282,6 +68158,30 @@ return [[{
                 {
                     "Capabilities": [
                         "DynamicGeneration",
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetModelGenerationStatus",
+                    "Parameters": [
+                        {
+                            "Name": "jobIdOrKey",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "DynamicGeneration",
                         "InternalTest"
                     ],
                     "MemberType": "Function",
@@ -66536,6 +68436,87 @@ return [[{
                 {
                     "Capabilities": [
                         "DynamicGeneration",
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetGenerationBalanceAsync",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "DynamicGeneration",
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetGenerationDetailsAsync",
+                    "Parameters": [
+                        {
+                            "Name": "modelIds",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        },
+                        {
+                            "Name": "input",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "DynamicGeneration",
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetGenerationModelSchemaAsync",
+                    "Parameters": [
+                        {
+                            "Name": "modelId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "DynamicGeneration",
                         "InternalTest"
                     ],
                     "MemberType": "Function",
@@ -66633,6 +68614,33 @@ return [[{
                 },
                 {
                     "Capabilities": [
+                        "DynamicGeneration",
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ListGenerationModelsAsync",
+                    "Parameters": [
+                        {
+                            "Name": "query",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
                         "DynamicGeneration"
                     ],
                     "MemberType": "Function",
@@ -66708,6 +68716,33 @@ return [[{
                 },
                 {
                     "Capabilities": [
+                        "DynamicGeneration",
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "LoadModelGenerationResultAsync",
+                    "Parameters": [
+                        {
+                            "Name": "jobIdOrKey",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Class",
+                        "Name": "Instance"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
                         "DynamicGeneration"
                     ],
                     "MemberType": "Function",
@@ -66738,6 +68773,33 @@ return [[{
                     "ReturnType": {
                         "Category": "Group",
                         "Name": "Tuple"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "DynamicGeneration",
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "StartModelGenerationAsync",
+                    "Parameters": [
+                        {
+                            "Name": "request",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
                     },
                     "Security": "None",
                     "Tags": [
@@ -75565,6 +77627,33 @@ return [[{
                             "Chat"
                         ]
                     },
+                    "Category": "Appearance",
+                    "MemberType": "Property",
+                    "Name": "ShowAvatars",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "UI",
+                            "Chat"
+                        ],
+                        "Write": [
+                            "Chat"
+                        ]
+                    },
                     "Category": "Data",
                     "MemberType": "Property",
                     "Name": "Target",
@@ -75904,6 +77993,37 @@ return [[{
                     "ValueType": {
                         "Category": "Enum",
                         "Name": "InternalVideoUsage"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Audio",
+                            "UI",
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Video",
+                    "MemberType": "Property",
+                    "Name": "InternalVideoUsageLabel",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "Hidden"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
                     }
                 },
                 {
@@ -84669,28 +86789,6 @@ return [[{
                         "Network"
                     ],
                     "MemberType": "Function",
-                    "Name": "GetDocumentationUrl",
-                    "Parameters": [
-                        {
-                            "Name": "partialUrl",
-                            "Type": {
-                                "Category": "Primitive",
-                                "Name": "string"
-                            }
-                        }
-                    ],
-                    "ReturnType": {
-                        "Category": "Primitive",
-                        "Name": "string"
-                    },
-                    "Security": "RobloxScriptSecurity",
-                    "ThreadSafety": "Unsafe"
-                },
-                {
-                    "Capabilities": [
-                        "Network"
-                    ],
-                    "MemberType": "Function",
                     "Name": "GetAsync",
                     "Parameters": [
                         {
@@ -85418,6 +87516,9 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
                     "MemberType": "Function",
                     "Name": "RequestAccessTokenScopesAsync",
                     "Parameters": [
@@ -85433,7 +87534,7 @@ return [[{
                         "Category": "DataType",
                         "Name": "Secret"
                     },
-                    "Security": "LocalUserSecurity",
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
@@ -94650,6 +96751,21 @@ return [[{
                     "Security": "None",
                     "SimulationAccess": true,
                     "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Input"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "Recalibrate",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
                 }
             ],
             "MemoryCategory": "Instances",
@@ -94784,6 +96900,61 @@ return [[{
             "MemoryCategory": "Instances",
             "Name": "InputContext",
             "Superclass": "Instance"
+        },
+        {
+            "Members": [
+                {
+                    "MemberType": "Function",
+                    "Name": "GetDeviceStates",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetDevices",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "SetDeviceMonitoringEnabled",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "InputDebugService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
+                "NotReplicated"
+            ]
         },
         {
             "Members": [
@@ -95655,6 +97826,107 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ResumeSyncAsync",
+                    "Parameters": [
+                        {
+                            "Name": "instance",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Default": "Abort",
+                            "Name": "conflictResolution",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "SyncConflictResolution"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "StartSyncAsync",
+                    "Parameters": [
+                        {
+                            "Name": "instance",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "Abort",
+                            "Name": "conflictResolution",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "SyncConflictResolution"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "StopSyncAsync",
+                    "Parameters": [
+                        {
+                            "Name": "instance",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
                     "MemberType": "Event",
                     "Name": "StatusChanged",
                     "Parameters": [
@@ -95704,6 +97976,9 @@ return [[{
         {
             "Members": [
                 {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
                     "MemberType": "Function",
                     "Name": "GetIdentity",
                     "Parameters": [
@@ -95726,7 +98001,7 @@ return [[{
                         "Category": "DataType",
                         "Name": "ScopedInstanceIdentity?"
                     },
-                    "Security": "RobloxScriptSecurity",
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 }
             ],
@@ -97395,6 +99670,29 @@ return [[{
                             "Environment"
                         ]
                     },
+                    "Category": "Ambient Occlusion",
+                    "MemberType": "Property",
+                    "Name": "AmbientOcclusionIntensity",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "float"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Environment"
+                        ]
+                    },
                     "Category": "Appearance",
                     "MemberType": "Property",
                     "Name": "Brightness",
@@ -98075,6 +100373,347 @@ return [[{
         {
             "Members": [
                 {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetLinkedInstances",
+                    "Parameters": [
+                        {
+                            "Name": "source",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Content"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetOverrides",
+                    "Parameters": [
+                        {
+                            "Name": "scopeRoot",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Class",
+                        "Name": "DataModelDiff"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "IsLinked",
+                    "Parameters": [
+                        {
+                            "Name": "instance",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "Unlink",
+                    "Parameters": [
+                        {
+                            "Name": "root",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "PublishToAssetAsync",
+                    "Parameters": [
+                        {
+                            "Name": "root",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "Content"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "RevertAttributeOverridesAsync",
+                    "Parameters": [
+                        {
+                            "Name": "scopeRoot",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Name": "identities",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        },
+                        {
+                            "Name": "attributeNames",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "RevertInstanceOverridesAsync",
+                    "Parameters": [
+                        {
+                            "Name": "scopeRoot",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Name": "identities",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "RevertPackageOverridesAsync",
+                    "Parameters": [
+                        {
+                            "Name": "packageRoots",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "RevertPropertyOverridesAsync",
+                    "Parameters": [
+                        {
+                            "Name": "scopeRoot",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Name": "identities",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        },
+                        {
+                            "Name": "propertyNames",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Event",
+                    "Name": "OverrideStateChanged",
+                    "Parameters": [
+                        {
+                            "Name": "scopeRoot",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Name": "identity",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "ScopedInstanceIdentity"
+                            }
+                        },
+                        {
+                            "Name": "changeType",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "DataModelChangeType"
+                            }
+                        },
+                        {
+                            "Name": "propertyNames",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        }
+                    ],
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Event",
+                    "Name": "OverridesCleared",
+                    "Parameters": [
+                        {
+                            "Name": "scopeRoot",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Name": "identity",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "ScopedInstanceIdentity"
+                            }
+                        }
+                    ],
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "LinkedInstanceService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
                     "MemberType": "Function",
                     "Name": "CreateInternalDlic",
                     "Parameters": [
@@ -98420,6 +101059,47 @@ return [[{
             ],
             "MemoryCategory": "Instances",
             "Name": "LiveSyncService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "MemberType": "Function",
+                    "Name": "CompressImageAsync",
+                    "Parameters": [
+                        {
+                            "Name": "loadedFile",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "LoadedFile"
+                            }
+                        },
+                        {
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "LoadedFileService",
             "Superclass": "Instance",
             "Tags": [
                 "NotCreatable",
@@ -104298,6 +106978,21 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "MemberType": "Event",
+                    "Name": "PromptRobuxTransferSubscriptionUpsellRequestedV2",
+                    "Parameters": [
+                        {
+                            "Name": "failureReason",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
                     "Capabilities": [
                         "PromptExternalPurchase"
                     ],
@@ -105853,6 +108548,30 @@ return [[{
                         "Name": "null"
                     },
                     "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Material",
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetUse2022Materials",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -108635,6 +111354,25 @@ return [[{
                     },
                     "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetSlimEligibilityProblems",
+                    "Parameters": [
+                        {
+                            "Name": "model",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Model"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
                 }
             ],
             "MemoryCategory": "Instances",
@@ -109593,6 +112331,1010 @@ return [[{
             "Superclass": "Instance",
             "Tags": [
                 "NotCreatable",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "CFrame",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "CFrame"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Enabled",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "GenerationScope",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Enum",
+                        "Name": "NavigationGenerationScope"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Position",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "Vector3"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Radius",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "WorldCFrame",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "CFrame"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "WorldPosition",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "Vector3"
+                    }
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "AddNavigationMeshConfiguration",
+                    "Parameters": [
+                        {
+                            "Name": "configuration",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "NavigationMeshConfiguration"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "RemoveNavigationMeshConfiguration",
+                    "Parameters": [
+                        {
+                            "Name": "configuration",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "NavigationMeshConfiguration"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "NavigationGenerator",
+            "Superclass": "Instance"
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Bidirectional",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "EndAttachment",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Class",
+                        "Name": "Attachment"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Label",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "StartAttachment",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Class",
+                        "Name": "Attachment"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "TraversalType",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "NavigationLink",
+            "Superclass": "Instance"
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "AgentHeight",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "float"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "AgentMaxSlopeAngle",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "float"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "AgentMaxStepHeight",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "float"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "AgentRadius",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "float"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "SupportedMaterials",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "NavigationMeshConfiguration",
+            "Superclass": "Instance"
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "ClearanceScale",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "float"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Label",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Mode",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Enum",
+                        "Name": "NavigationModifierMode"
+                    }
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "NavigationModifier",
+            "Superclass": "Instance"
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "AutoGenerateNavigation",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Status",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "ReadOnly",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Enum",
+                        "Name": "NavigationPathFollowerStatus"
+                    }
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "AllowAllTraversalTypes",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "EnterLink",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ExitLink",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetNextPosition",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "Vector3?"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetNextWaypoint",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary?"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetPreviousWaypoint",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary?"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "Reset",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetAllowedTraversalTypes",
+                    "Parameters": [
+                        {
+                            "Name": "types",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetCosts",
+                    "Parameters": [
+                        {
+                            "Name": "costs",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetDestination",
+                    "Parameters": [
+                        {
+                            "Name": "destination",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector3"
+                            }
+                        },
+                        {
+                            "Default": "0",
+                            "Name": "arrivalRadius",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "float"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "Update",
+                    "Parameters": [
+                        {
+                            "Name": "position",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector3"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "NavigationPathFollower",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "CreatePathFollower",
+                    "Parameters": [
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Class",
+                        "Name": "NavigationPathFollower"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ProjectToNavMesh",
+                    "Parameters": [
+                        {
+                            "Name": "position",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector3"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "Vector3?"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SnapToNavMesh",
+                    "Parameters": [
+                        {
+                            "Name": "position",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector3"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "Vector3?"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "FindPathAsync",
+                    "Parameters": [
+                        {
+                            "Name": "start",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector3"
+                            }
+                        },
+                        {
+                            "Name": "destination",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector3"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "NavigationService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
                 "NotReplicated"
             ]
         },
@@ -114727,6 +118469,28 @@ return [[{
                         "Environment"
                     ],
                     "MemberType": "Function",
+                    "Name": "AnnounceExpandedTerrainRestart",
+                    "Parameters": [
+                        {
+                            "Name": "disconnectAt",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "double"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Environment"
+                    ],
+                    "MemberType": "Function",
                     "Name": "AutowedgeCell",
                     "Parameters": [
                         {
@@ -114797,6 +118561,21 @@ return [[{
                     "ReturnType": {
                         "Category": "Primitive",
                         "Name": "bool"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Environment"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "CancelExpandedTerrainRestart",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
                     },
                     "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
@@ -116717,6 +120496,56 @@ return [[{
                         "Environment"
                     ],
                     "MemberType": "Event",
+                    "Name": "ExpandedTerrainRestartAnnounced",
+                    "Parameters": [
+                        {
+                            "Name": "requestedByUserId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int64"
+                            }
+                        },
+                        {
+                            "Name": "requestedByName",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "disconnectAt",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "double"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Environment"
+                    ],
+                    "MemberType": "Event",
+                    "Name": "ExpandedTerrainRestartCancelled",
+                    "Parameters": [
+                        {
+                            "Name": "requestedByUserId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int64"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Environment"
+                    ],
+                    "MemberType": "Event",
                     "Name": "GridBackendReloadRequired",
                     "Parameters": [
                         {
@@ -116725,9 +120554,45 @@ return [[{
                                 "Category": "Primitive",
                                 "Name": "bool"
                             }
+                        },
+                        {
+                            "Name": "previousExpandedTerrain",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "RolloutState"
+                            }
                         }
                     ],
                     "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Environment"
+                    ],
+                    "MemberType": "Event",
+                    "Name": "ServerExpandedTerrainRestartAnnouncementRequested",
+                    "Parameters": [
+                        {
+                            "Name": "disconnectAt",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "double"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Environment"
+                    ],
+                    "MemberType": "Event",
+                    "Name": "ServerExpandedTerrainRestartCancellationRequested",
+                    "Parameters": [
+                    ],
+                    "Security": "RobloxSecurity",
                     "ThreadSafety": "Unsafe"
                 }
             ],
@@ -122285,27 +126150,6 @@ return [[{
                     }
                 },
                 {
-                    "Category": "Behavior",
-                    "MemberType": "Property",
-                    "Name": "ReplicateInstanceDestroySetting",
-                    "Security": {
-                        "Read": "None",
-                        "Write": "None"
-                    },
-                    "Serialization": {
-                        "CanLoad": true,
-                        "CanSave": true
-                    },
-                    "Tags": [
-                        "NotScriptable"
-                    ],
-                    "ThreadSafety": "ReadSafe",
-                    "ValueType": {
-                        "Category": "Enum",
-                        "Name": "ReplicateInstanceDestroySetting"
-                    }
-                },
-                {
                     "Capabilities": {
                         "Read": [
                             "PluginOrOpenCloud"
@@ -124389,6 +128233,58 @@ return [[{
                     "Capabilities": {
                         "Read": [
                             "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "Appearance",
+                    "MemberType": "Property",
+                    "Name": "AlphaErosion",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "BaseWarpStrength",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
                         ]
                     },
                     "Category": "Appearance",
@@ -124429,6 +128325,240 @@ return [[{
                     "ValueType": {
                         "Category": "DataType",
                         "Name": "ColorSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailContent",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "Content"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailEnabled",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailRotSpeed",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailRotation",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailScrollSpeedX",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailScrollSpeedY",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailSize",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailSquash",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "DetailWarpStrength",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
                     }
                 },
                 {
@@ -125231,6 +129361,214 @@ return [[{
                     "Capabilities": {
                         "Read": [
                             "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpContent",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "Content"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpEnabled",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpRotSpeed",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpRotation",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpScrollSpeedX",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpScrollSpeedY",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpSize",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpSquash",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
                         ]
                     },
                     "Category": "Particles",
@@ -125377,6 +129715,64 @@ return [[{
                     },
                     "Category": "Appearance",
                     "MemberType": "Property",
+                    "Name": "AlphaErosion",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "BaseWarpStrength",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "Appearance",
+                    "MemberType": "Property",
                     "Name": "Blend",
                     "Security": {
                         "Read": "None",
@@ -125442,6 +129838,267 @@ return [[{
                     "ValueType": {
                         "Category": "DataType",
                         "Name": "ColorSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailContent",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "Content"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailEnabled",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailRotSpeed",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailRotation",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailScrollSpeedX",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailScrollSpeedY",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailSize",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterDetail",
+                    "MemberType": "Property",
+                    "Name": "DetailSquash",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "DetailWarpStrength",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
                     }
                 },
                 {
@@ -126129,6 +130786,238 @@ return [[{
                             "Basic"
                         ]
                     },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpContent",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "Content"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpEnabled",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpRotSpeed",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpRotation",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpScrollSpeedX",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpScrollSpeedY",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpSize",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
+                    "Category": "EmitterWarp",
+                    "MemberType": "Property",
+                    "Name": "WarpSquash",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "NotBrowsable"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "NumberSequence"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Basic"
+                        ],
+                        "Write": [
+                            "Basic"
+                        ]
+                    },
                     "Category": "Appearance",
                     "MemberType": "Property",
                     "Name": "ZIndex",
@@ -126209,10 +131098,7 @@ return [[{
             ],
             "MemoryCategory": "Instances",
             "Name": "ParticleEmitter2D",
-            "Superclass": "Instance",
-            "Tags": [
-                "NotBrowsable"
-            ]
+            "Superclass": "Instance"
         },
         {
             "Members": [
@@ -127496,6 +132382,73 @@ return [[{
                     },
                     "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetAgentFileAccessGrantsAsync",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetFileAccessGrantsAsync",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "RemoveFileAccessGrantAsync",
+                    "Parameters": [
+                        {
+                            "Name": "pluginId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "PermissionsChanged",
+                    "Parameters": [
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
                 }
             ],
             "MemoryCategory": "Instances",
@@ -128456,6 +133409,24 @@ return [[{
                 {
                     "Category": "Display",
                     "MemberType": "Property",
+                    "Name": "CollisionGeomColorByMemory",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Category": "Display",
+                    "MemberType": "Property",
                     "Name": "CollisionGeomDrawOriginalParts",
                     "Security": {
                         "Read": "RobloxScriptSecurity",
@@ -129176,6 +134147,278 @@ return [[{
                         "PluginOrOpenCloud"
                     ],
                     "MemberType": "Function",
+                    "Name": "GetCustomBodyTypeScale",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetCustomHeadScale",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetCustomHeight",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetCustomHeightScale",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetCustomProportionsScale",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetCustomWidthScale",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "NumberRange"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableClimbing",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableCrouching",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableFallingDown",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableGettingUp",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableJumping",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableRunning",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableSitting",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableSprinting",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableSwimming",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetEnableTurning",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetHitAndTouchDetectionMode",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Enum",
+                        "Name": "AvatarSettingsHitAndTouchDetectionMode"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
                     "Name": "GetRolloutState",
                     "Parameters": [
                         {
@@ -129189,6 +134432,413 @@ return [[{
                     "ReturnType": {
                         "Category": "Group",
                         "Name": "Variant"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "PublishToExperience",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetCustomBodyTypeScale",
+                    "Parameters": [
+                        {
+                            "Name": "value",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "NumberRange"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetCustomHeadScale",
+                    "Parameters": [
+                        {
+                            "Name": "value",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "NumberRange"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetCustomHeight",
+                    "Parameters": [
+                        {
+                            "Name": "value",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "NumberRange"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetCustomHeightScale",
+                    "Parameters": [
+                        {
+                            "Name": "value",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "NumberRange"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetCustomProportionsScale",
+                    "Parameters": [
+                        {
+                            "Name": "value",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "NumberRange"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetCustomWidthScale",
+                    "Parameters": [
+                        {
+                            "Name": "value",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "NumberRange"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableClimbing",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableCrouching",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableFallingDown",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableGettingUp",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableJumping",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableRunning",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableSitting",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableSprinting",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableSwimming",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetEnableTurning",
+                    "Parameters": [
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetHitAndTouchDetectionMode",
+                    "Parameters": [
+                        {
+                            "Name": "hitAndTouchDetectionMode",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "AvatarSettingsHitAndTouchDetectionMode"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
                     },
                     "Security": "None",
                     "ThreadSafety": "Unsafe"
@@ -130452,6 +136102,29 @@ return [[{
                     "ValueType": {
                         "Category": "Primitive",
                         "Name": "string"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Players"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Presence",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "RobloxSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Enum",
+                        "Name": "PlayerPresence"
                     }
                 },
                 {
@@ -132759,7 +138432,8 @@ return [[{
                     },
                     "Security": "LocalUserSecurity",
                     "Tags": [
-                        "Yields"
+                        "Yields",
+                        "Deprecated"
                     ],
                     "ThreadSafety": "Unsafe"
                 },
@@ -133374,6 +139048,28 @@ return [[{
                 {
                     "Category": "Behavior",
                     "MemberType": "Property",
+                    "Name": "PrerollAdEnabled",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "Hidden",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Category": "Behavior",
+                    "MemberType": "Property",
                     "Name": "PseudolocalizationEnabled",
                     "Security": {
                         "Read": "RobloxScriptSecurity",
@@ -133506,6 +139202,94 @@ return [[{
             "Tags": [
                 "NotCreatable",
                 "Service"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Chat"
+                        ],
+                        "Write": [
+                            "Chat"
+                        ]
+                    },
+                    "Category": "Appearance",
+                    "MemberType": "Property",
+                    "Name": "Color",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "DataType",
+                        "Name": "Color3"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Chat"
+                        ],
+                        "Write": [
+                            "Chat"
+                        ]
+                    },
+                    "Category": "Behavior",
+                    "MemberType": "Property",
+                    "Name": "Priority",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Chat"
+                        ],
+                        "Write": [
+                            "PluginOrOpenCloud"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Text",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "PlayerRole",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotBrowsable"
             ]
         },
         {
@@ -134386,6 +140170,21 @@ return [[{
                         "Players"
                     ],
                     "MemberType": "Function",
+                    "Name": "IsAdPlaying",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Players"
+                    ],
+                    "MemberType": "Function",
                     "Name": "ReportAbuse",
                     "Parameters": [
                         {
@@ -135235,6 +141034,24 @@ return [[{
                     "Tags": [
                         "Yields"
                     ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Players"
+                    ],
+                    "MemberType": "Event",
+                    "Name": "AdPlayingChanged",
+                    "Parameters": [
+                        {
+                            "Name": "isAdPlaying",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -136522,6 +142339,28 @@ return [[{
                 },
                 {
                     "MemberType": "Function",
+                    "Name": "GetSettingAsync",
+                    "Parameters": [
+                        {
+                            "Name": "key",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Variant"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
                     "Name": "ImportFbxAnimation",
                     "Parameters": [
                         {
@@ -136714,6 +142553,35 @@ return [[{
                         "Name": "bool"
                     },
                     "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "SetSettingAsync",
+                    "Parameters": [
+                        {
+                            "Name": "key",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "value",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Variant"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
                     "Tags": [
                         "Yields"
                     ],
@@ -137125,6 +142993,117 @@ return [[{
         },
         {
             "Members": [
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "DebugPluginAsync",
+                    "Parameters": [
+                        {
+                            "Name": "pluginId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "DiscardPluginAsync",
+                    "Parameters": [
+                        {
+                            "Name": "pluginId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ReloadPluginAsync",
+                    "Parameters": [
+                        {
+                            "Name": "pluginId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SavePluginAsync",
+                    "Parameters": [
+                        {
+                            "Name": "pluginId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "expectedRevision",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string?"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Tuple"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                }
             ],
             "MemoryCategory": "Instances",
             "Name": "PluginDebugService",
@@ -137661,6 +143640,212 @@ return [[{
             ],
             "MemoryCategory": "Instances",
             "Name": "PluginPolicyService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "CreatePluginAsync",
+                    "Parameters": [
+                        {
+                            "Name": "name",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "DeleteLocalPluginAsync",
+                    "Parameters": [
+                        {
+                            "Name": "pluginId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "expectedRevision",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetLocalPluginRevisionAsync",
+                    "Parameters": [
+                        {
+                            "Name": "pluginId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "InstallCloudPluginAsync",
+                    "Parameters": [
+                        {
+                            "Name": "assetId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int64"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ListBuiltInPluginsAsync",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ListCloudPluginsAsync",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ListLocalPluginsAsync",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "UninstallCloudPluginAsync",
+                    "Parameters": [
+                        {
+                            "Name": "pluginId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "PluginService",
             "Superclass": "Instance",
             "Tags": [
                 "NotCreatable",
@@ -139429,6 +145614,30 @@ return [[{
                     },
                     "Category": "Data",
                     "MemberType": "Property",
+                    "Name": "CollisionGroup",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "UI",
+                            "Input"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
                     "Name": "Enabled",
                     "Security": {
                         "Read": "None",
@@ -140466,6 +146675,152 @@ return [[{
             "Tags": [
                 "NotCreatable",
                 "Service",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "DataStore"
+                        ],
+                        "Write": [
+                            "DataStore"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Id",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "ReadOnly",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "DataStore"
+                        ],
+                        "Write": [
+                            "DataStore"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "IsFinalDelivery",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "ReadOnly",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "DataStore"
+                        ],
+                        "Write": [
+                            "DataStore"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Key",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "ReadOnly",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "DataStore"
+                        ],
+                        "Write": [
+                            "DataStore"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "PublishedAt",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "ReadOnly",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    }
+                },
+                {
+                    "Capabilities": [
+                        "DataStore"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetValue",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Variant"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "QueueMessage",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
                 "NotReplicated"
             ]
         },
@@ -144565,7 +150920,7 @@ return [[{
                             }
                         },
                         {
-                            "Default": "Hz30",
+                            "Default": "Hz60",
                             "Name": "frequency",
                             "Type": {
                                 "Category": "Enum",
@@ -144603,7 +150958,7 @@ return [[{
                             }
                         },
                         {
-                            "Default": "Hz30",
+                            "Default": "Hz60",
                             "Name": "frequency",
                             "Type": {
                                 "Category": "Enum",
@@ -144677,7 +151032,7 @@ return [[{
                             }
                         },
                         {
-                            "Default": "Hz30",
+                            "Default": "Hz60",
                             "Name": "frequency",
                             "Type": {
                                 "Category": "Enum",
@@ -144715,7 +151070,7 @@ return [[{
                             }
                         },
                         {
-                            "Default": "Hz30",
+                            "Default": "Hz60",
                             "Name": "frequency",
                             "Type": {
                                 "Category": "Enum",
@@ -144804,6 +151159,21 @@ return [[{
                     },
                     "Security": "None",
                     "SimulationAccess": true,
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Basic"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetRobloxArchitecture",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -147410,6 +153780,132 @@ return [[{
             "Members": [
                 {
                     "MemberType": "Function",
+                    "Name": "GetActiveDocumentUri",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetDiagnostics",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "OpenDiagnostic",
+                    "Parameters": [
+                        {
+                            "Name": "uri",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "diagnosticIndex",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        },
+                        {
+                            "Default": "false",
+                            "Name": "tempTab",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "OpenDiagnosticLink",
+                    "Parameters": [
+                        {
+                            "Name": "uri",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "diagnosticIndex",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "ActiveDocumentChanged",
+                    "Parameters": [
+                        {
+                            "Name": "uri",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "DiagnosticsChanged",
+                    "Parameters": [
+                        {
+                            "Name": "updates",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Array"
+                            }
+                        }
+                    ],
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "ScriptDiagnosticsService",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "MemberType": "Function",
                     "Name": "GetInternalUri",
                     "Parameters": [
                     ],
@@ -148266,6 +154762,36 @@ return [[{
                             "Type": {
                                 "Category": "Primitive",
                                 "Name": "int"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Tuple"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "OpenContentMapTextAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
                             }
                         }
                     ],
@@ -149863,9 +156389,6 @@ return [[{
         {
             "Members": [
                 {
-                    "Capabilities": [
-                        "PluginOrOpenCloud"
-                    ],
                     "MemberType": "Function",
                     "Name": "DeserializeValue",
                     "Parameters": [
@@ -149893,9 +156416,6 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
-                    "Capabilities": [
-                        "PluginOrOpenCloud"
-                    ],
                     "MemberType": "Function",
                     "Name": "SerializeValue",
                     "Parameters": [
@@ -149920,6 +156440,9 @@ return [[{
                         "Name": "buffer"
                     },
                     "Security": "None",
+                    "Tags": [
+                        "CustomLuaState"
+                    ],
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -149940,6 +156463,46 @@ return [[{
                     "ReturnType": {
                         "Category": "DataType",
                         "Name": "Instances"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ExportContentToBufferAsync",
+                    "Parameters": [
+                        {
+                            "Name": "instances",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Instances"
+                            }
+                        },
+                        {
+                            "Name": "format",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "ContentExportFormat"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "params",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
                     },
                     "Security": "None",
                     "Tags": [
@@ -151029,6 +157592,18 @@ return [[{
                 },
                 {
                     "MemberType": "Function",
+                    "Name": "GetVipServerNumericId",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
                     "Name": "IsContentLoaded",
                     "Parameters": [
                     ],
@@ -151449,6 +158024,24 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Basic"
+                    ],
+                    "MemberType": "Event",
+                    "Name": "ClientMemoryPressureChanged",
+                    "Parameters": [
+                        {
+                            "Name": "level",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "MemoryPressure"
+                            }
+                        }
+                    ],
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
                     "MemberType": "Event",
                     "Name": "GraphicsQualityChangeRequest",
                     "Parameters": [
@@ -151712,6 +158305,14 @@ return [[{
                             "Type": {
                                 "Category": "Primitive",
                                 "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "false",
+                            "Name": "applyFlagsDangerous",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
                             }
                         }
                     ],
@@ -153499,6 +160100,9 @@ return [[{
                         "Name": "null"
                     },
                     "Security": "None",
+                    "Tags": [
+                        "Deprecated"
+                    ],
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -153677,7 +160281,8 @@ return [[{
                     },
                     "Security": "None",
                     "Tags": [
-                        "Yields"
+                        "Yields",
+                        "Deprecated"
                     ],
                     "ThreadSafety": "Unsafe"
                 },
@@ -153965,6 +160570,9 @@ return [[{
                         }
                     ],
                     "Security": "None",
+                    "Tags": [
+                        "Deprecated"
+                    ],
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -154026,6 +160634,9 @@ return [[{
                         }
                     ],
                     "Security": "None",
+                    "Tags": [
+                        "Deprecated"
+                    ],
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -154156,6 +160767,13 @@ return [[{
                                 "Category": "Enum",
                                 "Name": "FeedbackType"
                             }
+                        },
+                        {
+                            "Name": "promptOptions",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary?"
+                            }
                         }
                     ],
                     "Security": "RobloxScriptSecurity",
@@ -154242,6 +160860,9 @@ return [[{
                         "Name": "Instance"
                     },
                     "Security": "None",
+                    "Tags": [
+                        "Deprecated"
+                    ],
                     "ThreadSafety": "Unsafe"
                 }
             ],
@@ -155336,7 +161957,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "Sound",
             "Superclass": "Instance"
         },
@@ -156205,7 +162826,7 @@ return [[{
                     }
                 }
             ],
-            "MemoryCategory": "Internal",
+            "MemoryCategory": "Instances",
             "Name": "SoundGroup",
             "Superclass": "Instance"
         },
@@ -157300,7 +163921,7 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 }
             ],
-            "MemoryCategory": "Instances",
+            "MemoryCategory": "Internal",
             "Name": "SoundService",
             "Superclass": "Instance",
             "Tags": [
@@ -157311,7 +163932,7 @@ return [[{
         {
             "Members": [
             ],
-            "MemoryCategory": "Instances",
+            "MemoryCategory": "Internal",
             "Name": "SoundShimService",
             "Superclass": "Instance",
             "Tags": [
@@ -157750,7 +164371,7 @@ return [[{
                     "Name": "PublishAsync",
                     "Parameters": [
                         {
-                            "Name": "data",
+                            "Name": "messageValue",
                             "Type": {
                                 "Category": "Group",
                                 "Name": "Variant"
@@ -158999,6 +165620,47 @@ return [[{
                 },
                 {
                     "Capabilities": [
+                        "Players",
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetLoadCharacterLayeredClothing",
+                    "Parameters": [
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Enum",
+                        "Name": "LoadCharacterLayeredClothing"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Players",
+                        "PluginOrOpenCloud"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetLoadCharacterLayeredClothing",
+                    "Parameters": [
+                        {
+                            "Name": "mode",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "LoadCharacterLayeredClothing"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
                         "Players"
                     ],
                     "MemberType": "Function",
@@ -160224,6 +166886,24 @@ return [[{
                     }
                 },
                 {
+                    "Category": "Advanced",
+                    "MemberType": "Property",
+                    "Name": "Allow Local Plugins To Create Assets",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
                     "Category": "General",
                     "MemberType": "Property",
                     "Name": "Always Save Script Changes",
@@ -160674,6 +167354,45 @@ return [[{
                 {
                     "Category": "Camera",
                     "MemberType": "Property",
+                    "Name": "CameraLogarithmicZoom",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Category": "Camera",
+                    "MemberType": "Property",
+                    "Name": "CameraMode",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": false
+                    },
+                    "Tags": [
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Enum",
+                        "Name": "StudioCameraMode"
+                    }
+                },
+                {
+                    "Category": "Camera",
+                    "MemberType": "Property",
                     "Name": "CameraMouseMultiplier",
                     "Security": {
                         "Read": "RobloxScriptSecurity",
@@ -160795,6 +167514,24 @@ return [[{
                     "ValueType": {
                         "Category": "Primitive",
                         "Name": "bool"
+                    }
+                },
+                {
+                    "Category": "Camera",
+                    "MemberType": "Property",
+                    "Name": "CameraZoomStep",
+                    "Security": {
+                        "Read": "RobloxScriptSecurity",
+                        "Write": "RobloxScriptSecurity"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "float"
                     }
                 },
                 {
@@ -165636,6 +172373,32 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetSimulatorStateAsync",
+                    "Parameters": [
+                        {
+                            "Name": "simulatorName",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "None",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
                     "MemberType": "Function",
                     "Name": "RemoveDeviceAsync",
                     "Parameters": [
@@ -165769,6 +172532,46 @@ return [[{
                         "Name": "null"
                     },
                     "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "Assistant"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "SetSimulatorControlAsync",
+                    "Parameters": [
+                        {
+                            "Name": "simulatorName",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "controlId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "value",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Variant"
+                            }
+                        }
+                    ],
+                    "ReleaseState": "Ephemeral",
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
                     "Tags": [
                         "Yields"
                     ],
@@ -167224,6 +174027,80 @@ return [[{
                 },
                 {
                     "MemberType": "Function",
+                    "Name": "PromptAccessDirectoryAsync",
+                    "Parameters": [
+                        {
+                            "Name": "reason",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "mountDir",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string?"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "PromptAccessFilesAsync",
+                    "Parameters": [
+                        {
+                            "Name": "reason",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "mountDir",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array?"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
                     "Name": "PromptImportFile",
                     "Parameters": [
                         {
@@ -167343,6 +174220,21 @@ return [[{
                     "Tags": [
                         "Yields"
                     ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "AccessRevoked",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "Security": "PluginSecurity",
                     "ThreadSafety": "Unsafe"
                 },
                 {
@@ -172451,6 +179343,35 @@ return [[{
                     "ThreadSafety": "Unsafe"
                 },
                 {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "RegisterRunner",
+                    "Parameters": [
+                        {
+                            "Name": "name",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "runner",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
                     "MemberType": "Function",
                     "Name": "RegisterSuite",
                     "Parameters": [
@@ -173470,6 +180391,14 @@ return [[{
                                 "Category": "Primitive",
                                 "Name": "string"
                             }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "telemetryData",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
                         }
                     ],
                     "ReturnType": {
@@ -173503,6 +180432,14 @@ return [[{
                                 "Category": "Primitive",
                                 "Name": "string"
                             }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "telemetryData",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
                         }
                     ],
                     "ReturnType": {
@@ -173527,6 +180464,14 @@ return [[{
                             "Type": {
                                 "Category": "Primitive",
                                 "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "telemetryData",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
                             }
                         }
                     ],
@@ -173647,6 +180592,29 @@ return [[{
                     },
                     "Category": "Behavior",
                     "MemberType": "Property",
+                    "Name": "DeliverMessage",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Chat"
+                        ]
+                    },
+                    "Category": "Behavior",
+                    "MemberType": "Property",
                     "Name": "Enabled",
                     "Security": {
                         "Read": "None",
@@ -173660,6 +180628,29 @@ return [[{
                     "ValueType": {
                         "Category": "Primitive",
                         "Name": "bool"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Chat"
+                        ]
+                    },
+                    "Category": "Behavior",
+                    "MemberType": "Property",
+                    "Name": "MatchMode",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Enum",
+                        "Name": "TextChatCommandMatchMode"
                     }
                 },
                 {
@@ -177201,6 +184192,14 @@ return [[{
                                 "Category": "Primitive",
                                 "Name": "string"
                             }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "telemetryData",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
                         }
                     ],
                     "ReturnType": {
@@ -177233,6 +184232,14 @@ return [[{
                                 "Category": "Primitive",
                                 "Name": "string"
                             }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "telemetryData",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
                         }
                     ],
                     "ReturnType": {
@@ -177257,6 +184264,14 @@ return [[{
                             "Type": {
                                 "Category": "Primitive",
                                 "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "telemetryData",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
                             }
                         }
                     ],
@@ -180086,6 +187101,36 @@ return [[{
                         "Name": "float"
                     },
                     "Security": "None",
+                    "SimulationAccess": true,
+                    "ThreadSafety": "Safe"
+                },
+                {
+                    "Capabilities": [
+                        "Basic"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetValueFromTweenInfo",
+                    "Parameters": [
+                        {
+                            "Name": "tweenInfo",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "TweenInfo"
+                            }
+                        },
+                        {
+                            "Name": "alpha",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "float"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "float"
+                    },
+                    "Security": "RobloxScriptSecurity",
                     "SimulationAccess": true,
                     "ThreadSafety": "Safe"
                 },
@@ -191325,6 +198370,37 @@ return [[{
                     "Capabilities": {
                         "Read": [
                             "Audio",
+                            "UI",
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Playback",
+                    "MemberType": "Property",
+                    "Name": "InternalVideoUsageLabel",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "Hidden"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "Audio",
                             "UI"
                         ],
                         "Write": [
@@ -191934,6 +199010,321 @@ return [[{
             "Tags": [
                 "NotCreatable",
                 "Service"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "MemberType": "Function",
+                    "Name": "CreateDirectoryAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "ExistsAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetInfoAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetMountsAsync",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetRealPathAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "ListAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "ListInfoAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "MountAsync",
+                    "Parameters": [
+                        {
+                            "Name": "realPath",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "pluginPath",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "ReadAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "buffer"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "RemoveAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "UnmountAsync",
+                    "Parameters": [
+                        {
+                            "Name": "pluginPath",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "WriteAsync",
+                    "Parameters": [
+                        {
+                            "Name": "path",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "contents",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "buffer"
+                            }
+                        },
+                        {
+                            "Default": "nil",
+                            "Name": "options",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "PluginSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "VirtualFileSystem",
+            "Superclass": "Instance",
+            "Tags": [
+                "NotCreatable",
+                "Service",
+                "NotReplicated"
             ]
         },
         {
@@ -195058,6 +202449,25 @@ return [[{
                 },
                 {
                     "MemberType": "Function",
+                    "Name": "IsFullscreen",
+                    "Parameters": [
+                        {
+                            "Name": "windowId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
                     "Name": "Maximize",
                     "Parameters": [
                         {
@@ -195179,6 +202589,39 @@ return [[{
                 },
                 {
                     "MemberType": "Function",
+                    "Name": "SetFullscreen",
+                    "Parameters": [
+                        {
+                            "Name": "windowId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        },
+                        {
+                            "Name": "enabled",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        },
+                        {
+                            "Name": "context",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
                     "Name": "SetTitleBarMode",
                     "Parameters": [
                         {
@@ -195212,6 +202655,28 @@ return [[{
                         "Category": "Primitive",
                         "Name": "bool"
                     },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Event",
+                    "Name": "OnFullscreenChanged",
+                    "Parameters": [
+                        {
+                            "Name": "windowId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        },
+                        {
+                            "Name": "isFullscreen",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "bool"
+                            }
+                        }
+                    ],
                     "Security": "RobloxScriptSecurity",
                     "ThreadSafety": "Unsafe"
                 },
@@ -195482,6 +202947,97 @@ return [[{
             "MemoryCategory": "Instances",
             "Name": "WrapTextureTransfer",
             "Superclass": "Instance"
+        },
+        {
+            "Members": [
+                {
+                    "MemberType": "Function",
+                    "Name": "Destroy",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetMimeType",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "GetSizeBytes",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "int64"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "CreateDataModelContentAsync",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "Content"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "ReadBytesAsync",
+                    "Parameters": [
+                        {
+                            "Name": "start",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int64?"
+                            }
+                        },
+                        {
+                            "Name": "length",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int64?"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "DataType",
+                        "Name": "buffer"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "Tags": [
+                        "Yields"
+                    ],
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "LoadedFile",
+            "Superclass": "Object",
+            "Tags": [
+                "NotCreatable",
+                "NotReplicated"
+            ]
         },
         {
             "Members": [
@@ -196302,6 +203858,18 @@ return [[{
             "Members": [
                 {
                     "MemberType": "Function",
+                    "Name": "GetEnvironment",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Dictionary"
+                    },
+                    "Security": "RobloxScriptSecurity",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
                     "Name": "GetRoots",
                     "Parameters": [
                     ],
@@ -197018,6 +204586,83 @@ return [[{
         {
             "Members": [
                 {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "DeclareTest",
+                    "Parameters": [
+                        {
+                            "Name": "test",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "IsOpen",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "bool"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ReportError",
+                    "Parameters": [
+                        {
+                            "Name": "source",
+                            "Type": {
+                                "Category": "Class",
+                                "Name": "Instance"
+                            }
+                        },
+                        {
+                            "Name": "message",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "string"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "TestDiscovery",
+            "Superclass": "Object",
+            "Tags": [
+                "NotCreatable",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
                     "MemberType": "Function",
                     "Name": "Skip",
                     "Parameters": [
@@ -197417,6 +205062,113 @@ return [[{
         {
             "Members": [
                 {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "GetTests",
+                    "Parameters": [
+                    ],
+                    "ReturnType": {
+                        "Category": "Group",
+                        "Name": "Array"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ReportResult",
+                    "Parameters": [
+                        {
+                            "Name": "testId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        },
+                        {
+                            "Name": "result",
+                            "Type": {
+                                "Category": "Group",
+                                "Name": "Dictionary"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "Capabilities": [
+                        "InternalTest"
+                    ],
+                    "MemberType": "Function",
+                    "Name": "ReportStarted",
+                    "Parameters": [
+                        {
+                            "Name": "testId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                }
+            ],
+            "MemoryCategory": "Instances",
+            "Name": "TestRunRequest",
+            "Superclass": "Object",
+            "Tags": [
+                "NotCreatable",
+                "NotReplicated"
+            ]
+        },
+        {
+            "Members": [
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Cancelled",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "ReadOnly",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int"
+                    }
+                },
+                {
                     "Category": "Data",
                     "MemberType": "Property",
                     "Name": "Duration",
@@ -197549,9 +205301,69 @@ return [[{
                     }
                 },
                 {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "TimedOut",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "ReadOnly",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int"
+                    }
+                },
+                {
                     "Category": "Data",
                     "MemberType": "Property",
                     "Name": "Total",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": false,
+                        "CanSave": true
+                    },
+                    "Tags": [
+                        "ReadOnly",
+                        "NotReplicated"
+                    ],
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Primitive",
+                        "Name": "int"
+                    }
+                },
+                {
+                    "Capabilities": {
+                        "Read": [
+                            "InternalTest"
+                        ],
+                        "Write": [
+                            "InternalTest"
+                        ]
+                    },
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "Unsupported",
                     "Security": {
                         "Read": "None",
                         "Write": "None"
@@ -197791,6 +205603,24 @@ return [[{
         {
             "Members": [
                 {
+                    "Category": "Data",
+                    "MemberType": "Property",
+                    "Name": "ScreenInsets",
+                    "Security": {
+                        "Read": "None",
+                        "Write": "None"
+                    },
+                    "Serialization": {
+                        "CanLoad": true,
+                        "CanSave": true
+                    },
+                    "ThreadSafety": "ReadSafe",
+                    "ValueType": {
+                        "Category": "Enum",
+                        "Name": "ScreenInsets"
+                    }
+                },
+                {
                     "MemberType": "Function",
                     "Name": "SendKey",
                     "Parameters": [
@@ -197938,6 +205768,39 @@ return [[{
                             "Type": {
                                 "Category": "Primitive",
                                 "Name": "string"
+                            }
+                        }
+                    ],
+                    "ReturnType": {
+                        "Category": "Primitive",
+                        "Name": "null"
+                    },
+                    "Security": "None",
+                    "ThreadSafety": "Unsafe"
+                },
+                {
+                    "MemberType": "Function",
+                    "Name": "SendTouch",
+                    "Parameters": [
+                        {
+                            "Name": "touchId",
+                            "Type": {
+                                "Category": "Primitive",
+                                "Name": "int"
+                            }
+                        },
+                        {
+                            "Name": "state",
+                            "Type": {
+                                "Category": "Enum",
+                                "Name": "UserInputState"
+                            }
+                        },
+                        {
+                            "Name": "position",
+                            "Type": {
+                                "Category": "DataType",
+                                "Name": "Vector2"
                             }
                         }
                     ],
@@ -198442,6 +206305,23 @@ return [[{
                 }
             ],
             "Name": "AccessoryType"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "Available",
+                    "Value": 0
+                },
+                {
+                    "Name": "DeviceIneligible",
+                    "Value": 1
+                },
+                {
+                    "Name": "PlayerIneligible",
+                    "Value": 2
+                }
+            ],
+            "Name": "AccountLinkAvailability"
         },
         {
             "Items": [
@@ -199262,6 +207142,10 @@ return [[{
                 {
                     "Name": "OneShotNode",
                     "Value": 14
+                },
+                {
+                    "Name": "CompositeNode",
+                    "Value": 15
                 },
                 {
                     "Name": "StateMachineNode",
@@ -202481,6 +210365,10 @@ return [[{
                     "Value": 288
                 },
                 {
+                    "Name": "ServerOutOfMemory",
+                    "Value": 289
+                },
+                {
                     "Name": "ReplicatorTimeout",
                     "Value": 290
                 },
@@ -202775,6 +210663,48 @@ return [[{
                 }
             ],
             "Name": "ConnectionState"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "Gltf",
+                    "Value": 0
+                },
+                {
+                    "Name": "Obj",
+                    "Value": 1
+                }
+            ],
+            "Name": "ContentExportFormat"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "PermissionNotGranted",
+                    "Value": 0
+                },
+                {
+                    "Name": "GeometryUnavailable",
+                    "Value": 1
+                },
+                {
+                    "Name": "TextureUnavailable",
+                    "Value": 2
+                },
+                {
+                    "Name": "BonesCollapsed",
+                    "Value": 3
+                },
+                {
+                    "Name": "SkinningUnavailable",
+                    "Value": 4
+                },
+                {
+                    "Name": "InvalidSkinningData",
+                    "Value": 5
+                }
+            ],
+            "Name": "ContentExportIssue"
         },
         {
             "Items": [
@@ -203782,6 +211712,10 @@ return [[{
                     ],
                     "Name": "OAuth",
                     "Value": 3
+                },
+                {
+                    "Name": "Global",
+                    "Value": 4
                 }
             ],
             "Name": "DomainType"
@@ -206722,6 +214656,10 @@ return [[{
                 {
                     "Name": "ViewportPosition",
                     "Value": 4
+                },
+                {
+                    "Name": "CFrame",
+                    "Value": 5
                 }
             ],
             "Name": "InputActionType"
@@ -206842,6 +214780,10 @@ return [[{
                 {
                     "Name": "FeatureTileAd",
                     "Value": 3
+                },
+                {
+                    "Name": "InterstitialAd",
+                    "Value": 4
                 }
             ],
             "Name": "InternalVideoUsage"
@@ -208374,6 +216316,42 @@ return [[{
                 {
                     "Name": "ButtonRight",
                     "Value": 1056
+                },
+                {
+                    "Name": "RotationRate",
+                    "Value": 1061
+                },
+                {
+                    "Name": "PitchRate",
+                    "Value": 1062
+                },
+                {
+                    "Name": "YawRate",
+                    "Value": 1063
+                },
+                {
+                    "Name": "RollRate",
+                    "Value": 1064
+                },
+                {
+                    "Name": "LinearAcceleration",
+                    "Value": 1070
+                },
+                {
+                    "Name": "Gravity",
+                    "Value": 1075
+                },
+                {
+                    "Name": "PitchTilt",
+                    "Value": 1080
+                },
+                {
+                    "Name": "RollTilt",
+                    "Value": 1081
+                },
+                {
+                    "Name": "SpatialOrientation",
+                    "Value": 1082
                 }
             ],
             "Name": "KeyCode"
@@ -209154,6 +217132,52 @@ return [[{
         {
             "Items": [
                 {
+                    "Name": "Normal",
+                    "Value": 0
+                },
+                {
+                    "Name": "Critical",
+                    "Value": 1
+                },
+                {
+                    "Name": "Severe",
+                    "Value": 2
+                }
+            ],
+            "Name": "MemoryPressure"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "DivergedProperty",
+                    "Value": 0
+                },
+                {
+                    "Name": "RemovedModifiedInstance",
+                    "Value": 1
+                },
+                {
+                    "Name": "Cycle",
+                    "Value": 2
+                },
+                {
+                    "Name": "DanglingParent",
+                    "Value": 3
+                },
+                {
+                    "Name": "DanglingReference",
+                    "Value": 4
+                },
+                {
+                    "Name": "PropertyConsistency",
+                    "Value": 5
+                }
+            ],
+            "Name": "MergeConflictType"
+        },
+        {
+            "Items": [
+                {
                     "Name": "None",
                     "Value": 0
                 },
@@ -209185,6 +217209,10 @@ return [[{
                 {
                     "Name": "Merging",
                     "Value": 2
+                },
+                {
+                    "Name": "Recovering",
+                    "Value": 3
                 }
             ],
             "Name": "MergeStatus"
@@ -209545,44 +217573,28 @@ return [[{
         {
             "Items": [
                 {
-                    "Name": "ChildExploitation",
-                    "Value": 0
-                },
-                {
-                    "Name": "SuicideSelfInjuryAndHarmfulBehavior",
-                    "Value": 1
-                },
-                {
-                    "Name": "ThreatsBullyingAndHarassment",
-                    "Value": 2
-                },
-                {
-                    "Name": "TerrorismAndViolentExtremism",
-                    "Value": 3
-                },
-                {
-                    "Name": "DiscriminationSlursAndHateSpeech",
-                    "Value": 4
-                },
-                {
-                    "Name": "RealWorldSensitiveEvents",
-                    "Value": 5
-                },
-                {
-                    "Name": "ViolentContentAndGore",
-                    "Value": 6
-                },
-                {
-                    "Name": "RomanticAndSexualContent",
-                    "Value": 7
-                },
-                {
-                    "Name": "IllegalAndRegulatedGoodsAndActivities",
-                    "Value": 8
-                },
-                {
                     "Name": "Profanity",
                     "Value": 9
+                },
+                {
+                    "Name": "HighSeverity",
+                    "Value": 10
+                },
+                {
+                    "Name": "Bullying",
+                    "Value": 11
+                },
+                {
+                    "Name": "Discrimination",
+                    "Value": 12
+                },
+                {
+                    "Name": "Violence",
+                    "Value": 13
+                },
+                {
+                    "Name": "RomanticOrSexual",
+                    "Value": 14
                 },
                 {
                     "Name": "Other",
@@ -209708,6 +217720,90 @@ return [[{
                 }
             ],
             "Name": "NameOcclusion"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "All",
+                    "Value": 0
+                },
+                {
+                    "Name": "Include",
+                    "Value": 1
+                },
+                {
+                    "Name": "Agent",
+                    "Value": 2
+                }
+            ],
+            "Name": "NavigationGenerationScope"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "Obstacle",
+                    "Value": 0
+                },
+                {
+                    "Name": "Ignored",
+                    "Value": 1
+                },
+                {
+                    "Name": "Excluded",
+                    "Value": 2
+                }
+            ],
+            "Name": "NavigationModifierMode"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "Ready",
+                    "Value": 0
+                },
+                {
+                    "Name": "Waiting",
+                    "Value": 1
+                },
+                {
+                    "Name": "TraversingPath",
+                    "Value": 2
+                },
+                {
+                    "Name": "TraversingLink",
+                    "Value": 3
+                },
+                {
+                    "Name": "Arrived",
+                    "Value": 4
+                },
+                {
+                    "Name": "Failed",
+                    "Value": 5
+                }
+            ],
+            "Name": "NavigationPathFollowerStatus"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "Complete",
+                    "Value": 0
+                },
+                {
+                    "Name": "Partial",
+                    "Value": 1
+                },
+                {
+                    "Name": "InvalidStart",
+                    "Value": 2
+                },
+                {
+                    "Name": "Canceled",
+                    "Value": 3
+                }
+            ],
+            "Name": "NavigationPathStatus"
         },
         {
             "Items": [
@@ -210735,6 +218831,19 @@ return [[{
         {
             "Items": [
                 {
+                    "Name": "Loading",
+                    "Value": 0
+                },
+                {
+                    "Name": "Connected",
+                    "Value": 1
+                }
+            ],
+            "Name": "PlayerPresence"
+        },
+        {
+            "Items": [
+                {
                     "Name": "Edit",
                     "Value": 0
                 },
@@ -211038,6 +219147,35 @@ return [[{
                 }
             ],
             "Name": "ProjectionType"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "ExternalFlowStarted",
+                    "Value": 0
+                },
+                {
+                    "Name": "InExperienceFlowClosed",
+                    "Value": 1
+                },
+                {
+                    "Name": "DeviceIneligible",
+                    "Value": 2
+                },
+                {
+                    "Name": "PlayerIneligible",
+                    "Value": 3
+                },
+                {
+                    "Name": "ExperienceIneligible",
+                    "Value": 4
+                },
+                {
+                    "Name": "Failed",
+                    "Value": 5
+                }
+            ],
+            "Name": "PromptAccountLinkResult"
         },
         {
             "Items": [
@@ -211346,6 +219484,9 @@ return [[{
             "Items": [
                 {
                     "Name": "TimedOption",
+                    "Tags": [
+                        "Deprecated"
+                    ],
                     "Value": 1
                 },
                 {
@@ -212543,6 +220684,9 @@ return [[{
                 },
                 {
                     "Name": "TimedOptions",
+                    "Tags": [
+                        "Deprecated"
+                    ],
                     "Value": 4
                 }
             ],
@@ -213365,6 +221509,31 @@ return [[{
         {
             "Items": [
                 {
+                    "Name": "Unknown",
+                    "Value": 0
+                },
+                {
+                    "Name": "PartNotAnchored",
+                    "Value": 1
+                },
+                {
+                    "Name": "HasHumanoid",
+                    "Value": 2
+                },
+                {
+                    "Name": "CsgMissingAssetId",
+                    "Value": 3
+                },
+                {
+                    "Name": "AncestorIsSlimEnabled",
+                    "Value": 4
+                }
+            ],
+            "Name": "SlimEligibilityProblemType"
+        },
+        {
+            "Items": [
+                {
                     "Name": "None",
                     "Value": 0
                 },
@@ -213803,6 +221972,23 @@ return [[{
                 }
             ],
             "Name": "StudioAction"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "Adaptive",
+                    "Value": 0
+                },
+                {
+                    "Name": "FirstPerson",
+                    "Value": 1
+                },
+                {
+                    "Name": "Orbit",
+                    "Value": 2
+                }
+            ],
+            "Name": "StudioCameraMode"
         },
         {
             "Items": [
@@ -214894,6 +223080,23 @@ return [[{
         {
             "Items": [
                 {
+                    "Name": "Abort",
+                    "Value": 0
+                },
+                {
+                    "Name": "KeepStudio",
+                    "Value": 1
+                },
+                {
+                    "Name": "KeepDisk",
+                    "Value": 2
+                }
+            ],
+            "Name": "SyncConflictResolution"
+        },
+        {
+            "Items": [
+                {
                     "Name": "error",
                     "Value": 0
                 },
@@ -215352,6 +223555,14 @@ return [[{
                 {
                     "Name": "Skipped",
                     "Value": 3
+                },
+                {
+                    "Name": "Cancelled",
+                    "Value": 4
+                },
+                {
+                    "Name": "Unsupported",
+                    "Value": 5
                 }
             ],
             "Name": "TestCaseStatus"
@@ -215389,6 +223600,23 @@ return [[{
                 }
             ],
             "Name": "TextChannelDisplayMode"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "StartsWith",
+                    "Value": 0
+                },
+                {
+                    "Name": "Exact",
+                    "Value": 1
+                },
+                {
+                    "Name": "WholeWord",
+                    "Value": 2
+                }
+            ],
+            "Name": "TextChatCommandMatchMode"
         },
         {
             "Items": [
@@ -215506,6 +223734,10 @@ return [[{
                 {
                     "Name": "NewPasswordShown",
                     "Value": 10
+                },
+                {
+                    "Name": "AlphanumericCode",
+                    "Value": 11
                 }
             ],
             "Name": "TextInputType"
@@ -216244,6 +224476,23 @@ return [[{
                 }
             ],
             "Name": "UIFlexMode"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "AllowUserChoice",
+                    "Value": 0
+                },
+                {
+                    "Name": "FocusSelection",
+                    "Value": 1
+                },
+                {
+                    "Name": "VirtualCursor",
+                    "Value": 2
+                }
+            ],
+            "Name": "UIInteractionMode"
         },
         {
             "Items": [
@@ -217060,6 +225309,19 @@ return [[{
         {
             "Items": [
                 {
+                    "Name": "Read",
+                    "Value": 0
+                },
+                {
+                    "Name": "ReadWrite",
+                    "Value": 1
+                }
+            ],
+            "Name": "VirtualFileAccessMode"
+        },
+        {
+            "Items": [
+                {
                     "Name": "None",
                     "Value": 0
                 },
@@ -217408,6 +225670,31 @@ return [[{
                 }
             ],
             "Name": "WindSoundProfile"
+        },
+        {
+            "Items": [
+                {
+                    "Name": "OsWindowControl",
+                    "Value": 0
+                },
+                {
+                    "Name": "KeyboardShortcut",
+                    "Value": 1
+                },
+                {
+                    "Name": "InGameMenu",
+                    "Value": 2
+                },
+                {
+                    "Name": "TitleBar",
+                    "Value": 3
+                },
+                {
+                    "Name": "Programmatic",
+                    "Value": 4
+                }
+            ],
+            "Name": "WindowFullscreenMethod"
         },
         {
             "Items": [

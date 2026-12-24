@@ -4,7 +4,7 @@ return {
 		action = "loopoof",
 		description = "Makes every player's head play its sounds (oof) over and over",
 		run = function(self)
-			if self:hasGarbage("oof") then
+			if self:isRunning("oof") then
 				self:notify("oof loop is already enabled")
 				return
 			end

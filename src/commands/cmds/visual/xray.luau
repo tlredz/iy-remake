@@ -16,10 +16,12 @@ local function applyXray(self)
 	end
 end
 
+local LOOP_INTERVAL = 1 -- going through the whole map every frame would freeze a phone
+
 local function stopLoop(self)
 	local garbage = self:collectGarbage("loopxray")
 	if garbage then
-		garbage.connection:Disconnect()
+		garbage.running = false
 	end
 end
 
@@ -50,9 +52,14 @@ return {
 			stopLoop(self)
 
 			local garbage = self:createGarbage("loopxray")
-			garbage.connection = self:connect(self.runService.RenderStepped, function()
-				self.privateEnv.xrayEnabled = true
-				applyXray(self)
+			garbage.running = true
+
+			task.spawn(function()
+				while garbage.running do
+					self.privateEnv.xrayEnabled = true
+					applyXray(self)
+					task.wait(LOOP_INTERVAL)
+				end
 			end)
 		end
 	},

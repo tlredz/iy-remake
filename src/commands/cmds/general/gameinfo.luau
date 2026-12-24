@@ -1,4 +1,4 @@
-local copyArg = {
+--[[local copyArg = {
 	kind = "boolean",
 	name = "copy",
 	optional = true
@@ -61,3 +61,4 @@ return {
 		end
 	}
 }
+]]

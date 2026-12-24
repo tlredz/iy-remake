@@ -1,5 +1,5 @@
 return {
-	action = "exit|shutdown|leave",
+	action = "exit",
 	description = "Kills roblox process",
 	run = function()
 		game:shutdown()

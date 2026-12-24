@@ -11,7 +11,46 @@ local function destroyNamedChildren(container: Instance, names: { string })
 	end
 end
 
+local function restoreHead(self)
+	for object, transparency in self:collectGarbage("headless") or {} do
+		if object.Parent then
+			object.Transparency = transparency
+		end
+	end
+end
+
 return {
+	{
+		client = true,
+		action = "headless|nohead",
+		description = "Hides your head (CLIENT)",
+		run = function(self)
+			local character = self.localPlayer.Character
+			local head = character and character:FindFirstChild("Head")
+			if not head then return end
+			
+			restoreHead(self)
+			
+			local garbage = self:createGarbage("headless")
+			garbage[head] = head.Transparency
+			head.Transparency = 1
+			
+			for _, object in head:GetChildren() do
+				if object:IsA("Decal") then
+					garbage[object] = object.Transparency
+					object.Transparency = 1
+				end
+			end
+		end
+	},
+	{
+		client = true,
+		action = "unheadless|rehead",
+		description = "Shows your head again (CLIENT)",
+		run = function(self)
+			restoreHead(self)
+		end
+	},
 	{
 		action = "creeper",
 		description = "Gives your character a creeper look (removes the face mesh, arms and accessories)",

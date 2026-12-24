@@ -28,12 +28,17 @@ return {
 					local currentHumanoid = self.playerService:getHumanoid()
 					local targetRoot = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
 					
-					if not (currentHumanoid and targetRoot) then
-						break
-					end
+					if target.Parent == nil then break end
 					
-					currentHumanoid:MoveTo(targetRoot.Position)
+					-- one of the characters can be missing for a moment, while it respawns
+					if currentHumanoid and targetRoot then
+						currentHumanoid:MoveTo(targetRoot.Position)
+					end
 					task.wait()
+				end
+				
+				if self:getGarbage("walkto") == garbage then
+					self:collectGarbage("walkto")
 				end
 			end)
 		end

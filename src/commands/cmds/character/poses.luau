@@ -15,6 +15,8 @@ local function removeSpinners(root: Instance)
 	end
 end
 
+local SITWALK_FOLDERS = { "idle", "walk", "run", "jump" }
+
 return {
 	{
 		action = "spasm",
@@ -80,15 +82,42 @@ return {
 			local sitAnimation = sitFolder and sitFolder:FindFirstChildWhichIsA("Animation")
 			if not sitAnimation then return end
 			
-			for _, folderName in { "idle", "walk", "run", "jump" } do
+			-- what unsitwalk puts back. Running it again on the same character keeps the first values
+			local garbage = self:registerGarbage("sitwalk")
+			if garbage.humanoid ~= humanoid then
+				garbage.humanoid = humanoid
+				garbage.hipHeight = objectDecoy.getProperty(humanoid, "HipHeight")
+				garbage.animations = {}
+			end
+			
+			for _, folderName in SITWALK_FOLDERS do
 				local folder = animate:FindFirstChild(folderName)
 				local animation = folder and folder:FindFirstChildWhichIsA("Animation")
 				if animation then
+					if garbage.animations[animation] == nil then
+						garbage.animations[animation] = animation.AnimationId
+					end
 					animation.AnimationId = sitAnimation.AnimationId
 				end
 			end
 			
 			objectDecoy.setProperty(humanoid, "HipHeight", humanoid.RigType == Enum.HumanoidRigType.R15 and 0.5 or -1.5)
+		end
+	},
+	{
+		action = "unsitwalk",
+		description = "Disables sitwalk",
+		run = function(self)
+			local garbage = self:collectGarbage("sitwalk")
+			
+			-- a new character already comes with its own animations
+			if not garbage or not garbage.humanoid.Parent then return end
+			
+			for animation, animationId in garbage.animations do
+				animation.AnimationId = animationId
+			end
+			
+			objectDecoy.setProperty(garbage.humanoid, "HipHeight", garbage.hipHeight)
 		end
 	},
 	{

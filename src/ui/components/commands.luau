@@ -59,6 +59,16 @@ local function cleanInput(text)
 	return text
 end
 
+-- true when one of the statements names a command that does not exist (an empty statement is not a wrong name)
+local function hasInvalidCommandName(statements): boolean
+	for _, info in statements do
+		if info.empty then continue end
+		if info.commandData == nil then return true end
+	end
+
+	return false
+end
+
 function commands:refresh(text: string, debounce: boolean?)
 	self:syncCommandsData()
 	local statements = self.parser:parse(text)
@@ -122,6 +132,21 @@ function commands:ensureFocus()
 			runService.Heartbeat:Wait()
 		end
 	end)
+end
+
+-- Opens the command bar (the IY button, the prefix key, a tap on the bar). When the text that was last sent had a
+-- command name that does not exist, and it is still in the bar, it is cleared first so the user starts over. Only the
+-- name counts: a command with a wrong argument keeps its text. A click on a command or a correction does not come
+-- through here (they use ensureFocus), because they write the text on purpose
+function commands:openBar()
+	local sentText = self.invalidSentText
+	self.invalidSentText = nil
+
+	if sentText ~= nil and cleanInput(self.searchBox.Text) == sentText then
+		self:writeText("")
+	end
+
+	self:ensureFocus()
 end
 
 -- sends what is in the command bar, as Enter does. Empty text sends nothing
@@ -266,14 +291,16 @@ function commands:awake()
 	self.commandClickedSignal:Connect(function(data)
 		if not self.interactive then return end
 		
-		self:writeText(data.aliases[1])
+		-- a command with arguments gets a space, so the user can type the first argument right away
+		local name = data.aliases[1]
+		self:writeText(if #data.args > 0 then `{name} ` else name)
 		self:ensureFocus()
 	end)
 	
 	connectionService:Connect(searchHolder.Activated, function()
 		if not self.interactive then return end
 		
-		self:ensureFocus()
+		self:openBar()
 	end)
 
 	connectionService:Connect(self.sendButton.Activated, function()
@@ -369,6 +396,9 @@ local HISTORY_LIMIT = 50
 -- Runs the statements of the input in order (they are separated by "\"). The first one that fails stops the rest.
 function commands:sendInputCommand()
 	local cmdInput = self.commandInput
+
+	-- remembers a wrong command name, so opening the bar again clears it (openBar)
+	self.invalidSentText = if hasInvalidCommandName(cmdInput.statements) then cmdInput.rawText else nil
 
 	if cmdInput.runError then
 		self:setComment(cmdInput.runError, "error")
@@ -1230,6 +1260,7 @@ function commands.new(config)
 		historyIndex    = nil,
 		historyText     = "",
 		lastText        = "", -- the text the bar had at the last change, to tell a deletion from typing
+		invalidSentText = nil, -- the text last sent with a command name that does not exist (openBar clears it)
 		scrollToken     = 0,  -- counts the scrolls of the debounce; a scroll that is not the latest does nothing
 	}, commands)
 	

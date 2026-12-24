@@ -14,8 +14,9 @@ end
 return {
 	{
 		client = true,
+		platform = "PC",
 		action = "ctrllock",
-		description = "Binds Shiftlock to LeftControl",
+		description = "Binds Shiftlock to LeftControl (PC)",
 		run = function(self)
 			setShiftKey(self, "LeftControl")
 		end

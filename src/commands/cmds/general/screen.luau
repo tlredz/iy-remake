@@ -1,8 +1,9 @@
 return {
 	{
 		client = true,
+		platform = "PC",
 		action = "record|rec",
-		description = "Starts Roblox recorder",
+		description = "Starts Roblox recorder (PC)",
 		run = function(self)
 			self.coreGui:ToggleRecording()
 		end
@@ -17,8 +18,9 @@ return {
 	},
 	{
 		client = true,
+		platform = "PC",
 		action = "togglefullscreen|togglefs",
-		description = "Toggles fullscreen",
+		description = "Toggles fullscreen (PC)",
 		run = function(self)
 			self.guiService:ToggleFullscreen()
 		end

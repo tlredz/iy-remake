@@ -6,11 +6,12 @@ return {
 		action = "antivoid",
 		description = "Pushes you back up when you fall below the destroy height",
 		run = function(self)
-			if self:hasGarbage("antivoid") then
+			if self:isRunning("antivoid") then
 				self:notify("antivoid is already enabled")
 				return
 			end
 			
+			self:collectGarbage("antivoid")
 			local garbage = self:createGarbage("antivoid")
 			garbage.connection = self:connect(self.runService.Stepped, function()
 				local root = self.playerService:getRootPart()

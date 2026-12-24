@@ -1,10 +1,7 @@
--- Finds the Model that holds the seat, which is the vehicle.
+-- Finds the Model that holds the seat, which is the vehicle. Workspace is a Model too, so a loose seat has none.
 local function getVehicle(seat: BasePart)
-	local current = seat
-	while current and not current:IsA("Model") do
-		current = current.Parent
-	end
-	return current
+	local vehicle = seat:FindFirstAncestorWhichIsA("Model")
+	return if vehicle ~= workspace then vehicle else nil
 end
 
 local function restoreVehicle(self)
@@ -50,7 +47,7 @@ return {
 		end
 	},
 	{
-		action = "vehicleclip|vclip|unvnoclip",
+		action = "vehicleclip|vclip|unvnoclip|unvehiclenoclip",
 		description = "Enables vehicle collision",
 		run = function(self)
 			restoreVehicle(self)

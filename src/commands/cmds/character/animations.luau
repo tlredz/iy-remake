@@ -45,17 +45,30 @@ local function stopDance(self)
 end
 
 local function setCustomAnimations(self, allowed: boolean)
-	self.robloxServices.StarterPlayer.AllowCustomAnimations = allowed
+	local starterPlayer = self.robloxServices.StarterPlayer
+	local success = pcall(function()
+		starterPlayer.AllowCustomAnimations = allowed
+	end)
+	
+	-- some executors cannot write it directly
+	if not success then
+		local sethiddenproperty = self:expectExploit("sethiddenproperty")
+		if not sethiddenproperty then return end
+		
+		sethiddenproperty(starterPlayer, "AllowCustomAnimations", allowed)
+	end
+	
 	refreshAnimations(self)
 end
 
 return {
 	{
 		action = "animation|anim",
-		description = "Plays an animation by its asset ID (optional speed)",
+		description = "Plays an animation by its asset ID (overlay plays it over your other animations)",
 		args = {
 			{ kind = "string", name = "animation id" },
-			{ kind = "number", name = "speed", optional = true }
+			{ kind = "number", name = "speed", optional = true },
+			{ kind = "boolean", name = "overlay", optional = true }
 		},
 		run = function(self, args)
 			local humanoid = self.playerService:getHumanoid()
@@ -63,6 +76,7 @@ return {
 			
 			local id = tostring(args:nextValue())
 			local speed = args:nextValue()
+			local overlay = args:nextValue()
 			if not id:find("rbxassetid://") then
 				id = "rbxassetid://" .. id
 			end
@@ -71,7 +85,7 @@ return {
 			animation.AnimationId = id
 			
 			local track = humanoid:LoadAnimation(animation)
-			track.Priority = Enum.AnimationPriority.Movement
+			track.Priority = if overlay then Enum.AnimationPriority.Action else Enum.AnimationPriority.Movement
 			track:Play()
 			
 			if speed then
@@ -104,6 +118,30 @@ return {
 			local speed = args:nextValue()
 			if track and speed then
 				track:AdjustSpeed(speed)
+			end
+		end
+	},
+	{
+		action = "defemote",
+		description = "Plays one of the default Roblox emotes",
+		args = {
+			kind = "string",
+			name = "emote",
+			options = "wave|point|cheer|laugh|dance|dance2|dance3"
+		},
+		run = function(self, args)
+			local character = self.localPlayer.Character
+			local animate = character and character:FindFirstChild("Animate")
+			local playEmote = animate and animate:FindFirstChild("PlayEmote")
+
+			if not playEmote then
+				self:notify("Emote", "this game does not use the default Roblox animations")
+				return
+			end
+
+			local success, played = pcall(playEmote.Invoke, playEmote, args:nextValue())
+			if not (success and played) then
+				self:notify("Emote", "could not play it. Stand still and try again")
 			end
 		end
 	},

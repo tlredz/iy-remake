@@ -129,7 +129,7 @@ local function createPopup(parent, order, copyable: boolean)
 				ImageColor3 = "Colors.Icons",
 			},
 		})
-
+		
 		assetsService:loadImage(copyButton, "lucide-clipboard-copy")
 	end
 
@@ -444,9 +444,10 @@ function notifier:add(title, message, duration, choices, options)
 	local copyable = options ~= nil and options.copy == true and executorEnv.setclipboard ~= nil
 
 	local descHolder, copyButton
-	item.frame, item.titleLabel, item.textLabel, item.pinButton, item.closeButton, descHolder, copyButton =
-		createPopup(self.container, self.nextOrder, copyable)
-
+	
+	item.frame, item.titleLabel, item.textLabel, item.pinButton, item.closeButton, descHolder, copyButton
+		= createPopup(self.container, self.nextOrder, copyable)
+	
 	-- what the copy button copies: options.copyText when it is given, otherwise the message
 	item.copyButton = copyButton
 	item.copyText = tostring(if options and options.copyText ~= nil then options.copyText else message)
@@ -538,11 +539,14 @@ end
 
 -- options (optional) is a table. copy = true gives the popup a copy button, which copies copyText, or else the message
 function notifier:notify(title, message, duration, options)
-	if message == nil then
-		message = title
-		title = config.defaultTitle
+	if type(message) ~= "string" then
+		message, title, options, duration = title, config.defaultTitle, duration, message
 	end
-
+	
+	if typeof(duration) == "table" then
+		options, duration = duration, nil
+	end
+	
 	title = tostring(title)
 
 	if not self.container then

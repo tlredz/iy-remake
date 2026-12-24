@@ -1,5 +1,4 @@
 local resolvePlayers = require("../systems/resolvePlayers")
-local chatSender = require("../systems/chatSender")
 
 local DAY = 86400
 local USERS_API = "https://users.roblox.com/v1/users/"
@@ -19,13 +18,6 @@ local function joinDate(self, player: Player): string
 	end
 
 	return "~" .. os.date("!%Y-%m-%d", os.time() - player.AccountAge * DAY)
-end
-
-local function chat(self, message: string)
-	local sent, reason = chatSender.send(message)
-	if not sent then
-		self:notify("Chat", `could not send the message: {reason}`)
-	end
 end
 
 return {
@@ -54,19 +46,6 @@ return {
 		end
 	},
 	{
-		action = "chatage",
-		description = "Chats the age of a player",
-		args = {
-			kind = "player",
-			optional = true
-		},
-		run = function(self, args)
-			for _, player in resolvePlayers(args:nextValue()) do
-				chat(self, `{player.Name}'s account is {player.AccountAge} day(s) old`)
-			end
-		end
-	},
-	{
 		action = "joindate|jd",
 		description = "Tells you the date the player joined Roblox",
 		args = {
@@ -76,19 +55,6 @@ return {
 		run = function(self, args)
 			for _, player in resolvePlayers(args:nextValue()) do
 				self:notify("Join date", `{player.Name} joined Roblox on {joinDate(self, player)}`)
-			end
-		end
-	},
-	{
-		action = "chatjoindate|cjd",
-		description = "Chats the date the player joined Roblox",
-		args = {
-			kind = "player",
-			optional = true
-		},
-		run = function(self, args)
-			for _, player in resolvePlayers(args:nextValue()) do
-				chat(self, `{player.Name} joined Roblox on {joinDate(self, player)}`)
 			end
 		end
 	},
@@ -105,19 +71,6 @@ return {
 
 			setclipboard(target.Name)
 			self:notify("Copy name", `copied {target.Name}`)
-		end
-	},
-	{
-		action = "userid|id",
-		description = "Notifies a players user ID",
-		args = {
-			kind = "player",
-			optional = true
-		},
-		run = function(self, args)
-			for _, player in resolvePlayers(args:nextValue()) do
-				self:notify("User ID", `{player.Name}: {player.UserId}`)
-			end
 		end
 	}
 }

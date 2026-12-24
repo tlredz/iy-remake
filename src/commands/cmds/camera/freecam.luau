@@ -20,7 +20,7 @@ end
 return {
 	{
 		client = true,
-		action = "freecam|fc",
+		action = "freecam|fc|fcam",
 		description = "Allows you to freely move camera around the game",
 		args = {
 			kind = "number",

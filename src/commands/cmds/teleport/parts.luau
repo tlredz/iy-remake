@@ -1,17 +1,20 @@
 -- Moves the character to a CFrame, either instantly or with a tween.
 -- Un-seats the character and waits a little first, like the original IY.
-local function travelTo(self, targetCFrame: CFrame, tween: boolean)
+-- A tween is waited for, so each part is reached before going to the next one.
+-- Returns false when the trip was cancelled (canceltp, or another teleport).
+local function travelTo(self, targetCFrame: CFrame, tween: boolean): boolean
 	self.playerService:unseat()
 	task.wait(self.privateEnv.gotopartDelay or 0.1)
 
 	if tween then
-		self.playerService:tweenTeleportTo({
+		local trip = self.playerService:tweenTeleportTo({
 			target = targetCFrame,
 			speed = self.privateEnv.tweenSpeed
 		})
-	else
-		self.playerService:setRootCFrame(targetCFrame)
+		return trip ~= nil and trip.Completed:Wait() == Enum.PlaybackState.Completed
 	end
+
+	return self.playerService:setRootCFrame(targetCFrame)
 end
 
 -- config: action, description, kind, argName, className, field ("Name" or "ClassName"), cframeOf, tween
@@ -22,11 +25,17 @@ local function createGotoCommand(config)
 		args = { kind = config.kind, name = config.argName },
 		run = function(self, args)
 			local query = (args:nextValue() or ""):lower()
+			local found = false
 			
 			for _, object in workspace:GetDescendants() do
 				if object:IsA(config.className) and object[config.field]:lower() == query then
-					travelTo(self, config.cframeOf(object), config.tween)
+					found = true
+					if not travelTo(self, config.cframeOf(object), config.tween) then return end
 				end
+			end
+			
+			if not found then
+				self:notify("Goto", `nothing named '{query}' was found`)
 			end
 		end
 	}

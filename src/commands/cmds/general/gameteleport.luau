@@ -1,5 +1,4 @@
 local stringPlaceId = tostring(game.PlaceId)
-local stringJobId = tostring(game.JobId)
 
 return {
 	{
@@ -15,13 +14,12 @@ return {
 		end
 	},
 	{
-		action = "teleportjobid|tpjobid",
+		action = "teleportjobid|tpjobid|joinjobid|jjid|jid",
 		description = "Joins a game by jobid",
 		args = {
 			{
 				kind = "string",
-				name = "job id",
-				options = { stringJobId }
+				name = "job id"
 			},
 			{
 				kind = "number",

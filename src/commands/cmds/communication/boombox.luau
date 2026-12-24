@@ -9,11 +9,15 @@ return {
 			kind = "player"
 		},
 		run = function(self, args)
+			-- the sounds that were playing, for unmuteboombox
+			local muted = self:registerGarbage("mutedBoombox")
+			
 			for _, player in resolvePlayers(args:nextValue()) do
 				for _, container in { player.Character, player:FindFirstChildOfClass("Backpack") } do
 					for _, sound in container:GetDescendants() do
-						if sound:IsA("Sound") then
+						if sound:IsA("Sound") and sound.Playing then
 							sound.Playing = false
+							muted[sound] = player
 						end
 					end
 				end
@@ -28,12 +32,13 @@ return {
 			kind = "player"
 		},
 		run = function(self, args)
+			-- only the sounds that were muted: a character also has the sounds of its steps, jumps and falls
+			local muted = self:registerGarbage("mutedBoombox")
+			
 			for _, player in resolvePlayers(args:nextValue()) do
-				local character = player.Character
-				if not character then return end
-				
-				for _, sound in character:GetDescendants() do
-					if sound:IsA("Sound") and not sound.Playing then
+				for sound, owner in muted do
+					if owner == player then
+						muted[sound] = nil
 						sound.Playing = true
 					end
 				end

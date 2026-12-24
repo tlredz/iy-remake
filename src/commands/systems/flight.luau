@@ -1,11 +1,12 @@
 -- Flight shared by fly and vehiclefly.
 -- Movement follows the camera and reads humanoid.MoveDirection, so keyboard and the
 -- mobile thumbstick both work. The up and down keys (flyUp / flyDown in Settings > Command Settings) move the
--- character up and down while the qefly hotkeys are on.
+-- character up and down while the qefly hotkeys are on. On a phone the UP and DOWN buttons do the same.
 
 local robloxServices = require("../../framework/services/rbxServices")
 local keyboardService = require("../../framework/services/keyboardService")
 local objectDecoy = require("./objectDecoy")
+local holdButtons = require("./holdButtons")
 
 local UserInputService = robloxServices.UserInputService
 
@@ -31,7 +32,15 @@ local function getDirection(self, humanoid: Humanoid): Vector3
 	local sideways = move:Dot(flatten(cframe.RightVector))
 
 	local vertical = 0
-	if self.privateEnv.qeFly ~= false then
+	if holdButtons.isHeld("up") then
+		vertical += 1
+	end
+	if holdButtons.isHeld("down") then
+		vertical -= 1
+	end
+
+	-- IsKeyDown is also true while typing, so the letters of a chat message would move the character
+	if self.privateEnv.qeFly ~= false and not UserInputService:GetFocusedTextBox() then
 		if UserInputService:IsKeyDown(keyboardService:getBinding("flyUp")) then
 			vertical += 1
 		end
@@ -70,6 +79,8 @@ end
 function flight.stop(self, garbageName: string)
 	local garbage = self:collectGarbage(garbageName)
 	if not garbage then return end
+
+	holdButtons.hide(garbageName)
 
 	if garbage.connection then
 		garbage.connection:Disconnect()
@@ -121,6 +132,7 @@ function flight.start(self, options)
 	garbage.gyro = gyro
 	garbage.humanoid = humanoid
 	garbage.kind = options.kind
+	holdButtons.show(self, options.garbageName)
 
 	garbage.connection = self:connect(self.runService.Heartbeat, function()
 		if not root:IsDescendantOf(workspace) or humanoid.Health <= 0 then

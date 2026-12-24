@@ -3,7 +3,7 @@ return {
 	require("./console"),        -- done
 	require("./scripts"),        -- done
 	require("./serverinfo"),     -- done
-	require("./gameinfo"),       -- done
+	-- require("./gameinfo"),       -- done
 	require("./creatorid"),      -- done
 	require("./rejoin"),         -- done
 	require("./autorejoin"),     -- done
@@ -22,6 +22,8 @@ return {
 	require("./allowrejoin"),
 	require("./cancelteleport"),      -- done
 	require("./volume"),              -- done
+	require("./sounds"),
+	require("./savelogs"),
 	require("./antilag"),             -- done
 	require("./screen"),              -- done
 	require("./lastcommand"),         -- done
@@ -30,11 +32,11 @@ return {
 	require("./use2022materials"),    -- done
 	require("./alignmentkeys"),       -- done
 	require("./ctrllock"),            -- done
-	require("./exit"),                -- done
 	-- require("./removecommand"),
 	require("./breakloops"),
-	require("./notifyjobid"),
+	require("./currentplace"),
 	require("./copyids"),
+	require("../playerinfo"),
 	require("./inviteprompt"),
 	require("./enable"),
 	require("./nilinstances"),

@@ -72,7 +72,7 @@ return {
 		action = "togglenoclip",
 		description = "Toggles noclip",
 		run = function(self)
-			self:run(if self:hasGarbage("noclip") then "unnoclip" else "noclip")
+			self:run(if self:isRunning("noclip") then "unnoclip" else "noclip")
 		end
 	}
 }

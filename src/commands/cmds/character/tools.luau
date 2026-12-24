@@ -98,5 +98,28 @@ return {
 				end
 			end
 		end
+	},
+	{
+		action = "viewbackpack|viewbp|viewtools|checktools",
+		description = "Shows the tools a player has",
+		args = { kind = "player" },
+		run = function(self, args)
+			for _, player in resolvePlayers(args:nextValue()) do
+				local names = {}
+				
+				local function addTools(container: Instance?, suffix: string)
+					for _, object in container and container:GetChildren() or {} do
+						if isTool(object) then
+							table.insert(names, object.Name .. suffix)
+						end
+					end
+				end
+				
+				addTools(player.Character, " (equipped)")
+				addTools(player:FindFirstChildOfClass("Backpack"), "")
+				
+				self:notify(`{player.Name}'s tools`, if #names > 0 then table.concat(names, ", ") else "no tools")
+			end
+		end
 	}
 }

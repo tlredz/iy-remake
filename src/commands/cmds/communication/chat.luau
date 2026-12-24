@@ -154,9 +154,15 @@ return {
 			if not message then return end
 
 			for _, player in targets do
-				if player ~= self.localPlayer then
-					say(self, "Whisper", `/w {player.Name} {message}`)
-				end
+				if player == self.localPlayer then continue end
+
+				-- each one in its own thread: opening a whisper can take a moment
+				task.spawn(function()
+					local success, reason = chatSender.whisper(player, message)
+					if not success then
+						self:notify("Whisper", reason)
+					end
+				end)
 			end
 		end
 	},

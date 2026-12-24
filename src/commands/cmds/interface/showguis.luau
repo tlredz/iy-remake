@@ -21,8 +21,12 @@ local function bind(self, tag, value)
 	
 	local garbage = self:createGarbage(tag)
 	local playerGui = self.localPlayer.PlayerGui
+	-- the thumbstick and the jump button of a phone: without them you could not move
+	local touchGui = playerGui:FindFirstChild("TouchGui")
 	
 	for _, object in playerGui:GetDescendants() do
+		if touchGui and object:IsDescendantOf(touchGui) then continue end
+		
 		if object:IsA("GuiObject") and object.Visible ~= value then
 			local original = object.Visible
 			object.Visible = value

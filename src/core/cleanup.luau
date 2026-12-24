@@ -3,10 +3,17 @@ local logger = require("../utils/logger")
 
 local cleanup = {}
 
+-- The garbages whose loops and connections ended with the last run (commandsController:isRunning reads this).
+-- Weak keys: it does not keep a garbage alive after its command drops it
+local stoppedGarbages = privateEnv.iyStoppedGarbages or setmetatable({}, { __mode = "k" })
+privateEnv.iyStoppedGarbages = stoppedGarbages
+
 -- Loops and threads of the last run keep going on their own, and their connections are already gone.
 -- Their garbage stays on purpose, so the 'un' commands can still undo what that run changed.
 local function stopRunning(garbage)
 	if type(garbage) ~= "table" then return end
+
+	stoppedGarbages[garbage] = true
 
 	-- a garbage with its own stop (wallwalk's controller) is stopped the same way
 	if type(garbage.stop) == "function" then

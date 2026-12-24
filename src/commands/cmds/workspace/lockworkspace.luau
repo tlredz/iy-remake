@@ -7,12 +7,12 @@ return {
 		action = "lockworkspace|lockws",
 		description = "Locks the whole workspace",
 		run = function(self)
-			local garbage = self:createGarbage("lockworkspace")
-			if not garbage then
+			if self:hasGarbage("lockworkspace") then
 				self:notify("Lock workspace", "the workspace is already locked")
 				return
 			end
 
+			local garbage = self:createGarbage("lockworkspace")
 			local character = self.playerService:getCharacter()
 
 			for _, object in workspace:GetDescendants() do

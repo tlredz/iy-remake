@@ -49,7 +49,7 @@ return {
 		},
 		run = function(self, args)
 			local garbage = self:getGarbage("fly")
-			if garbage and garbage.kind == "vehiclefly" then
+			if self:isRunning("fly") and garbage.kind == "vehiclefly" then
 				self:run("unvehiclefly")
 			else
 				self:run("vehiclefly", args)

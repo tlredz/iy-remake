@@ -5,8 +5,9 @@ local function applyWalkSpeed(humanoid: Humanoid, speed: number)
 end
 
 local function applyJumpPower(humanoid: Humanoid, power: number)
-	local property = if humanoid.UseJumpPower then "JumpPower" else "JumpHeight"
-	objectDecoy.setProperty(humanoid, property, power)
+	-- A game that uses JumpHeight measures the jump in studs, so 50 would be a huge jump there
+	objectDecoy.setProperty(humanoid, "UseJumpPower", true)
+	objectDecoy.setProperty(humanoid, "JumpPower", power)
 end
 
 local function stopLoop(self, garbageName: string)
@@ -18,8 +19,8 @@ local function stopLoop(self, garbageName: string)
 	end
 end
 
--- Keeps a humanoid property set to `value`, including after the character respawns.
-local function startLoop(self, garbageName: string, property: string, apply: (Humanoid, number) -> (), value: number)
+-- Keeps a humanoid value set, whenever one of `properties` changes, including after the character respawns.
+local function startLoop(self, garbageName: string, properties: { string }, apply: (Humanoid, number) -> (), value: number)
 	stopLoop(self, garbageName)
 	
 	local garbage = self:createGarbage(garbageName)
@@ -27,9 +28,11 @@ local function startLoop(self, garbageName: string, property: string, apply: (Hu
 	
 	local function watch(humanoid: Humanoid)
 		apply(humanoid, value)
-		table.insert(garbage.connections, self:connect(humanoid:GetPropertyChangedSignal(property), function()
-			apply(humanoid, value)
-		end))
+		for _, property in properties do
+			table.insert(garbage.connections, self:connect(humanoid:GetPropertyChangedSignal(property), function()
+				apply(humanoid, value)
+			end))
+		end
 	end
 	
 	local humanoid = self.playerService:getHumanoid()
@@ -48,7 +51,7 @@ return {
 		description = "Keeps your walk speed set, even after respawning (default is 16)",
 		args = { kind = "number", name = "walk speed", optional = true },
 		run = function(self, args)
-			startLoop(self, "loopspeed", "WalkSpeed", applyWalkSpeed, args:nextValue() or 16)
+			startLoop(self, "loopspeed", { "WalkSpeed" }, applyWalkSpeed, args:nextValue() or 16)
 		end
 	},
 	{
@@ -63,7 +66,7 @@ return {
 		description = "Keeps your jump power set, even after respawning (default is 50)",
 		args = { kind = "number", name = "jump power", optional = true },
 		run = function(self, args)
-			startLoop(self, "loopjumppower", "JumpPower", applyJumpPower, args:nextValue() or 50)
+			startLoop(self, "loopjumppower", { "JumpPower", "UseJumpPower" }, applyJumpPower, args:nextValue() or 50)
 		end
 	},
 	{

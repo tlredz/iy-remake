@@ -55,7 +55,7 @@ return {
 			
 			for _, target in players do
 				local root = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
-				if not root then return end
+				if not root then continue end
 				
 				local light = Instance.new("PointLight")
 				light.Range = radius

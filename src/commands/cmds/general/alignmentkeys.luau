@@ -6,11 +6,17 @@ local MOVE_KEYS = {
 return {
 	{
 		client = true,
+		platform = "PC",
 		action = "alignmentkeys",
-		description = "Enables the left and right alignment keys (comma and period)",
+		description = "Enables the left and right alignment keys (comma and period) (PC)",
 		run = function(self)
+			if self:isRunning("alignmentkeys") then
+				self:notify("Alignment Keys", "already enabled")
+				return
+			end
+			
+			self:run("unalignmentkeys")
 			local garbage = self:createGarbage("alignmentkeys")
-			if not garbage then return end
 			
 			garbage.akConn = self:connect(self.robloxServices.UserInputService.InputBegan, function(inp, processed)
 				if processed then return end

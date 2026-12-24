@@ -185,9 +185,17 @@ return {
 				return
 			end
 			
+			-- while the player respawns there is no root part, so the last position is used until there is one
+			local lastPosition = nil
+			
 			startPathfind(self, true, function()
+				if target.Parent == nil then return nil end
+				
 				local root = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
-				return root and root.Position
+				if root then
+					lastPosition = root.Position
+				end
+				return lastPosition
 			end)
 		end
 	},

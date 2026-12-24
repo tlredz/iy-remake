@@ -210,10 +210,11 @@ return {
 	{
 		client = true,
 		action = "unpartesp|nopartesp",
-		description = "removes partesp",
+		description = "Removes partesp (no name: removes all of them)",
 		args = {
 			kind = "string",
-			name = "part name"
+			name = "part name",
+			optional = true
 		},
 		run = function(self, args)
 			local names = privateEnv.partEspNames or {}
@@ -278,8 +279,8 @@ return {
 	{
 		client = true,
 		action = "unlocate|nolocate",
-		description = "Removes locate",
-		args = { kind = "player" },
+		description = "Removes locate (no player: removes all of them)",
+		args = { kind = "player", optional = true },
 		run = function(self, args)
 			local text = args:nextValue()
 

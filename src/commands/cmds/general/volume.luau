@@ -7,7 +7,7 @@ return {
 		clamp = {0, 10}
 	},
 	run = function(self, args)
-		local volume = 1 / args:nextValue()
+		local volume = args:nextValue() / 10
 		self.userGameSettings.MasterVolume = volume
 	end
 }
