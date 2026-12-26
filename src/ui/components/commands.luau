@@ -613,18 +613,16 @@ function commands:create()
 		Size                   = UDim2.fromScale(1, 0),
 		Position               = UDim2.fromScale(0, 0.4),
 		ClearTextOnFocus       = false,
-		ShowNativeInput        = false,
+		ShowNativeInput        = true,
 		TextSize               = 0,
 		Text                   = "",
-		MultiLine              = true
+		MultiLine              = true,
+		Interactable           = true
 	})
 
-	-- the box is never clicked: the command bar button gives it the focus (captureFocus). The window is drawn above
-	-- it and absorbs the clicks, and when the window is hidden the input is turned off too (if the client has it)
+	-- the command bar button gives the invisible input box the focus (captureFocus). The box must stay interactive
+	-- so CaptureFocus and the native keyboard can actually deliver text; the window is handled by the bar above it.
 	self.searchBox.ZIndex = 0
-	pcall(function()
-		self.searchBox.Interactable = false
-	end)
 	
 	self.commandsFolder = createService.new("Folder", "Commands")
 
