@@ -218,8 +218,8 @@ function scrollBar:createButtonsArrows()
 	local downButton = self.downButton
 	local upButton = self.upButton
 	
-	createArrow(4, 0.55, downButton.Name).Parent = downButton
-	createArrow(4, 0.55, upButton.Name).Parent = upButton
+	createArrow(downButton.Name).Parent = downButton
+	createArrow(upButton.Name).Parent = upButton
 end
 
 function scrollBar:canScrollUp()
@@ -339,12 +339,10 @@ function scrollBar:setScrollBarThickness(thickness)
 end
 
 function scrollBar:updateArrowTransparency(button, transparent)
-	if not button:FindFirstChild("Arrow") then return end
+	local arrow = button:FindFirstChild("Arrow")
+	if not arrow then return end
 	
-	for _, frame in button.Arrow:GetChildren() do
-		if not frame:IsA("GuiObject") then continue end
-		frame.Transparency = transparent and 0.6 or 0
-	end
+	arrow.ImageTransparency = transparent and 0.6 or 0
 end
 
 function scrollBar:drawThumb()

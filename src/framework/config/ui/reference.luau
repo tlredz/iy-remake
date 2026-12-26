@@ -33,7 +33,7 @@ local config = {
 	sections = {
 		{
 			{ "title", "Commands Colors" },
-			{ "text", `{colorFromRGB("COMMAND_UNDEFINED", cmdsColors.undefined)} -> This command don't work (BETA)` },
+			{ "text", `{colorFromRGB("COMMAND_UNDEFINED", cmdsColors.undefined)} -> This command doesn't work yet (BETA)` },
 			{ "text", `{colorFromRGB("CLIENT", cmdsColors.client)} -> Only works on client` },
 			{ "text", `{colorFromRGB("DEPRECATED", cmdsColors.deprecated)} -> This command is deprecated` }
 		},

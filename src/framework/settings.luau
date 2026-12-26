@@ -32,8 +32,9 @@ return {
 		legacyIconsKey = "interface.legacyIcons",
 		commands = {
 			padding = 0,
-			labelSize = 17,
+			labelSize = 18, -- 10 rows fill the 180 px of the list (ui/init createMainScroll), with no empty space under them
 			textSize = 14,
+			rowChars = 35, -- letters of the monospace font that fit a row at this textSize, before the scroll bar
 			placeholderText = ">_ command bar"
 		},
 		window = {

@@ -5,10 +5,14 @@
 -- It is styled like the server info window, and it stays hidden until it is opened.
 
 local createService = require("../services/createService")
-local assetsService = require("../services/assetsService")
 local themeService = require("../services/themeService")
 local notifier = require("../notifier")
 local dragInstance = require("../utils/dragInstance")
+local windowFit = require("../utils/windowFit")
+local createWindowFrame = require("../elements/windowFrame")
+local createIconButton = require("../elements/iconButton")
+local iconsConfig = require("../../framework/config/ui/icons")
+local cornersConfig = require("../../framework/config/ui/corners")
 local coreGui = require("../coreGui")
 
 local connectionService = require("../../framework/services/connectionService")
@@ -24,7 +28,6 @@ local windowConfig = config.window
 local textSizes = config.textSizes
 local buttonsConfig = config.buttons
 
-local SHOWN_POSITION = UDim2.new(0.5, -windowConfig.width / 2, 0, windowConfig.shownY)
 local HIDDEN_POSITION = UDim2.new(0.5, -windowConfig.width / 2, 0, windowConfig.hiddenY)
 
 local HOVER_COLOR = Color3.fromRGB(255, 255, 255)
@@ -199,10 +202,8 @@ function partPath:create()
 		return self.frame
 	end
 
-	local frame = createService.new("Frame", "PartPath", {
-		Active = true,
+	local frame = createWindowFrame("PartPath", {
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
 		Position = HIDDEN_POSITION,
 		Size = UDim2.fromOffset(windowConfig.width, 0),
 		Visible = false,
@@ -213,12 +214,9 @@ function partPath:create()
 	})
 
 	local topBar = createService.new("Frame", "TopBar", frame, {
-		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
 		LayoutOrder = 1,
 		Size = UDim2.new(1, 0, 0, windowConfig.topBarHeight),
-		ThemeTag = {
-			BackgroundColor3 = "Colors.Background",
-		},
 	})
 
 	createService.new("TextLabel", "Title", topBar, {
@@ -232,30 +230,17 @@ function partPath:create()
 		},
 	})
 
-	local exitButton = createService.new("ImageButton", "Exit", topBar, {
-		AnchorPoint = Vector2.new(1, 0.5),
-		BackgroundTransparency = 1,
-		Position = UDim2.new(1, -windowConfig.closeInset, 0.5, 0),
-		Size = UDim2.fromOffset(windowConfig.closeIconSize, windowConfig.closeIconSize),
-		ThemeTag = {
-			ImageColor3 = "Colors.Icons",
-		},
-	})
-
-	assetsService:loadImage(exitButton, "lucide-custom-x")
+	local exitButton = createIconButton(topBar, "Exit", "lucide-custom-x", { iconSize = iconsConfig.closeSize, inset = iconsConfig.closeInset })
 
 	local body = createService.new("Frame", "Body", frame, {
 		Active = true,
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
 		LayoutOrder = 2,
 		Size = UDim2.new(1, 0, 0, 0),
-		ThemeTag = {
-			BackgroundColor3 = "Colors.Background",
-		},
 
 		createService.new("UIPadding", {
-			PaddingBottom = UDim.new(0, windowConfig.verticalPadding),
+			PaddingBottom = UDim.new(0, cornersConfig.contentInset),
 			PaddingTop = UDim.new(0, windowConfig.verticalPadding),
 		}),
 		createService.new("UIListLayout", {
@@ -339,7 +324,15 @@ function partPath:open(onSelectPart)
 
 	self.isOpen = true
 	self.frame.Visible = true
-	self.frame:TweenPosition(SHOWN_POSITION, Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, windowConfig.tweenTime, true)
+
+	task.spawn(function()
+		-- its height comes from its rows, and it is only known once they are laid out
+		task.wait()
+		if not self.isOpen then return end
+
+		local position = windowFit.place(self.frame, { width = windowConfig.width, y = windowConfig.shownY })
+		self.frame:TweenPosition(position, Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, windowConfig.tweenTime, true)
+	end)
 
 	self:startSelecting()
 end

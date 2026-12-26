@@ -85,7 +85,7 @@ end
 local function sendWebhook(player: Player, message: string)
 	local url = chatLogs.getWebhook()
 	local request = executorEnv.httprequest
-	if not (url and request) then
+	if not (url and request) or message == "" then -- Discord refuses an empty message
 		return
 	end
 

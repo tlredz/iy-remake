@@ -5,8 +5,6 @@ return {
 		title = "Server",
 		width = 250,
 		topBarHeight = 20,
-		closeIconSize = 15,
-		closeInset = 2,
 		rowHeight = 17,
 		rowGap = 0,
 		textInset = 5,
@@ -45,16 +43,15 @@ return {
 		playerId   = "player-id:  ",
 		appearance = "appearance: ",
 		players    = "players:     ",
-		maxPlayers = "max-players: ",
 		gameId     = "game-id:     ",
 		placeId    = "place-id:    ",
 		placeName  = "place-name:  ",
 	},
 
 	time = {
-		hour = "Hour(s)",
-		minute = "Minute(s)",
-		second = "Second(s)",
+		hour = "h",
+		minute = "m",
+		second = "s",
 	},
 
 	messages = {

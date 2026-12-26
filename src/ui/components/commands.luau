@@ -15,6 +15,7 @@ local signal      = require("../../utils/signal")
 local logger      = require("../../utils/logger")
 local tools       = require("../../utils/tools")
 local scaleObject = require("../utils/scaleObject")
+local commandLine = require("../utils/commandLine")
 
 local settingsData = require("../../storage/data/settings")
 local cmdsColors = require("../../framework/config/ui/colors").commands
@@ -857,7 +858,7 @@ function commands:createSection(data)
 		Position            = UDim2.fromOffset(5, 0),
 		BackgroundTransparency = 1,
 		TextXAlignment      = Enum.TextXAlignment.Left,
-		TextYAlignment      = Enum.TextYAlignment.Bottom,
+		TextYAlignment      = Enum.TextYAlignment.Center,
 		RichText            = true,
 		TextSize            = self.configs.textSize - 3,
 		Text                = `<b>#{data.sectionName}</b>`,
@@ -868,7 +869,7 @@ function commands:createSection(data)
 	})
     
 	return createService.new("Frame", {
-		Size = UDim2.new(1, -10, 0, self.configs.labelSize),
+		Size = UDim2.new(1, 0, 0, self.configs.labelSize),
 		BackgroundTransparency = 1,
 		
 		sectionLabel
@@ -947,12 +948,13 @@ function commands:updateDisplayName(cmdData, spaceBeforeArgs)
 	local element     = cmdData.element
 	local commandName = cmdData.name
 	
-	local spaces      = string.rep("—", (spaceBeforeArgs - #commandName) - 2)
+	local dashes, namesOnly = commandLine.fit(#commandName, cmdData.args, spaceBeforeArgs, self.configs.rowChars)
+	local spaces      = string.rep("—", dashes)
 	
 	commandName = self:getCommandColor(commandName, cmdData)
 	local displayName = `{commandName} {commandParser.colorFromName(spaces, "comment")} `
 	
-	local argsText = self.parser:highlightArgsType(cmdData.args)
+	local argsText = self.parser:highlightArgsType(cmdData.args, namesOnly)
 	local text = displayName .. argsText
 	
 	if cmdData.isHolding then
@@ -979,8 +981,9 @@ function commands:calculateTotalSpace()
 end
 
 function commands:calculateVisibleSpace()
-	local scrollSize = self.scrollContainer.AbsoluteSize.Y -- * scaleObject:getScale()
-	return math.floor(scrollSize / self:calculateLabelSize())
+	-- the Size of the holder, not an AbsoluteSize: that one is multiplied by the UI scale, and the rows are not, so once
+	-- the window is on the screen it would count the wrong number of rows for any scale but 1
+	return math.floor(self.scrollHolder.Size.Y.Offset / self:calculateLabelSize())
 end
 
 function commands:calculateLabelSize()
@@ -1236,6 +1239,7 @@ function commands.new(config)
 			placeholderText = cfg("placeholderText"),
 			padding = cfg("padding"),
 			labelSize = cfg("labelSize"),
+			rowChars  = cfg("rowChars"),
 			textSize = cfg("textSize")
 		},
 		

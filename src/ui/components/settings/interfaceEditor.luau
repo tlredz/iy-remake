@@ -3,6 +3,7 @@
 --   Keep Menu Open              the switch that was in General: the window stays open (the dock reads it)
 --   UI Scale                    a slider of the UI scale, from the min to the max scale of framework/settings
 --   Transparent When Minimized  the window fades out while it is minimized, so it covers less of the game (the dock)
+--   Large Notifications         every notification is a card, and not a small box for the short ones (ui/notifier)
 --   Hide IY                     the box of hideiy: checked, the window is hidden until the prefix key or the IY button
 -- Built by build(page, ctx): ctx.back goes to the panel, ctx.actions has the window's functions (getScale, setScale,
 -- isHidden, setHidden), and ctx.onSwitch tells the panel that a switch changed. See settings/init.lua.
@@ -90,6 +91,13 @@ local function build(page: ScrollingFrame, ctx)
 		if ctx.onSwitch then
 			ctx.onSwitch("transparentWhenMinimized", enabled)
 		end
+	end)
+
+	-- the notifier reads the flag at each notification, so the next one already follows it
+	switchRow(list, TEXT.largeNotifications, TEXT.icons.largeNotifications, function()
+		return readFlag(config.keys.largeNotifications)
+	end, function(enabled: boolean)
+		saveFlag(config.keys.largeNotifications, enabled)
 	end)
 
 	switchRow(list, TEXT.hide, TEXT.icons.hide, function()

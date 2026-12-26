@@ -4,6 +4,7 @@
 -- the first child, so the top bar is drawn over it (see services/backgroundService).
 
 local createService = require("../services/createService")
+local createIconButton = require("../elements/iconButton")
 
 local mainFrame = {}
 
@@ -42,27 +43,8 @@ function mainFrame:create()
 		}
 	})
 
-	local settingsButton = createService.new("ImageButton", topBar, {
-		Name = "SettingsButton",
-		BackgroundTransparency = 1,
-		Position = UDim2.new(1, -2, 0.5, 0),
-		AnchorPoint = Vector2.new(1, 0.5),
-		Size = UDim2.fromOffset(19, 19),
-		ThemeTag = {
-			ImageColor3 = "Colors.Icons"
-		}
-	})
-
-	local referenceButton = createService.new("ImageButton", topBar, {
-		Name = "ReferenceButton",
-		BackgroundTransparency = 1,
-		Position = UDim2.new(1, -22, 0.5, 0),
-		AnchorPoint = Vector2.new(1, 0.5),
-		Size = UDim2.fromOffset(15, 15),
-		ThemeTag = {
-			ImageColor3 = "Colors.Icons"
-		}
-	})
+	local settingsButton = createIconButton(topBar, "SettingsButton", "lucide-settings")
+	local referenceButton = createIconButton(topBar, "ReferenceButton", "lucide-book-open", { slot = 1 })
 
 	return {
 		mainFrame = frame,

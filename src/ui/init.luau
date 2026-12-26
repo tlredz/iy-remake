@@ -16,7 +16,6 @@ local logger = require("../utils/logger")
 local tools = require("../utils/tools")
 
 local createService = require("./services/createService")
-local assetsService = require("./services/assetsService")
 local themeService = require("./services/themeService")
 local backgroundService = require("./services/backgroundService")
 
@@ -27,6 +26,7 @@ local notifier = require("./notifier")
 local titleFormatter = require("./utils/titleFormatter")
 local scaleObject = require("./utils/scaleObject")
 local notificationPlacement = require("./utils/notificationPlacement")
+local windowCorners = require("./utils/windowCorners")
 
 local mainFrameComponent = require("./components/mainFrame")
 local scrollBarComponent = require("./components/scrollBar")
@@ -237,9 +237,6 @@ function interface:createMainFrame()
 	-- the custom background sits behind the window's contents (see ui/services/backgroundService)
 	backgroundService:attach(mainFrame, elements.background)
 
-	assetsService:loadImage(self.buttons.settings, "lucide-settings")
-	assetsService:loadImage(self.buttons.reference, "lucide-book-open")
-	
 	self:createMainScroll(mainFrame)
 
 	self.settings = settingsComponent.new({
@@ -307,6 +304,7 @@ function interface:createCommands()
 			placeholderText = frameworkSettings.ui.commands.placeholderText,
 			padding = frameworkSettings.ui.commands.padding,
 			labelSize = frameworkSettings.ui.commands.labelSize,
+			rowChars = frameworkSettings.ui.commands.rowChars,
 			textSize = frameworkSettings.ui.commands.textSize,
 		},
 	})
@@ -382,6 +380,8 @@ end
 
 function interface:dragMainFrame(mainFrame)
 	mainFrame.Size = frameworkSettings.ui.window.windowSize
+
+	windowCorners.attach(mainFrame)
 
 	mainFrame.Position = UDim2.fromOffset(1e5, 1e5)
 	mainFrame.Position = self:calculateMainFramePosition()
@@ -607,9 +607,10 @@ end
 -- a top bar button shows whether its window is open: the Primary color while it is, the icon color otherwise.
 -- It goes through the theme service, so the theme change keeps it right
 function interface:paintTopButton(button: GuiObject, active: boolean)
-	if not button then return end
+	local icon = button and button:FindFirstChild("Icon")
+	if not icon then return end
 
-	themeService:addObject(button, {
+	themeService:addObject(icon, {
 		ImageColor3 = if active then "Colors.Primary" else "Colors.Icons",
 	})
 end
@@ -621,8 +622,6 @@ function interface:createReference()
 	reference.onOpenChanged = function(open)
 		self:paintTopButton(self.buttons.reference, open)
 	end
-
-	assetsService:loadImage(reference.closeIcon, "lucide-custom-x")
 
 	referenceFrame.Parent = self.screenGui
 	self.reference = reference
@@ -690,6 +689,8 @@ function interface:updateNotificationsPosition()
 
 	-- the popups are fitted to the room the stack has from where it is anchored
 	notifier:setRoom(spot.room)
+	notifier:setSide(spot.anchorX == 0)
+	notifier:setEdge(spot.edge)
 
 	container.AnchorPoint = Vector2.new(spot.anchorX, spot.anchorY)
 	container.Position = UDim2.new(spot.x.scale, spot.x.offset, spot.y.scale, spot.y.offset)

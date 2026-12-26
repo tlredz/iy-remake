@@ -17,16 +17,33 @@ local function isEnabled()
 	return settingsData:getValue(keepiyConfig.settingKey) == true
 end
 
+-- The code that runs after the teleport. It uses the first source that compiles: the local bundle, the release of this
+-- same version, then the latest release. So a teleport does not change the version in the middle of a session
 local function buildLoader()
-	local url = fetchService.downloadUrl(keepiyConfig.bundleName)
+	local lines = {
+		"local sources = {",
+		`\tfunction() return readfile("{keepiyConfig.localBundlePath}") end,`,
+	}
 
-	return table.concat({
-		"local ok, source = pcall(readfile, \"" .. keepiyConfig.localBundlePath .. "\")",
-		"if not ok or type(source) ~= \"string\" or source == \"\" then",
-		"\tsource = game:HttpGet(\"" .. url .. "\")",
+	for _, url in fetchService.downloadUrls(keepiyConfig.bundleName) do
+		table.insert(lines, `\tfunction() return game:HttpGet("{url}") end,`)
+	end
+
+	for _, line in {
+		"}",
+		"for _, get in ipairs(sources) do",
+		"\tlocal ok, source = pcall(get)",
+		"\tlocal chunk = ok and type(source) == \"string\" and source ~= \"\" and loadstring(source)",
+		"\tif chunk then",
+		"\t\tchunk()",
+		"\t\tbreak",
+		"\tend",
 		"end",
-		"loadstring(source)()",
-	}, "\n")
+	} do
+		table.insert(lines, line)
+	end
+
+	return table.concat(lines, "\n")
 end
 
 local function onTeleport()

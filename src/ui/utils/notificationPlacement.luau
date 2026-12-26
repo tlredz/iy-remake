@@ -7,6 +7,8 @@
 -- know how much room the stack has, where a small error does no harm.
 -- No Roblox calls here, so it can be checked on its own.
 
+local EDGE_TOLERANCE = 1 -- a stack this close to the edge of the screen is on it (rounding)
+
 local placement = {}
 
 -- window: { x, y, width, height }
@@ -14,7 +16,9 @@ local placement = {}
 --   width, height: the window's size in logical units
 -- screen: { width, height }  logical units (the UI scale is already divided out)
 -- stack:  { width }
--- Returns the stack's position as { scale, offset } pairs, its anchorX / anchorY, and the room: how tall the
+-- gap:    the space between the stack and the window
+-- Returns the stack's position as { scale, offset } pairs, its anchorX / anchorY, the edge of the screen it is on
+-- ("top", "bottom" or nil when it is on none), and the room: how tall the
 -- stack can get from its anchor to the edge of the screen (logical units).
 function placement.compute(window, screen, stack, gap: number)
 	-- the side: the stack goes beside the window, on the side with room for it (the right side is preferred)
@@ -47,10 +51,14 @@ function placement.compute(window, screen, stack, gap: number)
 	-- the stack grows towards the middle of the screen: up from the bottom of the visible window when the
 	-- visible part is in the lower half, down from its top otherwise (same rule as before, on the visible part)
 	local visibleCenter = (math.max(top, 0) + math.min(bottom, screen.height)) / 2
-	local growsUp = visibleCenter > screen.height / 2
+	-- a window as tall as the screen is on both edges: the bottom one wins, or the stack would jump between the two
+	local growsUp = visibleCenter > screen.height / 2 - EDGE_TOLERANCE
 
 	local y, anchorY, room
+	local edge = nil
 	if growsUp then
+		edge = if bottom >= screen.height - EDGE_TOLERANCE then "bottom" else nil
+
 		-- a window that hangs below the screen (minimized) has its visible bottom on the screen's bottom edge
 		if bottom >= screen.height then
 			y = { scale = 1, offset = 0 }
@@ -60,6 +68,8 @@ function placement.compute(window, screen, stack, gap: number)
 		anchorY = 1
 		room = math.min(bottom, screen.height)
 	else
+		edge = if top <= EDGE_TOLERANCE then "top" else nil
+
 		if top < 0 then
 			y = { scale = 0, offset = 0 }
 		else
@@ -74,6 +84,7 @@ function placement.compute(window, screen, stack, gap: number)
 		y = y,
 		anchorX = if onRight then 0 else 1,
 		anchorY = anchorY,
+		edge = edge,
 		room = math.max(room, 0),
 	}
 end

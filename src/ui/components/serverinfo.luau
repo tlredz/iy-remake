@@ -1,10 +1,14 @@
 -- src/ui/components/info.luau
 
 local createService = require("../services/createService")
-local assetsService = require("../services/assetsService")
 local themeService = require("../services/themeService")
 
 local dragInstance = require("../utils/dragInstance")
+local windowFit = require("../utils/windowFit")
+local createWindowFrame = require("../elements/windowFrame")
+local createIconButton = require("../elements/iconButton")
+local iconsConfig = require("../../framework/config/ui/icons")
+local cornersConfig = require("../../framework/config/ui/corners")
 local notifier = require("../notifier")
 
 local tools = require("../../utils/tools")
@@ -19,7 +23,6 @@ local privateEnv = require("../../framework/environment/private")
 local config = require("../../framework/config/ui/serverinfo")
 local textHighlight = require("../../utils/textHighlight")
 
-local SHOWN_POSITION = UDim2.new(0.5, -config.window.width / 2, 0, config.window.shownY)
 local HIDDEN_POSITION = UDim2.new(0.5, -config.window.width / 2, 0, config.window.hiddenY)
 
 local info = {}
@@ -44,19 +47,22 @@ local function copyToClipboard(value)
 	return false
 end
 
+-- the time as rich text: 49s, 2m 10s, 1h 0m 5s
 local function formatTime(totalSeconds)
 	local units = config.time
 	local hours = math.floor(totalSeconds / 3600)
 	local minutes = math.floor((totalSeconds % 3600) / 60)
 	local seconds = math.floor(totalSeconds % 60)
 
+	local text = `{highlight(seconds)}{units.second}`
+	if hours > 0 or minutes > 0 then
+		text = `{highlight(minutes)}{units.minute} {text}`
+	end
 	if hours > 0 then
-		return `{hours} {units.hour}, {minutes} {units.minute}, {seconds} {units.second}`
-	elseif minutes > 0 then
-		return `{minutes} {units.minute}, {seconds} {units.second}`
+		text = `{highlight(hours)}{units.hour} {text}`
 	end
 
-	return `{seconds} {units.second}`
+	return text
 end
 
 local function fetchPlaceName()
@@ -181,10 +187,8 @@ local function createWindow()
 		placeName = nil,
 	}
 
-	local frame = createService.new("Frame", "ServerInfo", {
-		Active = true,
+	local frame = createWindowFrame("ServerInfo", {
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
 		Position = HIDDEN_POSITION,
 		Size = UDim2.fromOffset(windowConfig.width, 0),
 
@@ -194,12 +198,9 @@ local function createWindow()
 	})
 
 	local topBar = createService.new("Frame", "TopBar", frame, {
-		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
 		LayoutOrder = 1,
 		Size = UDim2.new(1, 0, 0, windowConfig.topBarHeight),
-		ThemeTag = {
-			BackgroundColor3 = "Colors.Background",
-		},
 	})
 
 	createService.new("TextLabel", "Title", topBar, {
@@ -213,17 +214,7 @@ local function createWindow()
 		},
 	})
 
-	local closeButton = createService.new("ImageButton", "Exit", topBar, {
-		AnchorPoint = Vector2.new(1, 0.5),
-		BackgroundTransparency = 1,
-		Position = UDim2.new(1, -windowConfig.closeInset, 0.5, 0),
-		Size = UDim2.fromOffset(windowConfig.closeIconSize, windowConfig.closeIconSize),
-		ThemeTag = {
-			ImageColor3 = "Colors.Icons",
-		},
-	})
-
-	assetsService:loadImage(closeButton, "lucide-custom-x")
+	local closeButton = createIconButton(topBar, "Exit", "lucide-custom-x", { iconSize = iconsConfig.closeSize, inset = iconsConfig.closeInset })
 
 	connectionService:Connect(closeButton.Activated, function()
 		info:close()
@@ -232,15 +223,12 @@ local function createWindow()
 	local body = createService.new("Frame", "Body", frame, {
 		Active = true,
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
 		LayoutOrder = 2,
 		Size = UDim2.new(1, 0, 0, 0),
-		ThemeTag = {
-			BackgroundColor3 = "Colors.Background",
-		},
 
 		createService.new("UIPadding", {
-			PaddingBottom = UDim.new(0, windowConfig.verticalPadding),
+			PaddingBottom = UDim.new(0, cornersConfig.contentInset),
 			PaddingTop = UDim.new(0, windowConfig.verticalPadding),
 		}),
 
@@ -275,7 +263,6 @@ local function createWindow()
 
 	createSection(body, nextOrder(), config.headers.statistics)
 	labels.players = createValueLine(body, nextOrder(), line(labelsConfig.players, loading))
-	labels.maxPlayers = createValueLine(body, nextOrder(), line(labelsConfig.maxPlayers, loading))
 
 	labels.placeId = createValueLine(body, nextOrder(), line(labelsConfig.placeId, game.PlaceId), function()
 		return game.PlaceId
@@ -301,9 +288,8 @@ local function updateWindow(window)
 	local players = robloxServices.Players
 
 	while info.window == window do
-		labels.players.Text = line(labelsConfig.players, #players:GetPlayers())
-		labels.maxPlayers.Text = line(labelsConfig.maxPlayers, players.MaxPlayers)
-		labels.time.Text = highlight(formatTime(workspace.DistributedGameTime))
+		labels.players.Text = line(labelsConfig.players, `{#players:GetPlayers()} / {players.MaxPlayers}`)
+		labels.time.Text = formatTime(workspace.DistributedGameTime)
 
 		task.wait(config.window.updateInterval)
 	end
@@ -323,7 +309,15 @@ function info:create()
 	local tweenTime = config.window.tweenTime
 
 	window.frame.Parent = privateEnv.screenGui
-	window.frame:TweenPosition(SHOWN_POSITION, Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, tweenTime, true)
+
+	task.spawn(function()
+		-- its height comes from its rows, and it is only known once they are laid out
+		task.wait()
+		if self.window ~= window then return end
+
+		local position = windowFit.place(window.frame, { width = config.window.width, y = config.window.shownY })
+		window.frame:TweenPosition(position, Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, tweenTime, true)
+	end)
 
 	task.spawn(function()
 		window.placeName = fetchPlaceName()

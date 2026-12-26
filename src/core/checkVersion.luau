@@ -9,7 +9,7 @@ local function checkVersion()
 	local versionToNumber = tools.versionToNumber
 	local currentVersion = require("../version")
 	
-	local latestVersion = fetchService.fetch("/src/version.luau")
+	local latestVersion = fetchService.fetchLatest("/src/version.luau")
 	if latestVersion == nil then return end
 	
 	local versionChunk = loadstring(latestVersion)

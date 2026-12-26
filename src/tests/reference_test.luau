@@ -281,6 +281,11 @@ local reference = module("ui/components/reference", {
         for property, token in tags do object[property] = token end
     end },
     ["../services/assetsService"] = { loadImage = function(_, object, name) icons[object] = name end },
+    ["../utils/windowFit"] = { place = function() return udim2.new(0.5, -250, 0.5, -174) end },
+    ["../elements/windowFrame"] = function(name, properties) return create.new("Frame", name, properties) end,
+    ["../../framework/config/ui/corners"] = { contentInset = 6 },
+    ["../elements/iconButton"] = function(parent, name) return create.new("TextButton", name, parent, {}) end,
+    ["../../framework/config/ui/icons"] = { closeSize = 9 },
     ["../utils/dragInstance"] = drag, ["./scrollBar"] = scrollFactory,
     ["../utils/scaleObject"] = { getScale = function() return 1 end },
     ["../../framework/services/connectionService"] = connections, ["../../framework/environment/executor"] = executor,
@@ -333,7 +338,7 @@ local typesPage, pluginsPage = view.pages.types, view.pages.plugins
 local typesBody = typesPage.entries[1].body
 check("Reference initially selects Types", view.pageId == "types" and typesPage.entries[1].slide.Visible)
 check("Plugins entries start hidden", not pluginsPage.entries[1].slide.Visible and not pluginsPage.entries[2].slide.Visible)
-check("Types has no footer", view.navigation.Visible == false and view.holder.Size.Y.Offset == 300)
+check("Types has no footer", view.navigation.Visible == false and view.holder.Size.Y.Offset == -54)
 check("the thumb starts under Types", view.thumb.Position.X.Scale == 0)
 typesBody.AbsoluteSize.Y = 1400
 pluginsPage.entries[1].body.AbsoluteSize.Y = 2600
@@ -341,12 +346,12 @@ pluginsPage.button.Activated:Fire()
 check("Plugins tab switches page", view.pageId == "plugins" and pluginsPage.entries[1].slide.Visible)
 check("Types hidden after switch", not typesPage.entries[1].slide.Visible)
 check("Plugins uses its own content height", bar.totalSpace == 2600 and bar.index == 0)
-check("the footer shows and the content gives up its room", view.navigation.Visible and view.holder.Size.Y.Offset == 260
+check("the footer shows and the content gives up its room", view.navigation.Visible and view.holder.Size.Y.Offset == -88
     and view.footer.Size.Y.Offset == 40 and view.navigation.Position.Y.Offset == 0)
 check("the thumb slides under the Plugins tab", view.thumb.Position.X.Scale == 0.5)
 check("a switch to Plugins slides Types out to the left", tweened(typesPage.entries[1].slide, function(p)
     return p.Position and p.Position.X.Offset == -36 end))
-check("the content height and the footer are tweened", tweened(view.holder, function(p) return p.Size and p.Size.Y.Offset == 260 end)
+check("the content height and the footer are tweened", tweened(view.holder, function(p) return p.Size and p.Size.Y.Offset == -88 end)
     and tweened(view.navigation, function(p) return p.Position and p.Position.Y.Offset == 0 end))
 check("Plugins starts on its first page", pluginsPage.index == 1 and #pluginsPage.entries == 10)
 check("first page: only NEXT is tonal, BACK is disabled", themes[view.nav.back.button].BackgroundColor3 == "Colors.Tonal.Disabled"
@@ -402,7 +407,7 @@ check("hover tweens were started", #tweenLog > hoverTweens)
 
 view.pages.types.button.Activated:Fire()
 check("switching to Types hides the footer again", view.pageId == "types" and typesPage.entries[1].slide.Visible
-    and view.navigation.Visible == false and view.holder.Size.Y.Offset == 300)
+    and view.navigation.Visible == false and view.holder.Size.Y.Offset == -54)
 check("Types is shown in full", typesPage.entries[1].slide.Visible and not pluginsPage.entries[10].slide.Visible)
 check("Types has every section", countNamed(typesBody, "Section") == #config.sections)
 pluginsPage.button.Activated:Fire()

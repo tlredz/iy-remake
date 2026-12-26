@@ -168,7 +168,7 @@ return {
 			if #pairsFound == 0 then
 				self:notify("Friend groups", "no friends were found between the players in this server")
 			else
-				self:notify("Friend groups", table.concat(pairsFound, ", "))
+				self:notify("Friend groups", table.concat(pairsFound, "\n"))
 			end
 		end
 	}

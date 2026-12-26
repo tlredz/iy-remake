@@ -1,8 +1,8 @@
 -- src/utils/textHighlight.luau
 -- Colors the tokens of a text for the windows and notifications, using rich text:
---   numbers (only digits, like 42 or 3.5)        -> number color
+--   numbers (only digits, like 42, 3.5 or -6)    -> number color
 --   "quoted" or 'quoted' strings (quotes included) -> string color; numbers and tags inside stay string
---   words with letters or digits (10px, player1)  -> left as they are
+--   words with letters or digits (10px, player1)  -> left as they are, and so are the ones joined by '-' (an id)
 --   "@name" or "#name" at the start of a token    -> tag color, in bold
 --   other symbols (: ( ) [ ] { } ...)             -> symbol color
 
@@ -16,6 +16,12 @@ local symbolChars = tools.charset(":#()[]<>{}-––&*$%@")
 
 -- a word is letters, digits, '_' and '.'
 local WORD_PATTERN = "^[%w_%.]+"
+
+-- words joined by '-' (server-id, 5e37a1c2-9052-4f3a): one word when it has a letter. 10-20 is two numbers
+local JOINED_PATTERN = "^[%w_]+%-[%w_%-]*[%w_]"
+
+-- the '-' of a negative number
+local NEGATIVE_PATTERN = "^%-%d+%.?%d*"
 
 -- what a tag holds after its '@' or '#'
 local TAG_PATTERN = "^[%w_]+"
@@ -90,6 +96,22 @@ local function split(text: string)
 			if closing then
 				push(string.sub(text, position, closing), argColors.string, false)
 				position = closing + 1
+				continue
+			end
+		end
+
+		if not isWordChar(previous) then
+			local _, joinedEnd = string.find(text, JOINED_PATTERN, position)
+			if joinedEnd and string.find(string.sub(text, position, joinedEnd), "%a") then
+				push(string.sub(text, position, joinedEnd), nil, false)
+				position = joinedEnd + 1
+				continue
+			end
+
+			local _, negativeEnd = string.find(text, NEGATIVE_PATTERN, position)
+			if negativeEnd and isNumber(string.sub(text, position + 1, negativeEnd)) and not isWordChar(string.sub(text, negativeEnd + 1, negativeEnd + 1)) then
+				push(string.sub(text, position, negativeEnd), argColors.number, false)
+				position = negativeEnd + 1
 				continue
 			end
 		end

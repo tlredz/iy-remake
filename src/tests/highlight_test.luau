@@ -172,6 +172,12 @@ local symbolChars = tools.charset(":#()[]<>{}-––&*$%@")
 -- a word is letters, digits, '_' and '.'
 local WORD_PATTERN = "^[%w_%.]+"
 
+-- words joined by '-' (server-id, 5e37a1c2-9052-4f3a): one word when it has a letter. 10-20 is two numbers
+local JOINED_PATTERN = "^[%w_]+%-[%w_%-]*[%w_]"
+
+-- the '-' of a negative number
+local NEGATIVE_PATTERN = "^%-%d+%.?%d*"
+
 -- what a tag holds after its '@' or '#'
 local TAG_PATTERN = "^[%w_]+"
 
@@ -249,6 +255,22 @@ local function split(text: string)
 			end
 		end
 
+		if not isWordChar(previous) then
+			local _, joinedEnd = string.find(text, JOINED_PATTERN, position)
+			if joinedEnd and string.find(string.sub(text, position, joinedEnd), "%a") then
+				push(string.sub(text, position, joinedEnd), nil, false)
+				position = joinedEnd + 1
+				continue
+			end
+
+			local _, negativeEnd = string.find(text, NEGATIVE_PATTERN, position)
+			if negativeEnd and isNumber(string.sub(text, position + 1, negativeEnd)) and not isWordChar(string.sub(text, negativeEnd + 1, negativeEnd + 1)) then
+				push(string.sub(text, position, negativeEnd), argColors.number, false)
+				position = negativeEnd + 1
+				continue
+			end
+		end
+
 		if isWordChar(char) then
 			local _, wordEnd = string.find(text, WORD_PATTERN, position)
 			local word = string.sub(text, position, wordEnd)
@@ -301,7 +323,11 @@ check("a tag in the middle of text is still a tag", run("x #tag mid") == "x " ..
 check("@ or # inside a word is only a symbol", run("a@b") == "a" .. string.format(SYMBOL, "@") .. "b")
 check("# after a word character is a symbol and the digit a number", run("player#1") == "player" .. string.format(SYMBOL, "#") .. string.format(NUMBER, "1"))
 check("symbols keep the symbol color", run("Health: 100") == "Health" .. string.format(SYMBOL, ":") .. " " .. string.format(NUMBER, "100"))
-check("a minus sign is a symbol, the digits a number", run("-5") == string.format(SYMBOL, "-") .. string.format(NUMBER, "5"))
+check("a negative number is one number", run("-5") == string.format(NUMBER, "-5"))
+check("negative decimals in a position", run("(9, -6.5)") == string.format(SYMBOL, "(") .. string.format(NUMBER, "9") .. ", " .. string.format(NUMBER, "-6.5") .. string.format(SYMBOL, ")"))
+check("a range is two numbers", run("10-20") == string.format(NUMBER, "10") .. string.format(SYMBOL, "-") .. string.format(NUMBER, "20"))
+check("a server id is one plain word", run("5e37a1c2-9052-4f3a-8b11-0c6d5a7e98de") == "5e37a1c2-9052-4f3a-8b11-0c6d5a7e98de")
+check("a list dash is a symbol", run("- item") == string.format(SYMBOL, "-") .. " item")
 check("rich text characters are escaped", string.find(run("<b>x"), "&lt;", 1, true) ~= nil and string.find(run("<b>x"), "<b>", 1, true) == nil)
 check("a lone symbol is still colored", run(":") == string.format(SYMBOL, ":"))
 check("plain text is unchanged", run("hello world") == "hello world")

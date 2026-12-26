@@ -74,7 +74,7 @@ return {
 				table.insert(lines, `{waypoint.name} {waypoints.format(waypoint.position)}`)
 			end
 
-			self:notify(TITLE, table.concat(lines, ", "))
+			self:notify(TITLE, table.concat(lines, "\n"))
 		end
 	},
 	{

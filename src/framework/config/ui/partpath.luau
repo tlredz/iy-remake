@@ -7,8 +7,6 @@ return {
 		title = "Part Path",
 		width = 250,
 		topBarHeight = 20,
-		closeIconSize = 15,
-		closeInset = 2,
 		rowHeight = 17,
 		buttonRowHeight = 21,
 		buttonHeight = 17,

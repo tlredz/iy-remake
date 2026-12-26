@@ -17,6 +17,7 @@
 
 local keepiy = require("../commands/keepiy")
 local frameworkSettings = require("../../settings")
+local notifierConfig = require("./notifier")
 
 return {
 	-- settings keys (saved in storage/data/settings)
@@ -27,6 +28,7 @@ return {
 		theme = "selectedTheme",
 		legacyIcons = frameworkSettings.ui.legacyIconsKey,
 		transparentMinimized = "interface.transparentWhenMinimized",
+		largeNotifications = notifierConfig.largeKey,
 	},
 
 	-- the panel that slides over the command list: where it rests, how fast it moves, its spacing
@@ -130,11 +132,13 @@ return {
 			keepMenuOpen = "Keep Menu Open",
 			uiScale = "UI Scale",
 			transparent = "Transparent When Minimized",
+			largeNotifications = "Large Notifications",
 			hide = "Hide IY",
 			icons = {
 				keepMenuOpen = "lucide-pin",
 				uiScale = "lucide-scaling",
 				transparent = "lucide-blend",
+				largeNotifications = "lucide-app-window",
 				hide = "lucide-eye-off",
 			},
 		},

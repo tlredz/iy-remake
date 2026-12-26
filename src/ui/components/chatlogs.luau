@@ -1,9 +1,13 @@
 -- src/ui/components/chatlogs.luau
 
 local createService = require("../services/createService")
-local assetsService = require("../services/assetsService")
 local themeService = require("../services/themeService")
 local dragInstance = require("../utils/dragInstance")
+local windowFit = require("../utils/windowFit")
+local createWindowFrame = require("../elements/windowFrame")
+local createIconButton = require("../elements/iconButton")
+local iconsConfig = require("../../framework/config/ui/icons")
+local cornersConfig = require("../../framework/config/ui/corners")
 local scaleObject = require("../utils/scaleObject")
 local scrollBarComponent = require("./scrollBar")
 local notifier = require("../notifier")
@@ -22,7 +26,6 @@ local settingsData = require("../../storage/data/settings")
 local windowConfig = config.window
 local TOP_BAR_HEIGHT = windowConfig.topBarHeight
 local BODY_TOP = TOP_BAR_HEIGHT + windowConfig.rowHeight
-local SHOWN_POSITION = UDim2.new(0, windowConfig.shownX, 0, windowConfig.shownY)
 local HIDDEN_POSITION = UDim2.new(0, windowConfig.hiddenX, 0, windowConfig.shownY)
 
 -- Shares of the row, as fractions of its width
@@ -75,6 +78,9 @@ local function formatEntry(kind: string, entry): string
 	local name = `<b>{tools.colorFromRGB(tools.escapeRichText(entry.name), entry.color or argColors.others)}</b>`
 
 	if kind == "chat" then
+		if entry.message == "" then
+			return `{time} {name}: {tools.colorFromRGB(config.messages.noText, argColors.comment)}`
+		end
 		return `{time} {name}: {highlight:apply(entry.message)}`
 	end
 	return `{time} {name} {highlight:apply(`joined (id {entry.userId})`)}`
@@ -95,6 +101,11 @@ local function copyEntry(kind: string, entry)
 	end
 
 	local value = copyValue(kind, entry)
+	if value == "" then
+		notifier:notify(config.title, config.messages.noTextCopied)
+		return
+	end
+
 	executorEnv.setclipboard(value)
 
 	if kind == "chat" then
@@ -149,6 +160,13 @@ local function refreshPaint(window)
 	end
 end
 
+-- the text in the middle of an empty list, so it does not look broken
+local function refreshEmpty(window)
+	local empty = window.empty
+	empty.Visible = #window.labels == 0
+	empty.Text = if isEnabled(window.tab) then config.empty[window.tab] else config.empty.disabled
+end
+
 local function disconnect(window)
 	for _, connection in window.connections do
 		connection:Disconnect()
@@ -186,7 +204,7 @@ local function createButton(parent, name: string, text: string, scaleX: number, 
 		},
 
 		createService.new("UICorner", {
-			CornerRadius = UDim.new(0, windowConfig.buttonCorner),
+			CornerRadius = PILL,
 		}),
 	})
 
@@ -264,6 +282,11 @@ local function addLabel(window, kind: string, entry)
 			Font = "Font.MonoSpace",
 			TextColor3 = "Colors.Text.Default",
 		},
+
+		createService.new("UIPadding", {
+			PaddingLeft = UDim.new(0, windowConfig.textInset),
+			PaddingRight = UDim.new(0, windowConfig.textInset),
+		}),
 	})
 
 	-- these connections end with the label, which is destroyed when it is trimmed, cleared or the window closes
@@ -281,6 +304,7 @@ local function addLabel(window, kind: string, entry)
 	while #window.labels > config.maxLabels do
 		table.remove(window.labels, 1):Destroy()
 	end
+	refreshEmpty(window)
 
 	-- stay at the newest entry once the layout has updated
 	task.defer(function()
@@ -299,6 +323,7 @@ local function render(window, animate: boolean?)
 	end
 
 	refreshPaint(window)
+	refreshEmpty(window)
 	moveThumb(window, animate == true)
 end
 
@@ -311,24 +336,16 @@ local function createWindow(tab: string)
 		tweens = {},
 	}
 
-	local frame = createService.new("Frame", "ChatLogs", {
-		Active = true,
-		BorderSizePixel = 0,
+	local frame = createWindowFrame("ChatLogs", {
 		Position = HIDDEN_POSITION,
 		Size = UDim2.fromOffset(windowConfig.width, windowConfig.height),
-		ThemeTag = {
-			BackgroundColor3 = "Colors.Background",
-		},
 	})
 	window.frame = frame
 
 	-- title bar, same as the other windows: centered title and a close icon on the right
 	local topBar = createService.new("Frame", "TopBar", frame, {
-		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
 		Size = UDim2.new(1, 0, 0, TOP_BAR_HEIGHT),
-		ThemeTag = {
-			BackgroundColor3 = "Colors.Background",
-		},
 	})
 
 	createService.new("TextLabel", "Title", topBar, {
@@ -342,28 +359,13 @@ local function createWindow(tab: string)
 		},
 	})
 
-	local closeButton = createService.new("TextButton", "Close", topBar, {
-		BackgroundTransparency = 1,
-		Position = UDim2.new(1, -TOP_BAR_HEIGHT, 0, 0),
-		Size = UDim2.fromOffset(TOP_BAR_HEIGHT, TOP_BAR_HEIGHT),
-		Text = "",
-	})
-
-	local closeIcon = createService.new("ImageLabel", "Icon", closeButton, {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(5, 5),
-		Size = UDim2.fromOffset(windowConfig.closeIconSize, windowConfig.closeIconSize),
-		ThemeTag = {
-			ImageColor3 = "Colors.Icons",
-		},
-	})
-	assetsService:loadImage(closeIcon, "lucide-custom-x")
+	local closeButton = createIconButton(topBar, "Close", "lucide-custom-x", { iconSize = iconsConfig.closeSize, inset = iconsConfig.closeInset })
 
 	-- one row for every button; the switch on the right is placed by refreshPaint() for the selected tab
 	local row = createService.new("Frame", "Controls", frame, {
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(0, TOP_BAR_HEIGHT),
-		Size = UDim2.new(1, 0, 0, windowConfig.rowHeight),
+		Position = UDim2.fromOffset(windowConfig.rowMargin, TOP_BAR_HEIGHT),
+		Size = UDim2.new(1, -windowConfig.rowMargin * 2, 0, windowConfig.rowHeight),
 	})
 
 	local clearButton = createButton(row, "Clear", config.controls.clear, CLEAR_X, CLEAR_WIDTH)
@@ -421,14 +423,25 @@ local function createWindow(tab: string)
 		}),
 	})
 
-	createService.new("Frame", "ScrollHolder", frame, {
+	local holder = createService.new("Frame", "ScrollHolder", frame, {
 		Active = true,
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(0, BODY_TOP),
-		Size = UDim2.new(1, 0, 1, -BODY_TOP),
+		Size = UDim2.new(1, 0, 1, -(BODY_TOP + cornersConfig.contentInset)),
 
 		scrollBarFrame,
 		container,
+	})
+
+	window.empty = createService.new("TextLabel", "Empty", holder, {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Text = "",
+		TextSize = config.textSizes.entry,
+		ThemeTag = {
+			Font = "Font.MonoSpace",
+			TextColor3 = "Colors.Text.Darker",
+		},
 	})
 
 	window.scrollBar = scrollBar
@@ -477,6 +490,7 @@ local function createWindow(tab: string)
 		
 		saveEnabled(window.tab, not enabled)
 		refreshPaint(window)
+		refreshEmpty(window)
 	end)
 
 	connect(window, saveButton.Activated, function()
@@ -491,6 +505,7 @@ local function createWindow(tab: string)
 	connect(window, clearButton.Activated, function()
 		chatLogs.clear(window.tab)
 		clearLabels(window)
+		refreshEmpty(window)
 	end)
 
 	for _, button in { chatTab, joinTab, window.toggle, saveButton, clearButton } do
@@ -535,7 +550,13 @@ function chatLogsComponent:open(tab: string)
 	self.window = window
 
 	window.frame.Parent = privateEnv.screenGui
-	window.frame:TweenPosition(SHOWN_POSITION, Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, windowConfig.tweenTime, true)
+	local position = windowFit.place(window.frame, {
+		width = windowConfig.width,
+		height = windowConfig.height,
+		x = windowConfig.shownX,
+		y = windowConfig.shownY,
+	})
+	window.frame:TweenPosition(position, Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, windowConfig.tweenTime, true)
 	dragInstance:addGuiObject(window.frame)
 
 	render(window)

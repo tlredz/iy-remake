@@ -9,9 +9,9 @@ return {
 		height = 240,
 		topBarHeight = 20,
 		rowHeight = 22,
-		closeIconSize = 10,
-		buttonCorner = 6,
 		buttonInset = 2,
+		rowMargin = 3, -- with buttonInset, the buttons start 5 px from the side, like the rows of the other windows
+		textInset = 5, -- space at the sides of an entry, the same as the other windows
 		tabInset = 0, -- gap between the Chat/Joins track and its thumb (0 = the thumb touches the edges)
 		stripeTransparency = 0.96,
 		entryHoverTransparency = 0.88, -- the entry under the pointer is lit up with this transparency
@@ -47,6 +47,13 @@ return {
 		clear = "Clear",
 	},
 
+	-- shown in the middle of the list while it has no entries
+	empty = {
+		chat = "No messages yet",
+		join = "No joins yet",
+		disabled = "Logging is off. Tap Disabled to turn it on",
+	},
+
 	messages = {
 		saved = "Saved",
 		saveFailed = "Save failed",
@@ -56,5 +63,9 @@ return {
 		chatCopied = "Message copied to the clipboard",
 		joinCopied = "User ID copied to the clipboard:",
 		noClipboard = "Your executor has no clipboard function",
+
+		-- a game with platform-integrated chat (TextChatService.PlatformIntegratedChat) gives scripts an empty text
+		noText = "(text not available in this game)",
+		noTextCopied = "Roblox does not give the text of this message to scripts",
 	},
 }

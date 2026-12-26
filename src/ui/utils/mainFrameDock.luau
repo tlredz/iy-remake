@@ -60,6 +60,7 @@ local DRAG_DOWN_MIN = 30 -- a flick down must move at least this many px to mini
 local SLIDE_MIN = 10 -- px a drag must move, up or down, to be a slide. Less is a wobble and keeps the state
 local VERTICAL_RATIO = 2 -- a slide counts as up or down only when it moves this many times more vertically than sideways
 local MINIMIZE_TOLERANCE = 1 -- px a window at the top may stop short of its minimized position and still minimize (rounding)
+local FILL_GAP = 8 -- a window this close to the height of the screen (logical units) fills it: see fillsScreen
 local FLING_SPEED = 800 -- px per second, over the last movement (dragService). A flick down this fast and at least DRAG_DOWN_MIN px minimizes the window
 local CLICK_MAX_TIME = 0.3 -- an outside press this short (seconds) counts as a click; a held press does not
 local SWIPE_OUTSIDE_MIN = 20 -- px a finger that came down outside the window must slide before it minimizes the window
@@ -266,16 +267,28 @@ function dock:onSettled(fn: () -> ())
 	end
 end
 
+-- the height of the screen in logical units, the same as the offsets
+function dock:screenHeight(): number
+	return self.screenGui.AbsoluteSize.Y / math.max(self.getScale(), 0.01)
+end
+
+-- true when the window is almost as tall as the screen. The top and the bottom edge are then only a few px apart, so
+-- going from one to the other is a shake, not a move: the window stays on the bottom edge
+function dock:fillsScreen(): boolean
+	local gap = self:screenHeight() - self.frame.Size.Y.Offset
+	return gap >= 0 and gap <= FILL_GAP
+end
+
 -- the Position of the window in a state, keeping its current X
 function dock:targetFor(state: string): UDim2
 	local x = self.clampPosition(self.frame.Position).X
 
-	if state == "top" then
+	if state == "top" and not self:fillsScreen() then
 		-- flush with the top of the screen (GuiInset is ignored on purpose)
 		return UDim2.new(x.Scale, x.Offset, 0, 0)
 	end
 
-	if state == "expanded" then
+	if state ~= "minimized" then
 		-- the whole window, sitting on the bottom edge
 		return UDim2.new(x.Scale, x.Offset, 1, -self.frame.Size.Y.Offset)
 	end
@@ -289,12 +302,18 @@ end
 function dock:clampDrag(pos: UDim2): UDim2
 	local x = self.clampPosition(pos).X
 
-	local scale = math.max(self.getScale(), 0.01)
-	local screenHeight = self.screenGui.AbsoluteSize.Y / scale -- logical units, same as the offsets
+	local screenHeight = self:screenHeight()
+	local minY = if self:fillsScreen() then screenHeight - self.frame.Size.Y.Offset else 0
 	local maxY = math.max(screenHeight - self.topBarHeight, 0)
-	local y = math.clamp(pos.Y.Scale * screenHeight + pos.Y.Offset, 0, maxY)
+	local y = math.clamp(pos.Y.Scale * screenHeight + pos.Y.Offset, minY, maxY)
 
-	return UDim2.new(x.Scale, x.Offset, 0, y)
+	-- offsets are whole numbers, so a window on the bottom edge is measured from there (as targetFor does): measured
+	-- from the top, the rounding would leave a gap of a pixel or two under it
+	if self.state == "top" and not self:fillsScreen() then
+		return UDim2.new(x.Scale, x.Offset, 0, y)
+	end
+
+	return UDim2.new(x.Scale, x.Offset, 1, y - screenHeight)
 end
 
 -- true while the character is moving, or stopped moving a moment ago

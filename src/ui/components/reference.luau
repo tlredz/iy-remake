@@ -4,6 +4,11 @@ local createService = require("../services/createService")
 local themeService = require("../services/themeService")
 local assetsService = require("../services/assetsService")
 local dragInstance = require("../utils/dragInstance")
+local windowFit = require("../utils/windowFit")
+local createWindowFrame = require("../elements/windowFrame")
+local createIconButton = require("../elements/iconButton")
+local iconsConfig = require("../../framework/config/ui/icons")
+local cornersConfig = require("../../framework/config/ui/corners")
 local scrollBarComponent = require("./scrollBar")
 
 local scaleObject = require("../utils/scaleObject")
@@ -25,9 +30,11 @@ local TABS_HEIGHT = 28
 local TAB_INSET = 4 -- gap between the Types / Plugins switch and the edges of its row
 
 -- the window is the top bar, the tabs, the content and the footer. The Types tab has no footer, so its content is taller
+-- The window can get smaller than WINDOW_HEIGHT to fit the screen (see utils/windowFit), and the content with it
 local CONTENT_HEIGHT = 300
-local PAGED_CONTENT_HEIGHT = 260
 local FOOTER_HEIGHT = 40
+local CONTENT_SIZE = UDim2.new(1, 0, 1, -(TOP_BAR_HEIGHT + TABS_HEIGHT + cornersConfig.contentInset))
+local PAGED_CONTENT_SIZE = UDim2.new(1, 0, 1, -(TOP_BAR_HEIGHT + TABS_HEIGHT + FOOTER_HEIGHT))
 local WINDOW_HEIGHT = TOP_BAR_HEIGHT + TABS_HEIGHT + CONTENT_HEIGHT
 
 local SCROLL_THICKNESS = 12
@@ -69,7 +76,6 @@ local EASE_DIRECTION = Enum.EasingDirection.Out
 local PILL = UDim.new(0.5, 0)
 
 local HIDDEN_POSITION = UDim2.new(0.5, -WINDOW_WIDTH / 2, 0, -500)
-local SHOWN_POSITION = UDim2.new(0.5, -WINDOW_WIDTH / 2, 0.5, -WINDOW_HEIGHT / 2)
 
 local RICH_TEXT_ESCAPES = { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;" }
 
@@ -531,7 +537,8 @@ end
 
 function reference:open()
 	self:setOpen(true)
-	self.frame:TweenPosition(SHOWN_POSITION, Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, WINDOW_TWEEN_TIME, true)
+	local position = windowFit.place(self.frame, { width = WINDOW_WIDTH, height = WINDOW_HEIGHT })
+	self.frame:TweenPosition(position, Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, WINDOW_TWEEN_TIME, true)
 end
 
 function reference:close()
@@ -638,7 +645,7 @@ function reference:setPaged(paged: boolean, instant: boolean)
 	local navigation = self.navigation
 
 	tween(self.holder, "size", duration, {
-		Size = UDim2.new(1, 0, 0, if paged then PAGED_CONTENT_HEIGHT else CONTENT_HEIGHT),
+		Size = if paged then PAGED_CONTENT_SIZE else CONTENT_SIZE,
 	})
 
 	if paged then
@@ -676,22 +683,14 @@ function reference:selectPage(id: string): boolean
 end
 
 function reference:create()
-	local frame = createService.new("Frame", "ReferenceFrame", {
-		Active = true,
-		BorderSizePixel = 0,
+	local frame = createWindowFrame("ReferenceFrame", {
 		Position = HIDDEN_POSITION,
 		Size = UDim2.fromOffset(WINDOW_WIDTH, WINDOW_HEIGHT),
-		ThemeTag = {
-			BackgroundColor3 = "Colors.Background",
-		},
 	})
 
 	local topBar = createService.new("Frame", "TopBar", frame, {
-		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
 		Size = UDim2.new(1, 0, 0, TOP_BAR_HEIGHT),
-		ThemeTag = {
-			BackgroundColor3 = "Colors.Background",
-		},
 	})
 
 	createService.new("TextLabel", "Title", topBar, {
@@ -705,21 +704,7 @@ function reference:create()
 		},
 	})
 
-	local closeButton = createService.new("TextButton", "Close", topBar, {
-		BackgroundTransparency = 1,
-		Position = UDim2.new(1, -TOP_BAR_HEIGHT, 0, 0),
-		Size = UDim2.fromOffset(TOP_BAR_HEIGHT, TOP_BAR_HEIGHT),
-		Text = "",
-	})
-
-	local closeIcon = createService.new("ImageLabel", "Icon", closeButton, {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(5, 5),
-		Size = UDim2.fromOffset(10, 10),
-		ThemeTag = {
-			ImageColor3 = "Colors.Icons",
-		},
-	})
+	local closeButton = createIconButton(topBar, "Close", "lucide-custom-x", { iconSize = iconsConfig.closeSize, inset = iconsConfig.closeInset })
 
 	-- the Types / Plugins switch: a dark track, a lighter thumb under the selected tab (like Chat / Joins)
 	local tabs = createService.new("Frame", "Tabs", frame, {
@@ -762,7 +747,7 @@ function reference:create()
 		Active = true,
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(0, TOP_BAR_HEIGHT + TABS_HEIGHT),
-		Size = UDim2.new(1, 0, 0, CONTENT_HEIGHT),
+		Size = CONTENT_SIZE,
 
 		scrollBarFrame,
 		container,
@@ -772,7 +757,7 @@ function reference:create()
 	local footer = createService.new("Frame", "Footer", frame, {
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
-		Position = UDim2.fromOffset(0, TOP_BAR_HEIGHT + TABS_HEIGHT + PAGED_CONTENT_HEIGHT),
+		Position = UDim2.new(0, 0, 1, -FOOTER_HEIGHT),
 		Size = UDim2.new(1, 0, 0, FOOTER_HEIGHT),
 	})
 
@@ -940,7 +925,6 @@ function reference:create()
 	self:selectPage(PAGES[1].id)
 
 	self.frame = frame
-	self.closeIcon = closeIcon
 
 	return frame
 end

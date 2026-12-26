@@ -472,24 +472,31 @@ function commandParser:highlightArgs(info, cmdData, statement, hasSpaces, buffer
 	end
 end
 
-function commandParser:highlightArgType(arg)
+-- "name: type". An argument named like its type is written once, and namesOnly leaves the type out (the name takes its
+-- color). ui/utils/commandLine counts the letters of this text, so a change here goes there too
+function commandParser:highlightArgType(arg, namesOnly: boolean?)
 	local optional = arg.optional and colorFromName("?", "symbol") or ""
 	local text = `{colorFromName(arg.kind, arg.kind)}{optional}`
 
-	if arg.name then
-		return `{removeWhiteSpace(arg.name)}: {text}`
+	local name = arg.name and removeWhiteSpace(arg.name)
+	if name == nil or name:lower() == arg.kind:lower() then
+		return text
 	end
 
-	return text
+	if namesOnly then
+		return `{colorFromName(name, arg.kind)}{optional}`
+	end
+
+	return `{name}: {text}`
 end
 
-function commandParser:highlightArgsType(args)
+function commandParser:highlightArgsType(args, namesOnly: boolean?)
 	if #args == 0 then return "" end
 
 	local buffer = {}
 
 	for _, arg in args do
-		table.insert(buffer, self:highlightArgType(arg))
+		table.insert(buffer, self:highlightArgType(arg, namesOnly))
 	end
 
 	return `({table.concat(buffer, ", ")})`

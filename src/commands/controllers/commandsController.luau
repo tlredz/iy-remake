@@ -149,7 +149,7 @@ function commandsController:reportError(cmdName: string, err: unknown, trace: st
 		text ..= `\nsaved to {path}`
 	end
 
-	self:notify(`'{cmdName}' failed`, text)
+	self:notify(`'{cmdName}' failed`, text, { copy = true, error = true })
 end
 
 -- Runs a command by name. `asUser` is set by 'lastcommand', which replays a command the person chose.
