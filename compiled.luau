@@ -3451,7 +3451,7 @@ end
 if#m==0 then
 k:notify("Friend groups","no friends were found between the players in this server")
 else
-k:notify("Friend groups",table.concat(m,", "))
+k:notify("Friend groups",table.concat(m,"\n"))
 end
 end
 }
@@ -4168,7 +4168,7 @@ return{a.az()
 ,
 }end a.aC=function()local c=a.cache.aC if not c then c={c=b()}a.cache.aC=c end return c.c end end do local b=function()
 
-return"v0.11.0"end a.aD=function()local c=a.cache.aD if not c then c={c=b()}a.cache.aD=c end return c.c end end do local b=function()
+return"v0.12.0"end a.aD=function()local c=a.cache.aD if not c then c={c=b()}a.cache.aD=c end return c.c end end do local b=function()
 return{
 owner="tlredz",
 repository="iy-remake"
@@ -4213,8 +4213,9 @@ current=b:register("interface.uiScale",1)
 legacyIconsKey="interface.legacyIcons",
 commands={
 padding=0,
-labelSize=17,
+labelSize=18,
 textSize=14,
+rowChars=35,
 placeholderText=">_ command bar"
 },
 window={
@@ -5248,10 +5249,8 @@ run=function(d,e)
 local f=e:nextValue()
 if f then
 d.privateEnv.flySpeed=f
-elseif d.privateEnv.flySpeed then
-d:notify("Fly",`no speed given, using the last speed set: {d.privateEnv.flySpeed}`)
 else
-d:notify("Fly",`no speed given, using the default speed: {c}`)
+d:notify("Fly",`on, speed {d.privateEnv.flySpeed or c}`)
 end
 
 b.start(d,{
@@ -9419,7 +9418,7 @@ for i,j in g do
 table.insert(h,`{j.name} {b.format(j.position)}`)
 end
 
-f:notify(c,table.concat(h,", "))
+f:notify(c,table.concat(h,"\n"))
 end
 },
 {
@@ -11051,7 +11050,7 @@ return r end local q=function(
 q, r)
 local s=m.getWebhook()
 local t=c.httprequest
-if not(s and t)then
+if not(s and t)or r==""then
 return
 end
 
@@ -17011,129 +17010,579 @@ aa:writeFile(ah,ag)end
 
 return ad end a.cO=function()local ab=a.cache.cO if not ab then ab={c=aa()}a.cache.cO=ab end return ab.c end end do local aa=function()
 
+
+return{
+["plugins/examples/greeting.luau"]=[===[
+return {
+	{
+		action = "pluginhello|phi",
+		description = "Greet someone",
+		args = {
+			kind = "string",
+			name = "who",
+			optional = true,
+		},
+		run = function(self, args)
+			-- Optional values need a fallback.
+			local who = args:nextValue() or "world"
+			self:notify("Hello", "Hello, " .. who)
+		end,
+	},
+}
+]===],
+["plugins/examples/message.luau"]=[===[
+return {
+	{
+		action = "pluginmessage",
+		description = "Send a labeled notification",
+		args = {
+			{
+				kind = "string",
+				name = "level",
+				options = { "info", "warning" },
+			},
+			{ kind = "string", name = "message" },
+			{
+				kind = "boolean",
+				name = "uppercase",
+				optional = true,
+			},
+		},
+		run = function(self, args)
+			local level = args:nextValue()
+			local message = args:nextValue()
+			local uppercase = args:nextValue()
+			if uppercase then
+				message = string.upper(message)
+			end
+			self:notify(level, message)
+		end,
+	},
+}
+]===],
+["plugins/examples/players.luau"]=[===[
+return {
+	action = "plugingoto|pgoto",
+	description = "teleport your character to a player",
+	args = {
+		kind = "player",
+		-- optional = true
+	},
+	run = function(self, args)
+		local rootPart = self:getRootPart()
+
+		-- checks if your character has a root part
+		if not rootPart then return end
+
+		-- the text of the argument, such as a name or a selector like nearest
+		local targetText = args:nextValue()
+
+		-- resolvePlayers returns a list, so the first match is the player to teleport to
+		local targetPlayer = self:resolvePlayers(targetText)[1]
+
+		if not (targetPlayer and targetPlayer.Character) then
+			self:notify("Plugin Goto", "player not found or it's not alive")
+			return
+		end
+
+		local targetCFrame = targetPlayer.Character:GetPivot()
+		rootPart.CFrame = targetCFrame
+
+		-- you can also use the player service to teleport your character
+		-- self.playerService:teleportTo(targetCFrame)
+	end,
+}]===],
+["plugins/examples/walkspeed.luau"]=[===[
+return {
+	{
+		action = "pluginws",
+		description = "Set your walk speed",
+		args = {
+			kind = "number",
+			name = "speed",
+			min = 0,
+			max = 100,
+		},
+		run = function(self, args)
+			local speed = args:nextValue()
+			local humanoid = self.playerService:getHumanoid()
+			if not humanoid then
+				self:notify("Character", "Character not loaded")
+				return
+			end
+			humanoid.WalkSpeed = speed
+		end,
+	},
+	{
+		action = "pluginresetws",
+		description = "Set walk speed back to 16",
+		run = function(self)
+			local humanoid = self.playerService:getHumanoid()
+			if humanoid then
+				humanoid.WalkSpeed = 16
+			end
+		end,
+	},
+}
+]===],
+["plugins/types.luau"]=[===[
+--!strict
+-- The types of the plugin API: what a plugin file receives and returns.
+-- The Reference window (Plugins > Plugin Reference) shows this file, so it can be copied into a Luau type checker.
+
+-- Arguments: what a command reads from the command bar
+export type argKinds =
+	| "string"
+	| "text"
+	| "object"
+	| "number"
+	| "boolean"
+	| "player"
+	| "vector3"
+	| "color3"
+	| "className"
+	| "team"
+	| "keycode"
+	| "waypoint"
+	| "command"
+	| "alias"
+	| "plugin"
+
+export type arg = {
+	kind: argKinds,
+	name: string?,
+	optional: boolean?,
+	options: ({ string } | string)?,
+	min: number?,
+	max: number?,
+	floor: boolean?,
+	clamp: { number }?,
+	variadic: boolean?,
+}
+
+export type args = arg | { arg }
+
+export type argValue = string | number | boolean | Vector3 | Color3 | EnumItem
+
+export type parsedArg = {
+	value: argValue?,
+	text: string?,
+	success: boolean?,
+}
+
+export type argsController = {
+	args: { parsedArg },
+	index: number,
+	next: (self: argsController) -> parsedArg?,
+	nextValue: (self: argsController) -> argValue?,
+}
+
+export type argsManager = argsController
+
+-- Plugins and commands: the tables a plugin file returns
+export type plugin = {
+	action: string,
+	description: string?,
+	args: args?,
+	run: (self: commandsController, args: argsController) -> (),
+	client: boolean?,
+	isClient: boolean?,
+	onlyClient: boolean?,
+	deprecated: boolean?,
+	isDeprecated: boolean?,
+}
+
+export type pluginFile = plugin | { plugin }
+
+-- Connections and signals
+export type connection = {
+	Disconnect: (self: connection) -> (),
+}
+
+export type signal = {
+	Connect: (self: signal, callback: (...any) -> ()) -> connection,
+	Once: (self: signal, callback: (...any) -> ()) -> (),
+	Wait: (self: signal) -> ...any,
+	Fire: (self: signal, ...any) -> (),
+}
+
+-- Notifications and dialogs
+export type notificationChoice = {
+	text: string,
+	primary: boolean?,
+	onTap: (() -> ())?,
+}
+export type garbage = { [any]: any }
+
+-- The command list
+export type registeredCommand = {
+	name: string,
+	aliases: { string },
+	args: { arg },
+	description: string?,
+	run: ((self: commandsController, args: argsController) -> ())?,
+	isPluginCommand: boolean?,
+	pluginName: string?,
+	commandData: commandDisplay?,
+	client: boolean?,
+	isClient: boolean?,
+	onlyClient: boolean?,
+	deprecated: boolean?,
+	isDeprecated: boolean?,
+}
+
+export type commandSection = {
+	isSection: boolean,
+	sectionName: string,
+	isPluginSection: boolean?,
+	commandData: commandDisplay?,
+}
+
+export type commandDisplay = {
+	position: number,
+	name: string?,
+	sectionName: string?,
+	isSection: boolean?,
+	aliases: { string }?,
+	args: { arg }?,
+	description: string?,
+	element: GuiObject?,
+}
+
+export type commandsList = {
+	lookup: { [string]: registeredCommand },
+	array: { string },
+	original: { registeredCommand | commandSection },
+	revision: number,
+	changed: signal,
+}
+
+-- Services: players, loops, fetching, saved data, Roblox services and the executor
+export type playerService = {
+	getMouse: (self: playerService) -> PlayerMouse,
+	isMouseInGuiObject: (self: playerService, object: GuiObject) -> boolean,
+	getCharacter: (self: playerService) -> Model?,
+	getHumanoid: (self: playerService) -> Humanoid?,
+	getRootPart: (self: playerService) -> BasePart?,
+	getCamera: (self: playerService) -> Camera?,
+	isAlive: (self: playerService, character: Model?) -> boolean,
+	getPlayersByName: (self: playerService, query: string) -> { Player },
+	resetCharacter: (self: playerService) -> (),
+	unseat: (self: playerService) -> Humanoid?,
+	setRootCFrame: (self: playerService, target: CFrame) -> boolean,
+	teleportTo: (self: playerService, target: CFrame | Vector3) -> boolean,
+	teleportToJobId: (self: playerService, jobId: string, placeId: number?) -> (),
+	breakVelocity: (self: playerService, duration: number?) -> (),
+	cancelTween: (self: playerService) -> boolean,
+	tweenTeleportTo: (self: playerService, config: { target: CFrame | Vector3, speed: number? }) -> Tween?,
+	waitForStreamPlayerCharacter: (self: playerService, character: Model, waitTime: number?) -> (),
+}
+export type loopService = {
+	add: (self: loopService, callback: () -> (), cooldown: number?) -> number,
+	remove: (self: loopService, id: number) -> (),
+	start: (self: loopService) -> (),
+	stop: (self: loopService) -> (),
+}
+export type chunk = (...any) -> ...any
+
+export type fetchService = {
+	fetchUrl: (url: string) -> string?,
+	fetch: (path: string) -> string?,
+	download: (name: string) -> string?,
+	downloadUrl: (name: string) -> string,
+	load: (path: string, chunkName: string?) -> chunk?,
+}
+
+export type dataStore = {
+	object: { [any]: any },
+	filePath: string?,
+	getValue: (self: dataStore, key: string) -> any,
+	setValue: (self: dataStore, key: string, value: any) -> (),
+	hasValue: (self: dataStore, key: string) -> boolean,
+	increment: (self: dataStore, key: string, amount: number) -> (),
+	getEntry: (self: dataStore, key: string) -> any,
+	setEntry: (self: dataStore, key: string, value: any) -> (),
+	getData: (self: dataStore) -> { [any]: any },
+	replaceData: (self: dataStore, data: { [any]: any }) -> (),
+	register: (self: dataStore, key: string, fallback: any) -> any,
+	add: (self: dataStore, key: string, value: any) -> (),
+	save: (self: dataStore) -> (),
+	deep: (self: dataStore, path: string) -> ({ [any]: any }, string),
+	getRealPath: (self: dataStore, path: string) -> string,
+	exist: (self: dataStore, path: string) -> boolean,
+	readFile: (self: dataStore, path: string) -> string,
+	makeFolder: (self: dataStore, path: string) -> (),
+	delete: (self: dataStore, path: string) -> boolean,
+	writeFile: (self: dataStore, pathOrContent: string, content: string?) -> (),
+	getCustomAsset: (self: dataStore, path: string) -> string,
+}
+export type storage = {
+	waypoints: dataStore,
+	plugins: dataStore,
+	settings: dataStore,
+	user: dataStore,
+	aliases: dataStore,
+	usedCmds: dataStore,
+	eventBinds: dataStore,
+	backgrounds: dataStore,
+}
+
+export type robloxServices = {
+	Players: Players,
+	RunService: RunService,
+	TweenService: TweenService,
+	TeleportService: TeleportService,
+	GroupService: GroupService,
+	StarterGui: StarterGui,
+	CoreGui: CoreGui,
+	GuiService: GuiService,
+	UserInputService: UserInputService,
+	TextChatService: TextChatService,
+	ProximityPromptService: ProximityPromptService,
+	NetworkClient: NetworkClient,
+	[string]: any,
+}
+
+export type executorEnvironment = {
+	loadstring: ((source: string, chunkName: string?) -> (chunk?, string?))?,
+	readfile: ((path: string) -> string)?,
+	writefile: ((path: string, content: string) -> ())?,
+	isfile: ((path: string) -> boolean)?,
+	listfiles: ((path: string) -> { string })?,
+	makefolder: ((path: string) -> ())?,
+	isfolder: ((path: string) -> boolean)?,
+	delfile: ((path: string) -> ())?,
+	setclipboard: ((text: string) -> ())?,
+	[string]: any,
+}
+
+-- The controller: the object every run(self, args) receives as self
+export type commandsController = {
+	localPlayer: Player,
+	isMobile: boolean,
+	isPC: boolean,
+	playerService: playerService,
+	fetchService: fetchService,
+	loopService: loopService,
+	executorEnv: executorEnvironment,
+	storage: storage,
+	commandsList: commandsList,
+	robloxServices: robloxServices,
+	rbxServices: robloxServices,
+	players: Players,
+	teleportService: TeleportService,
+	groupService: GroupService,
+	runService: RunService,
+	starterGui: StarterGui,
+	coreGui: CoreGui,
+	guiService: GuiService,
+	networkClient: NetworkClient,
+	proximityPromptService: ProximityPromptService,
+	config: { links: { discord: string, github: string } },
+	signals: { onCameraReset: signal },
+	garbages: { [string]: garbage },
+	privateEnv: { [string]: any },
+	infiniteYield: any,
+	userSettings: any,
+	gameSettings: any,
+	userGameSettings: UserGameSettings,
+	gameNetworkSettings: any,
+
+	notify: (self: commandsController, title: string, message: any?, duration: number?) -> (),
+	ask: (self: commandsController, title: string, message: string, choices: { notificationChoice }, duration: number?) -> (),
+	run: (self: commandsController, name: string, args: argsController?, asUser: boolean?) -> (),
+	getCommandData: (self: commandsController, name: string) -> registeredCommand?,
+	getLastArgs: (self: commandsController, name: string) -> { parsedArg }?,
+	search: (self: commandsController, query: string, onlyBests: boolean?) -> { string },
+	commandUsed: (self: commandsController, name: string) -> (),
+	reportError: (self: commandsController, name: string, err: unknown, trace: string?) -> (),
+	getRoot: (self: commandsController) -> BasePart?,
+	getRootPart: (self: commandsController) -> BasePart?,
+	resolvePlayers: (self: commandsController, text: string?) -> { Player },
+	connect: (self: commandsController, event: RBXScriptSignal | signal, callback: (...any) -> ()) -> (RBXScriptConnection | connection),
+	Connect: (self: commandsController, event: RBXScriptSignal | signal, callback: (...any) -> ()) -> (RBXScriptConnection | connection),
+	expectExploit: (self: commandsController, name: string) -> any,
+	stringify: (self: commandsController, value: Vector3 | Color3) -> string,
+	unstringify: (self: commandsController, text: string, kind: "Vector3" | "Color3") -> (Vector3 | Color3),
+	registerGarbage: (self: commandsController, name: string) -> garbage,
+	createGarbage: (self: commandsController, name: string) -> garbage,
+	hasGarbage: (self: commandsController, name: string) -> boolean,
+	getGarbage: (self: commandsController, name: string) -> garbage?,
+	collectGarbage: (self: commandsController, name: string) -> garbage?,
+}
+
+return {}
+]===],
+}end a.cP=function()local ab=a.cache.cP if not ab then ab={c=aa()}a.cache.cP=ab end return ab.c end end do local aa=function()
+
+
+
+
+
+
+
+
 local aa=a.aE()
 local ab=a.cO()
 local ac=a.d()
+local ad=a.cP()
+local ae=a.aD()
 
-local ad=aa.owner
-local ae=aa.repository
+local af=aa.owner
+local ag=aa.repository
 
-local af=`https://raw.githubusercontent.com/{ad}/{ae}/refs/heads/main/`
-local ag=`https://github.com/{ad}/{ae}/releases/latest/download/`
+local ah=`https://raw.githubusercontent.com/{af}/{ag}/`
+local ai=`{ah}refs/tags/{ae}/`
+local aj=`{ah}refs/heads/main/`
 
-local ah={}local ai=function(
+local ak=`https://github.com/{af}/{ag}/releases/`
+local al=`{ak}latest/download/`
+local am=`{ak}download/{ae}/`
 
-ai)
-return game:HttpGet(ai)end local aj=function(
+local b={}local c=function(
+
+c)
+return game:HttpGet(c)end local d=function(
 
 
-aj)
-if aj:sub(1,1)=="/"then
-return aj:sub(2)
+d)
+if d:sub(1,1)=="/"then
+return d:sub(2)
 end
 
-return aj end local ak=function(
+return d end local e=function(
 
 
-ak, al)
-local am=ak..aj(al)
-local b,c=pcall(ai,am)
 
-if not b then
-ac:warn(`failed to fetch http url '{am}':\n\t{c}`)
+e)
+return e=="404: Not Found"or e=="Not Found"end local f=function(
+
+
+
+f, g)
+local h=f..d(g)
+local i,j=pcall(c,h)
+
+if not i then
+ac:warn(`failed to fetch http url '{h}':\n\t{j}`)
+return nil,tostring(j):find("404",1,true)~=nil
+end
+
+if type(j)~="string"or#j==0 then
+ac:warn(`empty response from '{h}'`)
 return nil
 end
 
-if type(c)~="string"or#c==0 then
-ac:warn(`empty response from '{am}'`)
+if e(j)then
+ac:warn(`there is no file at '{h}'`)
+return nil,true
+end
+
+return j end
+
+
+
+
+b.downloadUrls=function(g)
+return{am..d(g),al..d(g)}end
+
+
+
+b.fetchUrl=function(g)
+return(f("",g))end
+
+
+
+
+b.fetch=function(g)
+local h,i=f(ai,g)
+if h~=nil then
+return h,true
+end
+
+
+if not i then
+return nil,false
+end
+
+ac:warn(`'{g}' is not in the tag {ae}, reading it from main`)
+return(f(aj,g)),false end
+
+
+
+b.fetchLatest=function(g)
+return(f(aj,g))end
+
+
+
+
+b.fetchReference=function(g)
+local h=d(g)
+
+local i=ad[h]
+if i~=nil then
+return i
+end
+
+local j=ab.read("reference",h)
+if j~=nil then
+return j
+end
+
+local k,l=b.fetch(g)
+if k~=nil and l then
+ab.write("reference",h,k)
+end
+
+return k end local g=function(
+
+
+
+g)
+return(g:gsub("^backups/",""))end local h=function(
+
+
+
+h, i, j)
+local k,l=loadstring(h,j)
+
+if k==nil then
+ac:warn(`failed to compile '{i}':\n\t{l}`)
 return nil
 end
 
-return c end
-
-
-ah.download=function(al)
-return ak(ag,al)end
-
-
-
-ah.downloadUrl=function(al)
-return ag..aj(al)end
-
-
-
-ah.fetchUrl=function(al)
-return ak("",al)end
-
-
-ah.fetch=function(al)
-return ak(af,al)end
+return k end
 
 
 
 
-ah.fetchReference=function(al)
-local am=aj(al)
+b.load=function(i, j)
+local k=g(i)
 
-local b=ab.read("reference",am)
-if b~=nil then
-return b
+local l=ab.read("scripts",k)
+if l~=nil then
+local m=h(l,i,j)
+
+if m~=nil then
+return m
+end
 end
 
-local c=ah.fetch(al)
-if c~=nil then
-ab.write("reference",am,c)
-end
-
-return c end local al=function(
-
-
-
-al)
-return(al:gsub("^backups/",""))end local am=function(
-
-
-
-am, b, c)
-local d,e=loadstring(am,c)
-
-if d==nil then
-ac:warn(`failed to compile '{b}':\n\t{e}`)
+local m,n=b.fetch(i)
+if m==nil then
 return nil
 end
 
-return d end
+local o=h(m,i,j)
 
-
-
-
-ah.load=function(b, c)
-local d=al(b)
-
-local e=ab.read("scripts",d)
-if e~=nil then
-local f=am(e,b,c)
-
-if f~=nil then
-return f
-end
+if o~=nil and n then
+ab.write("scripts",k,m)
 end
 
-local f=ah.fetch(b)
-if f==nil then
-return nil
-end
-
-local g=am(f,b,c)
-
-if g~=nil then
-ab.write("scripts",d,f)
-end
-
-return g end
+return o end
 
 
-return ah end a.cP=function()local ab=a.cache.cP if not ab then ab={c=aa()}a.cache.cP=ab end return ab.c end end do local aa=function()
+return b end a.cQ=function()local ab=a.cache.cQ if not ab then ab={c=aa()}a.cache.cQ=ab end return ab.c end end do local aa=function()
 
 local aa=a.f()
 local ab=aa.CoreGui
@@ -17161,13 +17610,13 @@ message=Instance.new("Message")
 },ac)end
 
 
-return ac end a.cQ=function()local ab=a.cache.cQ if not ab then ab={c=aa()}a.cache.cQ=ab end return ab.c end end do local aa=function()
+return ac end a.cR=function()local ab=a.cache.cR if not ab then ab={c=aa()}a.cache.cR=ab end return ab.c end end do local aa=function()
 return{
 isEnabled=true,
 animationScale=1,
 scrollSpeed=1
-}end a.cR=function()local ab=a.cache.cR if not ab then ab={c=aa()}a.cache.cR=ab end return ab.c end end do local aa=function()
-local aa=a.cR()
+}end a.cS=function()local ab=a.cache.cS if not ab then ab={c=aa()}a.cache.cS=ab end return ab.c end end do local aa=function()
+local aa=a.cS()
 
 local ab={}
 
@@ -17179,20 +17628,20 @@ ab.getScrollSpeed=function(ac, ad)
 return(ad*aa.scrollSpeed)end
 
 
-return ab end a.cS=function()local ab=a.cache.cS if not ab then ab={c=aa()}a.cache.cS=ab end return ab.c end end do local aa=function()
+return ab end a.cT=function()local ab=a.cache.cT if not ab then ab={c=aa()}a.cache.cT=ab end return ab.c end end do local aa=function()
 return{
 createService=a.aS(),
 specialProps=a.aR(),
 
 connectionService=a.aL(),
-fetchService=a.cP(),
+fetchService=a.cQ(),
 keyboardService=a.aO(),
 localPlayer=a.g(),
-messageService=a.cQ(),
+messageService=a.cR(),
 playerService=a.af(),
 rbxServices=a.f(),
-tweenService=a.cS(),
-}end a.cT=function()local ab=a.cache.cT if not ab then ab={c=aa()}a.cache.cT=ab end return ab.c end end do local aa=function()
+tweenService=a.cT(),
+}end a.cU=function()local ab=a.cache.cU if not ab then ab={c=aa()}a.cache.cU=ab end return ab.c end end do local aa=function()
 
 return{
 DisplayName="Classic",
@@ -17247,7 +17696,7 @@ SliderBar=Color3.fromRGB(1,76,105),
 SliderNumber=Color3.fromRGB(232,233,235),
 },
 },
-}end a.cU=function()local ab=a.cache.cU if not ab then ab={c=aa()}a.cache.cU=ab end return ab.c end end do local aa=function()
+}end a.cV=function()local ab=a.cache.cV if not ab then ab={c=aa()}a.cache.cV=ab end return ab.c end end do local aa=function()
 
 return{
 DisplayName="Dark",
@@ -17297,7 +17746,7 @@ SliderBar=Color3.fromRGB(1,76,105),
 SliderNumber=Color3.fromRGB(232,233,235),
 },
 }
-}end a.cV=function()local ab=a.cache.cV if not ab then ab={c=aa()}a.cache.cV=ab end return ab.c end end do local aa=function()
+}end a.cW=function()local ab=a.cache.cW if not ab then ab={c=aa()}a.cache.cW=ab end return ab.c end end do local aa=function()
 return{
 DisplayName="Light",
 
@@ -17346,7 +17795,7 @@ SliderBar=Color3.fromRGB(120,130,240),
 SliderNumber=Color3.fromRGB(40,40,48),
 },
 },
-}end a.cW=function()local ab=a.cache.cW if not ab then ab={c=aa()}a.cache.cW=ab end return ab.c end end do local aa=function()
+}end a.cX=function()local ab=a.cache.cX if not ab then ab={c=aa()}a.cache.cX=ab end return ab.c end end do local aa=function()
 
 return{
 DisplayName="M3 Dark",
@@ -17398,12 +17847,12 @@ SliderBar=Color3.fromRGB(208,188,255),
 SliderNumber=Color3.fromRGB(230,224,233),
 },
 },
-}end a.cX=function()local ab=a.cache.cX if not ab then ab={c=aa()}a.cache.cX=ab end return ab.c end end do local aa=function()
+}end a.cY=function()local ab=a.cache.cY if not ab then ab={c=aa()}a.cache.cY=ab end return ab.c end end do local aa=function()
 
-local aa={a.cU()
-,a.cV()
+local aa={a.cV()
 ,a.cW()
 ,a.cX()
+,a.cY()
 
 }
 
@@ -17414,7 +17863,7 @@ local ae=string.lower(ad.DisplayName)
 ab[ae]=ad
 end
 
-return ab end a.cY=function()local ab=a.cache.cY if not ab then ab={c=aa()}a.cache.cY=ab end return ab.c end end do local aa=function()
+return ab end a.cZ=function()local ab=a.cache.cZ if not ab then ab={c=aa()}a.cache.cZ=ab end return ab.c end end do local aa=function()
 
 
 
@@ -17431,10 +17880,10 @@ options={
 {key="darkGreen",color=Color3.fromRGB(34,110,62)},
 {key="red",color=Color3.fromRGB(214,58,58)},
 },
-}end a.cZ=function()local ab=a.cache.cZ if not ab then ab={c=aa()}a.cache.cZ=ab end return ab.c end end do local aa=function()
+}end a.c_=function()local ab=a.cache.c_ if not ab then ab={c=aa()}a.cache.c_=ab end return ab.c end end do local aa=function()
 
-local aa=a.cY()
-local ab=a.cZ()
+local aa=a.cZ()
+local ab=a.c_()
 local ac=a.n()
 
 local ad=a.d()
@@ -17620,15 +18069,15 @@ aj:selectTheme(ak.theme)
 end end
 
 
-return af end a.c_=function()local ab=a.cache.c_ if not ab then ab={c=aa()}a.cache.c_=ab end return ab.c end end do local aa=function()
+return af end a.c0=function()local ab=a.cache.c0 if not ab then ab={c=aa()}a.cache.c0=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.cT()
+local aa=a.cU()
 local ab=a.d()
 
 local ac=aa.specialProps
-local ad=a.c_()
+local ad=a.c0()
 
 ac.ThemeTag=function(ae, af)
 if type(af)~="table"then
@@ -17639,7 +18088,130 @@ end
 ad:addObject(ae,af)end
 
 
-return a.aS()end a.c0=function()local ab=a.cache.c0 if not ab then ab={c=aa()}a.cache.c0=ab end return ab.c end end do local aa=function()local aa="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"local ab={}for ac=1,#aa do ab[string.byte(aa,ac)]=ac-1 end local ac={}ac.decode=function(ad)local ae={}local af=0 local ag=0
+return a.aS()end a.c1=function()local ab=a.cache.c1 if not ab then ab={c=aa()}a.cache.c1=ab end return ab.c end end do local aa=function()return{uiScale=Instance.new("UIScale"),getScale=function(aa)local ab=aa.uiScale return ab and(ab:GetAttribute("REAL_SCALE")or ab.Scale)or 1 end,setScale=function(aa,ab)local ac=aa.uiScale if ac then ac.Scale=ab ac:SetAttribute("REAL_SCALE",ab)end end}end a.c2=function()local ab=a.cache.c2 if not ab then ab={c=aa()}a.cache.c2=ab end return ab.c end end do local aa=function()
+return{
+
+radius=8,
+
+
+edgeTolerance=1,
+
+
+
+edgeRelease=4,
+
+
+contentInset=6,
+
+
+openMargin=8,
+}end a.c3=function()local ab=a.cache.c3 if not ab then ab={c=aa()}a.cache.c3=ab end return ab.c end end do local aa=function()
+
+
+
+
+
+
+
+
+
+local aa=a.c1()
+local ab=a.aL()
+local ac=a.c3()
+
+local ad=UDim.new(0,ac.radius)
+local ae=UDim.new(0,0)
+
+local af={
+topLeft="TopLeftRadius",
+topRight="TopRightRadius",
+bottomLeft="BottomLeftRadius",
+bottomRight="BottomRightRadius",
+}
+
+local ag={}
+
+
+
+
+ag.compute=function(ah, ai, aj, ak)
+ak=ak or{}local al=function(
+
+al, am)
+ak[al]=am<=(if ak[al]then ac.edgeRelease else ac.edgeTolerance)
+return ak[al]end
+
+
+local am=al("left",ah.X)
+local b=al("top",ah.Y)
+local c=al("right",aj.X-ah.X-ai.X)
+local d=al("bottom",aj.Y-ah.Y-ai.Y)
+
+return{
+topLeft=not(b or am),
+topRight=not(b or c),
+bottomLeft=not(d or am),
+bottomRight=not(d or c),
+}end
+
+
+
+ag.apply=function(ah, ai, aj)
+for ak,al in ai do
+if aj[ak]==al then continue end
+aj[ak]=al
+
+pcall(function()
+(ah)[af[ak] ]=if al then ad else ae
+end)
+end end
+
+
+ag.attach=function(ah)
+local ai=aa.new("UICorner",ah,{
+CornerRadius=ad,
+})
+local aj={}
+local ak={}local al=function()
+
+
+local al=ah:FindFirstAncestorWhichIsA("ScreenGui")
+if not al then return end
+
+local am=ah.AbsoluteSize
+if am.X<=0 or am.Y<=0 then return end
+
+ag.apply(ai,ag.compute(ah.AbsolutePosition-al.AbsolutePosition,am,al.AbsoluteSize,ak),aj)end
+
+
+ab:Connect(ah:GetPropertyChangedSignal("AbsolutePosition"),al)
+ab:Connect(ah:GetPropertyChangedSignal("AbsoluteSize"),al)
+ab:Connect(ah.AncestryChanged,al)
+al()
+
+return ai end
+
+
+return ag end a.c4=function()local ab=a.cache.c4 if not ab then ab={c=aa()}a.cache.c4=ab end return ab.c end end do local aa=function()
+
+
+
+
+
+local aa="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+local ab={}
+for ac=1,#aa do
+ab[string.byte(aa,ac)]=ac-1
+end
+
+local ac={}
+
+
+ac.decode=function(ad)
+local ae={}
+local af=0
+local ag=0
 
 for ah=1,#ad do
 local ai=ab[string.byte(ad,ah)]
@@ -17668,7 +18240,7 @@ end
 return table.concat(ae)end
 
 
-return ac end a.c1=function()local ab=a.cache.c1 if not ab then ab={c=aa()}a.cache.c1=ab end return ab.c end end do local aa=function()
+return ac end a.c5=function()local ab=a.cache.c5 if not ab then ab={c=aa()}a.cache.c5=ab end return ab.c end end do local aa=function()
 
 return{
 
@@ -17718,7 +18290,7 @@ return{
 ["lucide-blend"]=138161723939087,
 ["lucide-eye-off"]=122453588278564,
 ["lucide-rotate-ccw-clock"]=94201058681961,
-}end a.c2=function()local ab=a.cache.c2 if not ab then ab={c=aa()}a.cache.c2=ab end return ab.c end end do local aa=function()
+}end a.c6=function()local ab=a.cache.c6 if not ab then ab={c=aa()}a.cache.c6=ab end return ab.c end end do local aa=function()
 
 
 
@@ -17735,7 +18307,7 @@ return{
 ["lucide-palette"]="edittheme",
 ["lucide-keyboard"]="editkeybinds",
 ["lucide-blocks"]="bindsandplugins",
-}end a.c3=function()local ab=a.cache.c3 if not ab then ab={c=aa()}a.cache.c3=ab end return ab.c end end do local aa=function()
+}end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local aa=function()
 
 
 
@@ -17785,7 +18357,7 @@ return{remake=
 "iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAQAAABLCVATAAAABGdBTUEAALGPC/xhBQAAAAJiS0dEAP+Hj8y/AAAAB3RJTUUH4wcXDAMMCGuWNgAAAVtJREFUSMfdlr1OAkEUhc8YE9daTTaa+BYatHEfxG2gdSvs3QpCQg08gPY8gjaC+w5QGMOSXUuNlRybBRkzM8xMrDjd5s79cs+9Oz/A1kroQ7zENc5whBDfKFEiw4N4dqIz4A2nVGnKhIEtJmZBkwrGNpg72ijdhBlYYUhyYMK0rTEk2dZh6k4Ykqwrxs8AbzhQ8J/wCCDClSL2jlPx9beepqmtTDXR5jJ/Z0W6tfw7ZK2ydqt6agg1SyOmACJNNGRNjNeNdZwbvVRHtnbuZWwts7KGE+1C09QA4Fj64qd5M2inRn7I1hbe1iiDcm9QLoNm3qCZDMq8QS8yaOgNGsqgkWeXcowlkCC6XqCuqKb2e4zs4xWHiqWuxwjAhvM+a2jqZMsJ0zJYZs8a09/QvX+6jgCAMedGyNzqggQABkw4UUImTLinyjE9Ii4QV4+IBQqUyHAvRpa1bJN+AFElufnK4ja7AAAAAElFTkSuQmCC",settings=
 "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAQAAAD9CzEMAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAAmJLR0QA/4ePzL8AAAAHdElNRQfhCxoGHBsxJwxuAAACQklEQVRYw+2XvU9UQRTF5+0+I4Kria6xATWoJAoWliY2qBHJxlBYSG9iFFx1MYbOwkQrLUj8R1ArCxIbYyJYgWiDH2yWSk2AuLKS/Cx8u2Z27sybxz4KEk43d889Zz7u3Hmr1Da2CHhPM6bTlN+LhD0+uRkvh8MJoikaHNpCBl1itLM5wC4PLc5R5TVX2RGNu5lgWTzkMiN1STJcZopfHI+TD5mL0is8pIt7VHFhkQLt3ORTNJ6MMxglOfT1nXfJ5/m5AQMd8/XNlQyetSwPULTJn2I9FYMf7JcNXjrTZinRS548fYw1SkHGE0m+35FQ4xZZjZ3lDjUrf42jpkGBP1b6RXHFlxwWQ1LCWcoi+UbCol7lmi3hAK+Evc9aDbJ8MPjv6HHdhMDY26Jy8e82ndW4fTr/kz5qSSec3D6N+y1WXCmlWNGSdju5OY27bjKkdq03Xbxm9Q9VP4MlbeR+VvRfK7EGZBhXB7WQeAcaGNBGRygRONh0MmWU3RyhlR8yb/An2WejX+G7eHFKVoP7Iv8rZyTykPXa1xgQ5QetzaUmXDaOseawSNbs4LQ0o6e4MEuJk7TRRm9su34h72iOCmngN91imQYr6oFKAxPBgq0qMky3PP8lcg5zLmjkZS9JnTUSsz6eR8QFinRQsDxCdXxhkA5u87lRCmGcQQ+rzDBcJ9LOqMWkzHV2RqyQYWao0u9xRuYnLI9Fg0c+Jy5008BsuvJD4vW8+H2+b7rBYoLoRtDKn0Bfi7eG/JsU5bexqfgL1SjLmuYaxYMAAAAASUVORK5CYII=",
 },
-}end a.c4=function()local ab=a.cache.c4 if not ab then ab={c=aa()}a.cache.c4=ab end return ab.c end end do local aa=function()
+}end a.c8=function()local ab=a.cache.c8 if not ab then ab={c=aa()}a.cache.c8=ab end return ab.c end end do local aa=function()
 
 
 
@@ -17805,13 +18377,13 @@ local ab=a.aG()
 local ac=a.n()
 local ad=a.k()
 local ae=a.cO()
-local af=a.cP()
-local ag=a.c1()
+local af=a.cQ()
+local ag=a.c5()
 local ah=a.d()
 
-local ai=a.c2()
-local aj=a.c3()
-local ak=a.c4()
+local ai=a.c6()
+local aj=a.c7()
+local ak=a.c8()
 
 local al=ab.storage.imagePath
 local am=ab.ui.legacyIconsKey
@@ -17939,47 +18511,120 @@ m.Image=k(n)or""
 end end
 
 
-return b end a.c5=function()local ab=a.cache.c5 if not ab then ab={c=aa()}a.cache.c5=ab end return ab.c end end do local aa=function()
+return b end a.c9=function()local ab=a.cache.c9 if not ab then ab={c=aa()}a.cache.c9=ab end return ab.c end end do local aa=function()
 
-return{
-uiScale=Instance.new("UIScale"),
-getScale=function(aa)
-local ab=aa.uiScale
-return ab and(ab:GetAttribute("REAL_SCALE")or ab.Scale)or 1
-end,
-setScale=function(aa,ab)
-local ac=aa.uiScale
-
-if ac then
-ac.Scale=ab
-ac:SetAttribute("REAL_SCALE",ab)
-end
-end
-}end a.c6=function()local ab=a.cache.c6 if not ab then ab={c=aa()}a.cache.c6=ab end return ab.c end end do local aa=function()
 
 
 
 return{
+
+buttonSize=20,
+
+
+inset=2,
+
+
+iconSize=14,
+
+
+
+closeSize=9,
+closeInset=0,
+}end a.da=function()local ab=a.cache.da if not ab then ab={c=aa()}a.cache.da=ab end return ab.c end end do local aa=function()
+
+
+
+
+local aa=a.c1()
+local ab=a.c9()
+local ac=a.da()
+
+
+
+
+
+
+return function(ad,ae,af,ag)
+ag=ag or{}
+
+local ah=ac.buttonSize
+local ai=ag.iconSize or ac.iconSize
+local aj=(ag.inset or ac.inset)+(ag.slot or 0)*ah
+
+local ak=aa.new("TextButton",ae,ad,{
+AnchorPoint=Vector2.new(1,0),
+BackgroundTransparency=1,
+Position=UDim2.new(1,-aj,0,0),
+Size=UDim2.fromOffset(ah,ah),
+Text="",
+ZIndex=ag.zIndex or 1,
+})
+
+local al=aa.new("ImageLabel","Icon",ak,{
+AnchorPoint=Vector2.new(0.5,0.5),
+BackgroundTransparency=1,
+Position=UDim2.fromScale(0.5,0.5),
+Size=UDim2.fromOffset(ai,ai),
+ZIndex=ag.zIndex or 1,
+ThemeTag={
+ImageColor3="Colors.Icons",
+},
+})
+ab:loadImage(al,af)
+
+return ak,al
+end end a.db=function()local ab=a.cache.db if not ab then ab={c=aa()}a.cache.db=ab end return ab.c end end do local aa=function()
+
+
+
+
+local aa=a.c3()
+
+return{
+
 
 defaultTime=5,
+maxTime=12,
 defaultTitle="Notification",
 
 
 
-size=UDim2.fromOffset(250,100),
-maxHeight=240,
-cornerRadius=6,
+size=UDim2.fromOffset(250,40),
+maxHeight=160,
+scrollBarThickness=3,
+cornerRadius=aa.radius,
+bodyCornerRadius=6,
 titleHeight=20,
 iconSize=11,
+closeSize=8,
+badgeSize=12,
 
 
 titleTextSize=14,
-textSize=14,
-padding=8,
+textSize=13,
+
+
+
+
+compact={
+width=190,
+maxLength=100,
+maxLines=4,
+minHeight=20,
+textSize=13,
+paddingX=7,
+paddingY=3,
+barWidth=3,
+baseTime=2.5,
+timePerCharacter=0.03,
+},
+
+
+largeKey="interface.largeNotifications",
 
 
 spacing=4,
-gapToWindow=0,
+gapToWindow=4,
 maxVisible=5,
 
 
@@ -17990,12 +18635,12 @@ actionGap=4,
 actionsTopGap=4,
 
 
-tweenTime=0.5,
+tweenTime=0.3,
 flashTime=0.5,
 
 
 copyFeedbackTime=1.5,
-}end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local aa=function()
+}end a.dc=function()local ab=a.cache.dc if not ab then ab={c=aa()}a.cache.dc=ab end return ab.c end end do local aa=function()
 
 local aa=Color3.fromRGB(248,109,115)
 local ab=Color3.fromRGB(223,215,136)
@@ -18030,7 +18675,7 @@ ah,client=
 ab,deprecated=
 ae
 }
-}end a.c8=function()local ab=a.cache.c8 if not ab then ab={c=aa()}a.cache.c8=ab end return ab.c end end do local aa=function()
+}end a.dd=function()local ab=a.cache.dd if not ab then ab={c=aa()}a.cache.dd=ab end return ab.c end end do local aa=function()
 
 
 
@@ -18039,7 +18684,7 @@ ae
 
 
 
-local aa=a.c8().args
+local aa=a.dd().args
 local ab=a.aV()
 
 local ac={}
@@ -18051,141 +18696,178 @@ local ad=ab.charset(":#()[]<>{}-––&*$%@")
 local ae="^[%w_%.]+"
 
 
-local af="^[%w_]+"local ag=function(
-
-ag)
-return ag~=""and string.match(ag,"[%w_%.]")~=nil end local ah=function(
+local af="^[%w_]+%-[%w_%-]*[%w_]"
 
 
-ah)
-return string.match(ah,"^%d+$")~=nil or string.match(ah,"^%d+%.%d+$")~=nil end local ai=function(
+local ag="^%-%d+%.?%d*"
 
 
+local ah="^[%w_]+"local ai=function(
 
-
-ai, aj)
-local ak=string.sub(ai,aj,aj)
-local al=aj+1
-
-while al<=#ai do
-local am=string.sub(ai,al,al)
-
-if am=="\\"then
-al=al+2
-elseif am==ak then
-return al
-else
-al=al+1
-end
-end
-
-return nil end local aj=function(
-
+ai)
+return ai~=""and string.match(ai,"[%w_%.]")~=nil end local aj=function(
 
 
 aj)
-local ak={}local al=function(
+return string.match(aj,"^%d+$")~=nil or string.match(aj,"^%d+%.%d+$")~=nil end local ak=function(
 
-al, am, b)
-if al==""then
+
+
+
+ak, al)
+local am=string.sub(ak,al,al)
+local b=al+1
+
+while b<=#ak do
+local c=string.sub(ak,b,b)
+
+if c=="\\"then
+b=b+2
+elseif c==am then
+return b
+else
+b=b+1
+end
+end
+
+return nil end local al=function(
+
+
+
+al)
+local am={}local b=function(
+
+b, c, d)
+if b==""then
 return
 end
 
-local c=ak[#ak]
-if c and c.color==am and c.bold==b then
-c.text=c.text..al
+local e=am[#am]
+if e and e.color==c and e.bold==d then
+e.text=e.text..b
 else
-table.insert(ak,{text=al,color=am,bold=b})
+table.insert(am,{text=b,color=c,bold=d})
 end end
 
 
-local am=1
-local b=#aj
+local c=1
+local d=#al
 
-while am<=b do
-local c=string.sub(aj,am,am)
-local d=if am>1 then string.sub(aj,am-1,am-1)else""
+while c<=d do
+local e=string.sub(al,c,c)
+local f=if c>1 then string.sub(al,c-1,c-1)else""
 
 
-if(c=="@"or c=="#")and not ag(d)then
-local e,f=string.find(aj,af,am+1)
-if f then
-al(string.sub(aj,am,f),aa.tag,true)
-am=f+1
+if(e=="@"or e=="#")and not ai(f)then
+local g,h=string.find(al,ah,c+1)
+if h then
+b(string.sub(al,c,h),aa.tag,true)
+c=h+1
 continue
 end
 end
 
 
-if(c=='"'or c=="'")and not ag(d)then
-local e=ai(aj,am)
+if(e=='"'or e=="'")and not ai(f)then
+local g=ak(al,c)
 
-if e then
-al(string.sub(aj,am,e),aa.string,false)
-am=e+1
+if g then
+b(string.sub(al,c,g),aa.string,false)
+c=g+1
 continue
 end
 end
 
-if ag(c)then
-local e,f=string.find(aj,ae,am)
-local g=string.sub(aj,am,f)
-al(g,if ah(g)then aa.number else nil,false)
-am=f+1
+if not ai(f)then
+local g,h=string.find(al,af,c)
+if h and string.find(string.sub(al,c,h),"%a")then
+b(string.sub(al,c,h),nil,false)
+c=h+1
+continue
+end
+
+local i,j=string.find(al,ag,c)
+if j and aj(string.sub(al,c+1,j))and not ai(string.sub(al,j+1,j+1))then
+b(string.sub(al,c,j),aa.number,false)
+c=j+1
+continue
+end
+end
+
+if ai(e)then
+local h,i=string.find(al,ae,c)
+local j=string.sub(al,c,i)
+b(j,if aj(j)then aa.number else nil,false)
+c=i+1
 else
-al(c,if ad[c]then aa.symbol else nil,false)
-am=am+1
+b(e,if ad[e]then aa.symbol else nil,false)
+c=c+1
 end
 end
 
-return ak end
+return am end
 
 
-ac.apply=function(ak, al)
-local am={}
+ac.apply=function(am, b)
+local c={}
 
-for b,c in aj(tostring(al))do
-local d=ab.escapeRichText(c.text)
+for d,e in al(tostring(b))do
+local f=ab.escapeRichText(e.text)
 
-if c.color then
-d=ab.colorFromRGB(d,c.color)
+if e.color then
+f=ab.colorFromRGB(f,e.color)
 end
-if c.bold then
-d=`<b>{d}</b>`
-end
-
-table.insert(am,d)
+if e.bold then
+f=`<b>{f}</b>`
 end
 
-return table.concat(am)end
+table.insert(c,f)
+end
+
+return table.concat(c)end
 
 
-return ac end a.c9=function()local ab=a.cache.c9 if not ab then ab={c=aa()}a.cache.c9=ab end return ab.c end end do local aa=function()
-
-
-
-local aa=a.c0()
-local ab=a.c5()
-local ac=a.a()
-local ad=a.c_()
-local ae=a.c6()
-
-local af=a.aL()
-local ag=a.f()
-local ah=a.c7()
-
-local ai=a.c9()
-
-local aj=4
-local ak=8
+return ac end a.de=function()local ab=a.cache.de if not ab then ab={c=aa()}a.cache.de=ab end return ab.c end end do local aa=function()
 
 
 
-local al=5
-local am=5
-local b=ah.titleHeight+al+am*2
 
-local c={
+
+
+
+
+
+local aa=a.c1()
+local ab=a.a()
+local ac=a.c0()
+local ad=a.c2()
+local ae=a.c4()
+local af=a.db()
+
+local ag=a.aL()
+local ah=a.f()
+local ai=a.n()
+local aj=a.dc()
+
+local ak=a.de()
+local al=a.aV()
+
+local am=aj.compact
+
+
+local b={
+top={topLeft=false,topRight=false,bottomLeft=true,bottomRight=true},
+bottom={topLeft=true,topRight=true,bottomLeft=false,bottomRight=false},
+}
+local c={topLeft=true,topRight=true,bottomLeft=true,bottomRight=true}
+
+
+
+local d=6
+local e=5
+local f=aj.titleHeight+d
+
+local h={
 container=nil,
 
 items={},
@@ -18195,558 +18877,813 @@ queue={},
 
 
 room=math.huge,
-}local d=function(
+}local i=function(
 
-d, e, f)
-local g=aa.new("Frame","Notification",d,{
+
+i)
+
+
+
+local j=aj.cornerRadius*2
+
+aa.new("Frame","Bar",i,{
+BorderSizePixel=0,
+Size=UDim2.new(0,j,1,0),
+ThemeTag={
+BackgroundColor3="Colors.Primary",
+},
+aa.new("UICorner",{
+CornerRadius=UDim.new(0,aj.cornerRadius),
+}),
+})
+
+aa.new("Frame","Cover",i,{
+BorderSizePixel=0,
+Position=UDim2.fromOffset(am.barWidth,0),
+Size=UDim2.new(0,j,1,0),
+ZIndex=2,
+ThemeTag={
+BackgroundColor3="Colors.Background",
+},
+aa.new("UICorner",{
+CornerRadius=UDim.new(0,aj.cornerRadius),
+}),
+})end local j=function(
+
+
+
+j, k)
+local l=aa.new("TextButton","Notification",j,{
+AutoButtonColor=false,
 BorderSizePixel=0,
 ClipsDescendants=true,
-LayoutOrder=e,
-Size=UDim2.fromOffset(ah.size.X.Offset,0),
+LayoutOrder=k,
+Size=UDim2.fromOffset(am.width,0),
+Text="",
 ThemeTag={
 BackgroundColor3="Colors.Background",
 },
 })
 
-local h=aj+ah.iconSize+ak
-
-
-local i=if f then ah.iconSize+aj else 0
-
-local j=aa.new("TextLabel","Title",g,{
-BackgroundTransparency=1,
-Position=UDim2.fromOffset(h,0),
-Size=UDim2.new(1,-(h*2+i),0,ah.titleHeight),
-Text="",
-TextSize=ah.titleTextSize,
-TextTruncate=Enum.TextTruncate.AtEnd,
-ThemeTag={
-Font="Font.Normal",
-TextColor3="Colors.Text.Default",
-},
+aa.new("UICorner",l,{
+CornerRadius=UDim.new(0,aj.cornerRadius),
 })
 
-local k=aa.new("Frame","Description",g,{
-AnchorPoint=Vector2.new(0.5,1),
-ClipsDescendants=true,
-Position=UDim2.new(0.5,0,1,-al),
-Size=UDim2.new(1,-10,1,-(ah.titleHeight+al)),
-ThemeTag={
-BackgroundColor3="Colors.Buttons.Default",
-},
-})
+i(l)
 
-aa.new("UICorner",k,{
-CornerRadius=UDim.new(0,ah.cornerRadius),
-})
+local m=am.barWidth+am.paddingX
 
 
-local l=aa.new("TextLabel","Text",k,{
+local n=aa.new("TextLabel","Text",l,{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
-Position=UDim2.fromOffset(am,am),
-Size=UDim2.new(1,-am*2,0,0),
+Position=UDim2.fromOffset(m,am.paddingY),
+Size=UDim2.new(1,-(m+am.paddingX),0,0),
 Text="",
-TextSize=ah.textSize,
+TextSize=am.textSize,
+ZIndex=3,
 RichText=true,
 TextWrapped=true,
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Top,
 ThemeTag={
-Font="Font.MonoSpace",
+Font="Font.Normal",
 TextColor3="Colors.Text.Default",
 },
 })
 
-local m=aa.new("ImageButton","PinButton",g,{
-AnchorPoint=Vector2.new(0,0.5),
-BackgroundTransparency=1,
-Position=UDim2.new(0,aj,0,ah.titleHeight/2),
-Size=UDim2.fromOffset(ah.iconSize,ah.iconSize),
-ThemeTag={
-ImageColor3="Colors.Icons",
-},
-})
-
-local n=aa.new("ImageButton","CloseButton",g,{
-AnchorPoint=Vector2.new(1,0.5),
-BackgroundTransparency=1,
-Position=UDim2.new(1,-aj,0,ah.titleHeight/2),
-Size=UDim2.fromOffset(ah.iconSize,ah.iconSize),
-ThemeTag={
-ImageColor3="Colors.Icons",
-},
-})
-
-ab:loadImage(m,"lucide-pin")
-ab:loadImage(n,"lucide-custom-x")
+return l,n end local k=function(
 
 
-local o
-if f then
-o=aa.new("ImageButton","CopyButton",g,{
-AnchorPoint=Vector2.new(1,0.5),
-BackgroundTransparency=1,
-Position=UDim2.new(1,-(aj*2+ah.iconSize),0,ah.titleHeight/2),
-Size=UDim2.fromOffset(ah.iconSize,ah.iconSize),
-ThemeTag={
-ImageColor3="Colors.Icons",
-},
-})
 
-ab:loadImage(o,"lucide-clipboard-copy")
+
+k)
+local l=ak:apply(k.message)
+
+if k.title~=aj.defaultTitle then
+local m=if k.message:find("\n",1,true)then"\n"else"  "
+l=`<b>{al.escapeRichText(k.title)}</b>{m}{l}`
+end
+if k.count>1 then
+l=l..` <b>(x{k.count})</b>`
 end
 
-return g,j,l,m,n,k,o end local e=function(
+return l end local l=function(
+
+
+
+l, m, n, o, p)
+return af(l,m,n,{slot=o,iconSize=p,inset=0,zIndex=3})end local m=function(
 
 
 
 
-e, f, g)
-local h=aa.new("Frame","Actions",e,{
-AnchorPoint=Vector2.new(0.5,1),
+m, n)
+aa.new("TextLabel","ErrorBadge",m,{
+AnchorPoint=Vector2.new(0,0.5),
+BorderSizePixel=0,
+Position=UDim2.fromOffset(n,aj.titleHeight/2),
+Size=UDim2.fromOffset(aj.badgeSize,aj.badgeSize),
+Text="!",
+TextSize=aj.badgeSize-1,
+ZIndex=3,
+ThemeTag={
+BackgroundColor3="Colors.Error",
+Font="Font.Bold",
+TextColor3="Colors.Background",
+},
+aa.new("UICorner",{
+CornerRadius=UDim.new(0.5,0),
+}),
+})end local n=function(
+
+
+
+
+n, o, p)
+local q=aa.new("Frame","Notification",n,{
+BorderSizePixel=0,
+ClipsDescendants=true,
+LayoutOrder=o,
+Size=UDim2.fromOffset(aj.size.X.Offset,0),
+ThemeTag={
+BackgroundColor3="Colors.Background",
+},
+aa.new("UICorner",{
+CornerRadius=UDim.new(0,aj.cornerRadius),
+}),
+})
+i(q)
+
+local r={popup=q}
+local s=1
+
+r.closeButton=l(q,"CloseButton","lucide-custom-x",0,aj.closeSize)
+
+if p.pinnable then
+r.pinButton,r.pinIcon=l(q,"PinButton","lucide-pin",s,aj.iconSize)
+s=s+1
+end
+if p.copyable then
+r.copyButton,r.copyIcon=l(q,"CopyButton","lucide-clipboard-copy",s,aj.iconSize)
+s=s+1
+end
+
+local t=am.barWidth+am.paddingX
+local u=t
+
+if p.isError then
+m(q,t)
+u=u+(aj.badgeSize+5)
+end
+
+r.titleLabel=aa.new("TextLabel","Title",q,{
 BackgroundTransparency=1,
-Position=UDim2.new(0.5,0,1,-am),
-Size=UDim2.new(1,-am*2,0,ah.actionHeight),
-ZIndex=2,
+Position=UDim2.fromOffset(u,0),
+Size=UDim2.new(1,-(u+s*aj.titleHeight),0,aj.titleHeight),
+Text="",
+TextSize=aj.titleTextSize,
+TextTruncate=Enum.TextTruncate.AtEnd,
+TextXAlignment=Enum.TextXAlignment.Left,
+ZIndex=3,
+ThemeTag={
+Font="Font.Bold",
+TextColor3="Colors.Text.Default",
+},
+})
+
+local v=aa.new("ScrollingFrame","Description",q,{
+AutomaticCanvasSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,
+BorderSizePixel=0,
+CanvasSize=UDim2.new(),
+Position=UDim2.fromOffset(t,aj.titleHeight),
+ScrollBarThickness=aj.scrollBarThickness,
+ScrollingDirection=Enum.ScrollingDirection.Y,
+Size=UDim2.new(1,-(t+e),1,-(f+p.actionsHeight)),
+ZIndex=3,
+ThemeTag={
+ScrollBarImageColor3="Colors.ScrollBar.Thumb",
+},
+})
+
+r.scroll=v
+
+
+r.textLabel=aa.new("TextLabel","Text",v,{
+AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,
+Size=UDim2.new(1,-(aj.scrollBarThickness+2),0,0),
+Text="",
+TextSize=aj.textSize,
+RichText=true,
+TextWrapped=true,
+TextXAlignment=Enum.TextXAlignment.Left,
+TextYAlignment=Enum.TextYAlignment.Top,
+ZIndex=3,
+ThemeTag={
+Font="Font.Normal",
+TextColor3="Colors.Text.Default",
+},
+})
+
+return r end local o=function(
+
+
+
+
+o, p, q)
+local r=aa.new("Frame","Actions",o,{
+AnchorPoint=Vector2.new(1,1),
+BackgroundTransparency=1,
+Position=UDim2.new(1,-d,1,-d),
+Size=UDim2.new(1,-d*2,0,aj.actionHeight),
+ZIndex=3,
 
 aa.new("UIListLayout",{
 FillDirection=Enum.FillDirection.Horizontal,
 HorizontalAlignment=Enum.HorizontalAlignment.Right,
-Padding=UDim.new(0,ah.actionGap),
+Padding=UDim.new(0,aj.actionGap),
 SortOrder=Enum.SortOrder.LayoutOrder,
 VerticalAlignment=Enum.VerticalAlignment.Center,
 }),
 })
 
-local i={}
+local s={}
 
-for j,k in f do
-local l=k.primary==true
+for t,u in p do
+local v=u.primary==true
 
-local m=aa.new("TextButton","Action",h,{
+local w=aa.new("TextButton","Action",r,{
 AutoButtonColor=false,
 AutomaticSize=Enum.AutomaticSize.X,
 BorderSizePixel=0,
-LayoutOrder=j,
-Size=UDim2.fromOffset(0,ah.actionHeight),
-Text=k.text,
-TextSize=ah.textSize,
-ZIndex=2,
+LayoutOrder=t,
+Size=UDim2.fromOffset(0,aj.actionHeight),
+Text=u.text,
+TextSize=aj.textSize,
+ZIndex=4,
 ThemeTag={
-BackgroundColor3=if k.primary then"Colors.Primary"else"Colors.Background",
+BackgroundColor3=if u.primary then"Colors.Primary"else"Colors.Buttons.Default",
 Font="Font.Normal",
 TextColor3="Colors.Text.Default",
 },
 
 aa.new("UICorner",{
-CornerRadius=UDim.new(0,ah.cornerRadius),
+CornerRadius=UDim.new(0,aj.bodyCornerRadius),
 }),
 aa.new("UIPadding",{
-PaddingLeft=UDim.new(0,ah.actionPadding),
-PaddingRight=UDim.new(0,ah.actionPadding),
+PaddingLeft=UDim.new(0,aj.actionPadding),
+PaddingRight=UDim.new(0,aj.actionPadding),
 }),
 aa.new("UISizeConstraint",{
-MinSize=Vector2.new(ah.actionMinWidth,0),
+MinSize=Vector2.new(aj.actionMinWidth,0),
 }),
-})local n=function(
+})local x=function(
 
 
-n)
-if l then
-m.BackgroundTransparency=if n then 0.2 else 0
+x)
+if v then
+w.BackgroundTransparency=if x then 0.2 else 0
 else
-ad:updateObjectProperties(m,{
-BackgroundColor3=if n then"Colors.Buttons.Holding"else"Colors.Background",
+ac:updateObjectProperties(w,{
+BackgroundColor3=if x then"Colors.Buttons.Holding"else"Colors.Buttons.Default",
 })
 end end
 
 
-table.insert(g,af:Connect(m.MouseEnter,function()
-n(true)
+table.insert(q,ag:Connect(w.MouseEnter,function()
+x(true)
 end))
-table.insert(g,af:Connect(m.MouseLeave,function()
-n(false)
+table.insert(q,ag:Connect(w.MouseLeave,function()
+x(false)
 end))
 
-i[j]=m
+s[t]=w
 end
 
-return i end local f=function(
+return s end local p=function(
 
 
-f)
-for g,h in f.connections do
-af:disconnect(h)
+
+p, q)
+table.insert(p.corners,{corner=q:FindFirstChildOfClass("UICorner"),last={}})end local q=function(
+
+
+q, r)
+for s,t in q.corners do
+ae.apply(t.corner,r,t.last)
+end end local r=function(
+
+
+r)
+for s,t in r.connections do
+ag:disconnect(t)
 end
 
-table.clear(f.connections)end
+table.clear(r.connections)end
 
 
-c.getContainer=function(g, h)
-if g.container then
-return g.container
+h.getContainer=function(s, t)
+if s.container then
+return s.container
 end
 
-local i=aa.new("Frame","Notifications",h,{
+local u=aa.new("Frame","Notifications",t,{
 BackgroundTransparency=1,
 BorderSizePixel=0,
-Size=UDim2.fromOffset(ah.size.X.Offset,0),
+Size=UDim2.fromOffset(aj.size.X.Offset,0),
 })
 
-aa.new("UIListLayout",i,{
-Padding=UDim.new(0,ah.spacing),
+s.listLayout=aa.new("UIListLayout",u,{
+Padding=UDim.new(0,aj.spacing),
 SortOrder=Enum.SortOrder.LayoutOrder,
 })
 
-g.container=i
+s.container=u
 
 
-i.ChildAdded:Connect(function()
-g:refreshLayout()
+u.ChildAdded:Connect(function()
+s:refreshLayout()
 end)
 
-i.ChildRemoved:Connect(function()
-g:refreshLayout()
+u.ChildRemoved:Connect(function()
+s:refreshLayout()
 end)
 
-local j=g.queue
-g.queue={}
+local v=s.queue
+s.queue={}
 
-for k,l in j do
-g:add(l.title,l.message,l.duration,l.choices,l.options)
+for w,x in v do
+s:add(x.title,x.message,x.duration,x.choices,x.options)
 end
 
-return i end
+return u end
 
 
 
-c.getStackHeight=function(g)
-local h=g.container
-if not h then return 0 end
+h.getStackHeight=function(s)
+local t=s.container
+if not t then return 0 end
 
-local i=0
-local j=0
+local u=0
+local v=0
 
-for k,l in h:GetChildren()do
-if l:IsA("GuiObject")then
-i=i+1
-j=j+l.Size.Y.Offset
+for w,x in t:GetChildren()do
+if x:IsA("GuiObject")then
+u=u+1
+v=v+x.Size.Y.Offset
 end
 end
 
-if i>1 then
-j=j+(i-1)*ah.spacing
+if u>1 then
+v=v+(u-1)*aj.spacing
 end
 
-return j end
+return v end
 
 
 
-c.refreshLayout=function(g)
-local h=g.container
-if not h then return end
+h.refreshLayout=function(s)
+local t=s.container
+if not t then return end
 
-h.Size=UDim2.fromOffset(ah.size.X.Offset,g:getStackHeight())
+t.Size=UDim2.fromOffset(aj.size.X.Offset,s:getStackHeight())
 
-if g.onLayoutChanged then
-g.onLayoutChanged()
+if s.onLayoutChanged then
+s.onLayoutChanged()
 end end
 
 
-c.tweenHeight=function(g, h, i)
-if h.tween then
-h.tween:Cancel()
+h.tweenHeight=function(s, t, u)
+if t.tween then
+t.tween:Cancel()
 end
 
-local j=TweenInfo.new(ah.tweenTime,Enum.EasingStyle.Quart,Enum.EasingDirection.InOut)
-h.tween=ag.TweenService:Create(h.frame,j,{
-Size=UDim2.fromOffset(ah.size.X.Offset,i),
+local v=TweenInfo.new(aj.tweenTime,Enum.EasingStyle.Quart,Enum.EasingDirection.InOut)
+t.tween=ah.TweenService:Create(t.frame,v,{
+Size=UDim2.fromOffset(t.width,u),
 })
-h.tween:Play()end
+t.tween:Play()end
 
 
 
 
-c.wantedHeight=function(g, h)
-local i=math.max(ae:getScale(),0.01)
-local j=h.textLabel.AbsoluteSize.Y/i
+h.wantedHeight=function(s, t)
+local u=math.max(ad:getScale(),0.01)
+local v=t.textLabel.AbsoluteSize.Y/u
 
-
-local k=if h.actionsHeight>0 then 0 else ah.size.Y.Offset
-local l=math.max(j+b+h.actionsHeight,k)
-return math.min(l,ah.maxHeight,g.room)end
-
-
-
-c.fitHeight=function(g, h, i)
-if h.removed or not h.textLabel then return end
-
-local j=g:wantedHeight(h)
-if j==h.height then return end
-h.height=j
-
-if i then
-if h.tween then
-h.tween:Cancel()
+if t.compact then
+return math.min(math.max(v+am.paddingY*2,am.minHeight),s.room)
 end
 
-h.frame.Size=UDim2.fromOffset(ah.size.X.Offset,j)
+
+local w=if t.actionsHeight>0 then 0 else aj.size.Y.Offset
+local x=math.max(v+f+t.actionsHeight,w)
+return math.min(x,aj.maxHeight,s.room)end
+
+
+
+h.fitHeight=function(s, t, u)
+if t.removed or not t.textLabel then return end
+
+local v=s:wantedHeight(t)
+if v==t.height then return end
+t.height=v
+
+if u then
+if t.tween then
+t.tween:Cancel()
+end
+
+t.frame.Size=UDim2.fromOffset(t.width,v)
 else
-g:tweenHeight(h,j)
+s:tweenHeight(t,v)
 end end
 
 
 
 
-c.setRoom=function(g, h)
-if h==g.room then return end
-g.room=h
+h.setRoom=function(s, t)
+if t==s.room then return end
+s.room=t
 
-for i,j in g.items do
-g:fitHeight(j,true)
+for u,v in s.items do
+s:fitHeight(v,true)
 end
 
-g:trimToRoom()end
+s:trimToRoom()end
 
 
 
-c.liveHeight=function(g)
-local h=0
+h.setSide=function(s, t)
+if not s.listLayout then return end
 
-for i,j in g.items do
-h=h+j.height
+s.listLayout.HorizontalAlignment=if t
+then Enum.HorizontalAlignment.Left
+else Enum.HorizontalAlignment.Right end
+
+
+
+
+h.setEdge=function(s, t)
+if t==s.edge then return end
+
+s.edge=t
+s:refreshEdge()end
+
+
+
+
+h.refreshEdge=function(s)
+local t=s.edge
+local u=if t=="bottom"then s.items[#s.items]elseif t=="top"then s.items[1]else nil
+
+local v=s.edgeItem
+if v and v~=u and not v.removed then
+q(v,c)
 end
 
-if#g.items>1 then
-h=h+(#g.items-1)*ah.spacing
+s.edgeItem=u
+if u then
+q(u,b[t])
+end end
+
+
+
+h.liveHeight=function(s)
+local t=0
+
+for u,v in s.items do
+t=t+v.height
 end
 
-return h end
+if#s.items>1 then
+t=t+(#s.items-1)*aj.spacing
+end
+
+return t end
 
 
 
-c.trimToRoom=function(g)
-while#g.items>1 and g:liveHeight()>g.room do
-local h
+h.trimToRoom=function(s)
+while#s.items>1 and s:liveHeight()>s.room do
+local t
 
-for i,j in g.items do
-if i==#g.items then break end
+for u,v in s.items do
+if u==#s.items then break end
 
-if not j.pinned then
-h=j
+if not v.pinned then
+t=v
 break
 end
 end
 
-if not h then break end
-g:remove(h)
+if not t then break end
+s:remove(t)
 end end
 
 
-c.pin=function(g, h)
-if h.pinned or h.removed then return end
-h.pinned=true
+h.pin=function(s, t)
+if t.pinned or t.removed then return end
+t.pinned=true
 
-h.titleLabel.Text=h.title.." (Pinned)"
-ad:addObject(h.pinButton,{ImageColor3="Colors.Primary"})
+t.titleLabel.Text=t.title.." (Pinned)"
+ac:addObject(t.pinIcon,{ImageColor3="Colors.Primary"})
 
-local i=h.titleLabel
+local u=t.titleLabel
 task.spawn(function()
-i.TextTransparency=0.5
-task.wait(ah.flashTime)
-i.TextTransparency=0
+u.TextTransparency=0.5
+task.wait(aj.flashTime)
+u.TextTransparency=0
 end)end
 
 
-c.remove=function(g, h)
-if h.removed then return end
-h.removed=true
+h.remove=function(s, t)
+if t.removed then return end
+t.removed=true
 
-local i=table.find(g.items,h)
-if i then
-table.remove(g.items,i)
+local u=table.find(s.items,t)
+if u then
+table.remove(s.items,u)
 end
+s:refreshEdge()
 
-f(h)
+r(t)
 
-g:tweenHeight(h,0)
-task.delay(ah.tweenTime,function()
-h.frame:Destroy()
+s:tweenHeight(t,0)
+task.delay(aj.tweenTime,function()
+t.frame:Destroy()
 end)end
 
 
-c.trim=function(g)
-while#g.items>ah.maxVisible do
-local h
+h.trim=function(s)
+while#s.items>aj.maxVisible do
+local t
 
-for i,j in g.items do
-if not j.pinned then
-h=j
+for u,v in s.items do
+if not v.pinned then
+t=v
 break
 end
 end
 
-if not h then break end
-g:remove(h)
+if not t then break end
+s:remove(t)
 end end
 
 
-c.add=function(g, h, i, j, k, l)
-g.nextOrder=g.nextOrder+1
 
-local m={
-title=h,
+h.closeAfter=function(s, t, u)
+local v={}
+t.timer=v
+
+task.delay(u,function()
+if t.timer==v and not t.pinned then
+s:remove(t)
+end
+end)end local s=function(
+
+
+
+s, t, u)
+if t~=nil or(u~=nil and(u.copy==true or u.error==true))then return false end
+if ai:getValue(aj.largeKey)==true then return false end
+
+local v,w=s:gsub("\n","")
+if w>=am.maxLines then return false end
+
+return utf8.len(s)~=nil and utf8.len(s)<=am.maxLength end
+
+
+h.addCompact=function(t, u, v, w)
+local x=if type(w)=="number"
+then w
+else am.baseTime+utf8.len(v)*am.timePerCharacter
+
+
+for y,z in t.items do
+if z.compact and z.title==u and z.message==v then
+z.count=z.count+1
+z.textLabel.Text=k(z)
+t:closeAfter(z,x)
+return
+end
+end
+
+t.nextOrder=t.nextOrder+1
+
+local y={
+title=u,
+message=v,
+count=1,
+compact=true,
 pinned=false,
 removed=false,
 connections={},
-height=ah.size.Y.Offset,
-actionsHeight=if k then ah.actionHeight+ah.actionsTopGap+am else 0,
+width=am.width,
+height=am.minHeight,
+actionsHeight=0,
+}
+
+y.frame,y.textLabel=j(t.container,t.nextOrder)
+y.textLabel.Text=k(y)
+
+table.insert(y.connections,ag:Connect(y.frame.Activated,function()
+t:remove(y)
+end))
+
+t:show(y)
+t:closeAfter(y,x)end
+
+
+
+h.show=function(t, u)
+
+table.insert(u.connections,ag:Connect(u.textLabel:GetPropertyChangedSignal("AbsoluteSize"),function()
+t:fitHeight(u)
+end))
+
+u.corners={}
+p(u,u.frame)
+
+
+p(u,u.frame:FindFirstChild("Bar"))
+p(u,u.frame:FindFirstChild("Cover"))
+
+table.insert(t.items,u)
+t:refreshEdge()
+t:tweenHeight(u,u.height)
+
+
+u.frame:GetPropertyChangedSignal("Size"):Connect(function()
+t:refreshLayout()
+end)
+t:refreshLayout()
+
+t:trim()
+t:trimToRoom()end
+
+
+h.add=function(t, u, v, w, x, y)
+v=tostring(v)
+
+if s(v,x,y)then
+t:addCompact(u,v,w)
+return
+end
+
+t.nextOrder=t.nextOrder+1
+
+local z={
+title=u,
+compact=false,
+width=aj.size.X.Offset,
+pinned=false,
+removed=false,
+connections={},
+height=aj.size.Y.Offset,
+actionsHeight=if x then aj.actionHeight+aj.actionsTopGap else 0,
 }
 
 
-local n=l~=nil and l.copy==true and ac.setclipboard~=nil
-
-local o,p
-
-m.frame,m.titleLabel,m.textLabel,m.pinButton,m.closeButton,o,p
-=d(g.container,g.nextOrder,n)
-
-
-m.copyButton=p
-m.copyText=tostring(if l and l.copyText~=nil then l.copyText else i)
-
-m.titleLabel.Text=h
-m.textLabel.Text=ai:apply(i)
-
-table.insert(m.connections,af:Connect(m.pinButton.Activated,function()
-g:pin(m)
-end))
-
-if p then
-table.insert(m.connections,af:Connect(p.Activated,function()
-g:copy(m)
-end))
-end
+local A=y~=nil and y.copy==true and ab.setclipboard~=nil
 
 
 
-local q=k~=nil and type(j)~="number"
+local B=x~=nil and type(w)~="number"
+z.pinned=B
 
-if q then
-m.pinned=true
-m.pinButton.Visible=false
-end
+local C=n(t.container,t.nextOrder,{
+copyable=A,
+pinnable=not B,
+isError=y~=nil and y.error==true,
+actionsHeight=z.actionsHeight,
+})
+z.frame,z.titleLabel,z.textLabel=C.popup,C.titleLabel,C.textLabel
+z.closeButton=C.closeButton
+z.pinButton,z.pinIcon=C.pinButton,C.pinIcon
+z.copyButton,z.copyIcon=C.copyButton,C.copyIcon
 
-if k then
-local r=e(o,k,m.connections)
 
-for s,t in r do
-local u=k[s]
+z.copyText=tostring(if y and y.copyText~=nil then y.copyText else v)
 
-table.insert(m.connections,af:Connect(t.Activated,function()
-if m.removed then return end
+z.titleLabel.Text=u
+z.textLabel.Text=ak:apply(v)
 
-g:remove(m)
-
-if u.onTap then
-u.onTap()
-end
+if z.pinButton then
+table.insert(z.connections,ag:Connect(z.pinButton.Activated,function()
+t:pin(z)
 end))
 end
+
+if z.copyButton then
+table.insert(z.connections,ag:Connect(z.copyButton.Activated,function()
+t:copy(z)
+end))
 end
 
-table.insert(m.connections,af:Connect(m.closeButton.Activated,function()
-g:remove(m)
+if x then
+local D=o(z.frame,x,z.connections)
+
+for E,F in D do
+local G=x[E]
+
+table.insert(z.connections,ag:Connect(F.Activated,function()
+if z.removed then return end
+
+t:remove(z)
+
+if G.onTap then
+G.onTap()
+end
+end))
+end
+end
+
+table.insert(z.connections,ag:Connect(z.closeButton.Activated,function()
+t:remove(z)
 end))
 
+t:show(z)
 
-table.insert(m.connections,af:Connect(m.textLabel:GetPropertyChangedSignal("AbsoluteSize"),function()
-g:fitHeight(m)
+if not B then
+local D=if type(w)=="number"
+then w
+else math.clamp(am.baseTime+#v*am.timePerCharacter,aj.defaultTime,aj.maxTime)
+t:closeAfter(z,D)
+
+
+table.insert(z.connections,ag:Connect(C.scroll:GetPropertyChangedSignal("CanvasPosition"),function()
+t:closeAfter(z,D)
 end))
-
-table.insert(g.items,m)
-g:tweenHeight(m,m.height)
-
-
-m.frame:GetPropertyChangedSignal("Size"):Connect(function()
-g:refreshLayout()
-end)
-g:refreshLayout()
-
-if not q then
-local r=if type(j)=="number"then j else ah.defaultTime
-task.delay(r,function()
-if not m.pinned then
-g:remove(m)
-end
-end)
-end
-
-g:trim()
-g:trimToRoom()end
+end end
 
 
 
-c.copy=function(g, h)
-local i=ac.setclipboard
-if i==nil or h.removed then return end
+h.copy=function(t, u)
+local v=ab.setclipboard
+if v==nil or u.removed then return end
 
-i(h.copyText)
-ad:addObject(h.copyButton,{ImageColor3="Colors.Primary"})
+v(u.copyText)
+ac:addObject(u.copyIcon,{ImageColor3="Colors.Primary"})
 
-task.delay(ah.copyFeedbackTime,function()
-if h.removed then return end
-ad:addObject(h.copyButton,{ImageColor3="Colors.Icons"})
+task.delay(aj.copyFeedbackTime,function()
+if u.removed then return end
+ac:addObject(u.copyIcon,{ImageColor3="Colors.Icons"})
 end)end
 
 
 
-c.notify=function(g, h, i, j, k)
-if type(i)~="string"then
-i,h,k,j=h,ah.defaultTitle,j,i
+
+h.notify=function(t, u, v, w, x)
+if type(v)~="string"then
+v,u,x,w=u,aj.defaultTitle,w,v
 end
 
-if typeof(j)=="table"then
-k,j=j,nil
+if typeof(w)=="table"then
+x,w=w,nil
 end
 
-h=tostring(h)
+u=tostring(u)
 
-if not g.container then
-table.insert(g.queue,{title=h,message=i,duration=j,options=k})
+if not t.container then
+table.insert(t.queue,{title=u,message=v,duration=w,options=x})
 return
 end
 
-g:add(h,i,j,nil,k)end
+t:add(u,v,w,nil,x)end
 
 
 
 
 
 
-c.ask=function(g, h, i, j, k)
-h=tostring(h)
+h.ask=function(t, u, v, w, x)
+u=tostring(u)
 
-if not g.container then
-table.insert(g.queue,{title=h,message=i,choices=j,duration=k})
+if not t.container then
+table.insert(t.queue,{title=u,message=v,choices=w,duration=x})
 return
 end
 
-g:add(h,i,k,j)end
+t:add(u,v,x,w)end
 
 
-c.destroy=function(g)
-for h,i in g.items do
-f(i)
+h.destroy=function(t)
+for u,v in t.items do
+r(v)
 end
 
-table.clear(g.items)
-table.clear(g.queue)
-g.container=nil end
+table.clear(t.items)
+table.clear(t.queue)
+t.container=nil
+t.listLayout=nil
+t.edge=nil
+t.edgeItem=nil end
 
 
-return c end a.da=function()local ab=a.cache.da if not ab then ab={c=aa()}a.cache.da=ab end return ab.c end end do local aa=function()
+return h end a.df=function()local ab=a.cache.df if not ab then ab={c=aa()}a.cache.df=ab end return ab.c end end do local aa=function()
 
 
 
@@ -18825,7 +19762,7 @@ ab:expect(af,{"number"},"'loopService:remove' #1")
 ae._callbacks[af]=nil end
 
 
-return ac end a.db=function()local ab=a.cache.db if not ab then ab={c=aa()}a.cache.db=ab end return ab.c end end do local aa=function()
+return ac end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local aa=function()
 local aa=a.b()
 local ab=a.a()
 
@@ -18849,369 +19786,369 @@ local d=c.maxTimesUsed
 local e=c.decreasePerUse
 local f=c.increasePerUse
 
-local g=aa.iyGarbages or{}
-aa.iyGarbages=g
+local h=aa.iyGarbages or{}
+aa.iyGarbages=h
 
-local h={
-garbages=g
+local i={
+garbages=h
 }
 
-h.registerGarbage=function(i, j)
-return i:getGarbage(j)or i:createGarbage(j)end
+i.registerGarbage=function(j, k)
+return j:getGarbage(k)or j:createGarbage(k)end
 
 
-h.createGarbage=function(i, j)
-local k=i.garbages[j]
-if k==nil then
-k={}
-i.garbages[j]=k
+i.createGarbage=function(j, k)
+local l=j.garbages[k]
+if l==nil then
+l={}
+j.garbages[k]=l
 end
 
-return k end
+return l end
 
 
-h.getCommandData=function(i, j)
-return ac.lookup[j:lower()]end
+i.getCommandData=function(j, k)
+return ac.lookup[k:lower()]end
 
 
-h.hasGarbage=function(i, j)
-return i.garbages[j]~=nil end
+i.hasGarbage=function(j, k)
+return j.garbages[k]~=nil end
 
 
-h.getGarbage=function(i, j)
-return i.garbages[j]end
+i.getGarbage=function(j, k)
+return j.garbages[k]end
 
 
 
 
-h.isRunning=function(i, j)
-local k=i.garbages[j]
-if k==nil then return false end
+i.isRunning=function(j, k)
+local l=j.garbages[k]
+if l==nil then return false end
 
-local l=aa.iyStoppedGarbages
-return not(l and l[k])end
+local m=aa.iyStoppedGarbages
+return not(m and m[l])end
 
 
-h.collectGarbage=function(i, j)
-local k=i.garbages[j]
+i.collectGarbage=function(j, k)
+local l=j.garbages[k]
 
-if k~=nil then
-i.garbages[j]=nil
-return k
+if l~=nil then
+j.garbages[k]=nil
+return l
 end end
 
 
-h.commandUsed=function(i, j)
-local k=af:getValue(j)or 0
+i.commandUsed=function(j, k)
+local l=af:getValue(k)or 0
 
-local l=math.clamp(k+f,0,d)
-af:setValue(j,l)
+local m=math.clamp(l+f,0,d)
+af:setValue(k,m)
 
-for m,n in af:getData()do
-if m==j then continue end
+for n,o in af:getData()do
+if n==k then continue end
 
-local o=(l==d)
+local p=(m==d)
 
-if(o or n<l)and n>0 then
-n=n-e
+if(p or o<m)and o>0 then
+o=o-e
 
-if n==0 then n=nil end
-af:setValue(m,n)
+if o==0 then o=nil end
+af:setValue(n,o)
 end
 end
 
-af:save()end local i=function(
+af:save()end local j=function(
 
 
 
-i)
-local j={}
-if i and i.args then
-for k,l in i.args do
-j[k]={value=l.value}
+j)
+local k={}
+if j and j.args then
+for l,m in j.args do
+k[l]={value=m.value}
 end
 end
-return j end
+return k end
 
 
 
 
 
-local j=setmetatable({},{__mode="k"})
+local k=setmetatable({},{__mode="k"})
 
-local k=`{ag.privateFolder}/error-logs`local l=function(
+local l=`{ag.privateFolder}/error-logs`local m=function(
 
 
-l, m, n)
-local o=ab.writefile
-if not o then return nil end
+m, n, o)
+local p=ab.writefile
+if not p then return nil end
 
 if ab.makefolder then
 pcall(ab.makefolder,ag.privateFolder)
-pcall(ab.makefolder,k)
+pcall(ab.makefolder,l)
 end
 
-local p=`{k}/{os.time()}-{l}.txt`
-local q=table.concat({
-`command: {l}`,
+local q=`{l}/{os.time()}-{m}.txt`
+local r=table.concat({
+`command: {m}`,
 `time: {os.date("%Y-%m-%d %H:%M:%S")}`,
-`error: {m}`,
+`error: {n}`,
 "",
 "traceback:",
-n or"(not available)",
+o or"(not available)",
 },"\n")
 
-local r=pcall(o,p,q)
-if r then return p end
+local s=pcall(p,q,r)
+if s then return q end
 
 return nil end
 
 
 
-h.reportError=function(m, n, o, p)
-local q=tostring(o)
-local r=l(n,q,p)
+i.reportError=function(n, o, p, q)
+local r=tostring(p)
+local s=m(o,r,q)
 
-local s=q
-if r then
-s=s..`\nsaved to {r}`
+local t=r
+if s then
+t=t..`\nsaved to {s}`
 end
 
-m:notify(`'{n}' failed`,s)end
+n:notify(`'{o}' failed`,t,{copy=true,error=true})end
 
 
 
-h.run=function(m, n, o, p)
-ae:expect(n,{"string"},"'commandsController:run' #1")
-ae:expect(o,{"table","nil"},"'commandsController:run' #2")
+i.run=function(n, o, p, q)
+ae:expect(o,{"string"},"'commandsController:run' #1")
+ae:expect(p,{"table","nil"},"'commandsController:run' #2")
 
-local q=ac.lookup[n]
-ae:assert(q,"invalid command")
-
-
-o=o or ak.new({})
-
-local r=coroutine.running()
-local s=j[r]
-local t=s~=nil
-local u=t and not p
-
-if not u then
-m:commandUsed(q.name)
+local r=ac.lookup[o]
+ae:assert(r,"invalid command")
 
 
-local v=i(o)
-m.privateEnv.lastArgs=m.privateEnv.lastArgs or{}
-m.privateEnv.lastArgs[q.name]=v
+p=p or ak.new({})
 
-if q.name~="lastcommand"then
-m.privateEnv.lastCommand={
-name=q.name,
-args=v
+local s=coroutine.running()
+local t=k[s]
+local u=t~=nil
+local v=u and not q
+
+if not v then
+n:commandUsed(r.name)
+
+
+local w=j(p)
+n.privateEnv.lastArgs=n.privateEnv.lastArgs or{}
+n.privateEnv.lastArgs[r.name]=w
+
+if r.name~="lastcommand"then
+n.privateEnv.lastCommand={
+name=r.name,
+args=w
 }
 end
 end
 
-if q.run==nil then
-ae:warn(`missing command run func: {q.name}`)
+if r.run==nil then
+ae:warn(`missing command run func: {r.name}`)
 return
 end
 
 
-if q.platform=="PC"and m.isMobile and not ah.UserInputService.KeyboardEnabled then
-m:notify(q.name,"this command only works on a computer")
+if r.platform=="PC"and n.isMobile and not ah.UserInputService.KeyboardEnabled then
+n:notify(r.name,"this command only works on a computer")
 return
 end
 
-if not t then
-s={reported=false}
-j[r]=s
+if not u then
+t={reported=false}
+k[s]=t
 end
 
-local v
-local w,x=xpcall(function()
-q.run(m,o)
-end,function(w)
+local w
+local x,y=xpcall(function()
+r.run(n,p)
+end,function(x)
 
-v=debug.traceback(tostring(w),2)
-return w
+w=debug.traceback(tostring(x),2)
+return x
 end)
 
-if not t then
-j[r]=nil
+if not u then
+k[s]=nil
 end
 
-if not w then
+if not x then
 
 
-if not s.reported then
-s.reported=true
-m:reportError(q.name,x,v)
+if not t.reported then
+t.reported=true
+n:reportError(r.name,y,w)
 end
 
-error(x,0)
+error(y,0)
 end end
 
 
 
-h.getLastArgs=function(m, n)
-local o=m.privateEnv.lastArgs
-return o and o[n]end local m=function(
+i.getLastArgs=function(n, o)
+local p=n.privateEnv.lastArgs
+return p and p[o]end local n=function(
 
 
-m)
-local n=ac.lookup[m:lower()]
-if n==nil then return 0 end
+n)
+local o=ac.lookup[n:lower()]
+if o==nil then return 0 end
 
 
-return af:getValue(n.name)or 0 end
+return af:getValue(o.name)or 0 end
 
 
-h.search=function(n, o, p)
-local q=aj:searchAtArray(ac.array,o,p)
-local r=o:lower()
-local s={}
+i.search=function(o, p, q)
+local r=aj:searchAtArray(ac.array,p,q)
+local s=p:lower()
+local t={}
 
-for t,u in q do
-table.insert(s,{
-alias=u,
-index=t,
-isPrefix=u:lower():sub(1,#r)==r,
-usage=m(u),
+for u,v in r do
+table.insert(t,{
+alias=v,
+index=u,
+isPrefix=v:lower():sub(1,#s)==s,
+usage=n(v),
 })
 end
 
-table.sort(s,function(t,u)
-if t.isPrefix~=u.isPrefix then return t.isPrefix end
-if t.usage~=u.usage then return t.usage>u.usage end
-return t.index<u.index
+table.sort(t,function(u,v)
+if u.isPrefix~=v.isPrefix then return u.isPrefix end
+if u.usage~=v.usage then return u.usage>v.usage end
+return u.index<v.index
 end)
 
-local t={}
-for u,v in s do
-t[u]=v.alias
+local u={}
+for v,w in t do
+u[v]=w.alias
 end
 
-return t end
+return u end
 
 
 
-h.resolvePlayers=function(n, o)
-return b(o)end
+i.resolvePlayers=function(o, p)
+return b(p)end
 
 
-h.init=function(n, o)
-ae:assert(o,"'commandsController:init' #1 expected a config to init")
+i.init=function(o, p)
+ae:assert(p,"'commandsController:init' #1 expected a config to init")
 
-local p=a.aL()
-local q=a.bx()
-local r=a.da()
-
-
-n.notify=function(s, ...)
-return r:notify(...)end
+local q=a.aL()
+local r=a.bx()
+local s=a.df()
 
 
-
-n.ask=function(s, ...)
-return r:ask(...)end
-
-
-n.stringify=function(s, ...)
-return q:stringify(...)end
+o.notify=function(t, ...)
+return s:notify(...)end
 
 
-n.unstringify=function(s, ...)
-return q:unstringify(...)end
+
+o.ask=function(t, ...)
+return s:ask(...)end
 
 
-n.connect=function(s, ...)
-return p:Connect(...)end
+o.stringify=function(t, ...)
+return r:stringify(...)end
 
 
-n.expectExploit=function(s, t)
-local u=ab[t]
-if u~=nil then return u end
-
-s:notify("Incompatible Exploit",`Your exploit does not support this command (missing {t})`)end
+o.unstringify=function(t, ...)
+return r:unstringify(...)end
 
 
-n.getRoot=function(s)
-local t=s.playerService:getRootPart()
-if t then return t end
-
-s:notify("Character","your character is not loaded")end
+o.connect=function(t, ...)
+return q:Connect(...)end
 
 
-n.getRootPart=n.getRoot
-n.Connect=n.connect
+o.expectExploit=function(t, u)
+local v=ab[u]
+if v~=nil then return v end
+
+t:notify("Incompatible Exploit",`Your exploit does not support this command (missing {u})`)end
 
 
-local s=a.aT()
-n.isMobile=s
-n.isPC=not s
+o.getRoot=function(t)
+local u=t.playerService:getRootPart()
+if u then return u end
+
+t:notify("Character","your character is not loaded")end
 
 
-n.localPlayer=a.g()
-n.executorEnv=ab
-n.privateEnv=aa
+o.getRootPart=o.getRoot
+o.Connect=o.connect
 
 
-n.infiniteYield=o.infiniteYield
-n.playerService=o.playerService
-n.fetchService=o.fetchService
+local t=a.aT()
+o.isMobile=t
+o.isPC=not t
 
 
-n.signals={
+o.localPlayer=a.g()
+o.executorEnv=ab
+o.privateEnv=aa
+
+
+o.infiniteYield=p.infiniteYield
+o.playerService=p.playerService
+o.fetchService=p.fetchService
+
+
+o.signals={
 onCameraReset=ad.new()
 }
 
 
-n.config={
+o.config={
 links=ai.links
 }
 
 
-n.userSettings=UserSettings()
-n.gameSettings=settings()
+o.userSettings=UserSettings()
+o.gameSettings=settings()
 
-n.userGameSettings=n.userSettings:GetService("UserGameSettings")
-n.gameNetworkSettings=n.gameSettings:GetService("NetworkSettings")
-
-
-n.loopService=a.db()
+o.userGameSettings=o.userSettings:GetService("UserGameSettings")
+o.gameNetworkSettings=o.gameSettings:GetService("NetworkSettings")
 
 
-n.storage=a.t()
+o.loopService=a.dg()
 
 
-n.robloxServices=ah
-n.rbxServices=ah
+o.storage=a.t()
 
-n.teleportService=ah.TeleportService
-n.groupService=ah.GroupService
-n.runService=ah.RunService
-n.starterGui=ah.StarterGui
-n.coreGui=ah.CoreGui
-n.players=ah.Players
-n.guiService=ah.GuiService
-n.networkClient=ah.NetworkClient
-n.proximityPromptService=ah.ProximityPromptService
-n.commandsList=ac
+
+o.robloxServices=ah
+o.rbxServices=ah
+
+o.teleportService=ah.TeleportService
+o.groupService=ah.GroupService
+o.runService=ah.RunService
+o.starterGui=ah.StarterGui
+o.coreGui=ah.CoreGui
+o.players=ah.Players
+o.guiService=ah.GuiService
+o.networkClient=ah.NetworkClient
+o.proximityPromptService=ah.ProximityPromptService
+o.commandsList=ac
 
 
 al.restore(ac)
 
 
 
-am.restore(ac,function(t,u)
-ae:warn(`plugin '{t}' could not be loaded: {u}`)
-end,function(t)
-n:notify("Plugins",`'{t}' is still loading. It may be waiting for something that is missing, like PlayerScripts.PlayerModule`)
+am.restore(ac,function(u,v)
+ae:warn(`plugin '{u}' could not be loaded: {v}`)
+end,function(u)
+o:notify("Plugins",`'{u}' is still loading. It may be waiting for something that is missing, like PlayerScripts.PlayerModule`)
 end)end
 
 
-return h end a.dc=function()local ab=a.cache.dc if not ab then ab={c=aa()}a.cache.dc=ab end return ab.c end end do local aa=function()
+return i end a.dh=function()local ab=a.cache.dh if not ab then ab={c=aa()}a.cache.dh=ab end return ab.c end end do local aa=function()
 
 
 return{
@@ -19223,15 +20160,15 @@ bundleName="compiled.luau",
 
 
 localBundlePath="iy-remake/compiled.luau",
-}end a.dd=function()local ab=a.cache.dd if not ab then ab={c=aa()}a.cache.dd=ab end return ab.c end end do local aa=function()
+}end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cache.di=ab end return ab.c end end do local aa=function()
 
 
 
 local aa=a.a()
 local ab=a.aL()
 local ac=a.f()
-local ad=a.cP()
-local ae=a.dd()
+local ad=a.cQ()
+local ae=a.di()
 local af=a.n()
 local ag=a.d()
 
@@ -19245,15 +20182,32 @@ return af:getValue(ae.settingKey)==true end local al=function()
 
 
 
-local al=ad.downloadUrl(ae.bundleName)
 
-return table.concat({
-"local ok, source = pcall(readfile, \""..ae.localBundlePath.."\")",
-"if not ok or type(source) ~= \"string\" or source == \"\" then",
-"\tsource = game:HttpGet(\""..al.."\")",
+
+local al={
+"local sources = {",
+`\tfunction() return readfile("{ae.localBundlePath}") end,`,
+}
+
+for am,b in ad.downloadUrls(ae.bundleName)do
+table.insert(al,`\tfunction() return game:HttpGet("{b}") end,`)
+end
+
+for am,b in{
+"}",
+"for _, get in ipairs(sources) do",
+"\tlocal ok, source = pcall(get)",
+"\tlocal chunk = ok and type(source) == \"string\" and source ~= \"\" and loadstring(source)",
+"\tif chunk then",
+"\t\tchunk()",
+"\t\tbreak",
+"\tend",
 "end",
-"loadstring(source)()",
-},"\n")end local am=function()
+}do
+table.insert(al,b)
+end
+
+return table.concat(al,"\n")end local am=function()
 
 
 
@@ -19298,7 +20252,7 @@ ah.enable(b)
 end end
 
 
-return ah end a.de=function()local ab=a.cache.de if not ab then ab={c=aa()}a.cache.de=ab end return ab.c end end do local aa=function()
+return ah end a.dj=function()local ab=a.cache.dj if not ab then ab={c=aa()}a.cache.dj=ab end return ab.c end end do local aa=function()
 
 
 
@@ -19374,7 +20328,7 @@ conditions={
 },
 },
 },
-}end a.df=function()local ab=a.cache.df if not ab then ab={c=aa()}a.cache.df=ab end return ab.c end end do local aa=function()
+}end a.dk=function()local ab=a.cache.dk if not ab then ab={c=aa()}a.cache.dk=ab end return ab.c end end do local aa=function()
 
 local aa=a.f()
 local ab=a.ag()
@@ -19493,205 +20447,185 @@ color="boolean",
 
 
 e, f)
-local g=tonumber(e)
+local h=tonumber(e)
 
-if g==nil or g~=g or math.abs(g)==math.huge then
+if h==nil or h~=h or math.abs(h)==math.huge then
 return aj(" - invalid number")
 end
 
-local h,i=f.min,f.max
+local i,j=f.min,f.max
 
 if f.clamp then
-h,i=f.clamp[1],f.clamp[2]
+i,j=f.clamp[1],f.clamp[2]
 end
 
-if h and g<h then
-return aj(` - the <b>MIN</b> is <b>{h}</b>`)
+if i and h<i then
+return aj(` - the <b>MIN</b> is <b>{i}</b>`)
 end
 
-if i and g>i then
-return aj(` - the <b>MAX</b> is <b>{i}</b>`)
+if j and h>j then
+return aj(` - the <b>MAX</b> is <b>{j}</b>`)
 end
 
-if f.floor and math.floor(g)~=g then
+if f.floor and math.floor(h)~=h then
 return aj(" - whole numbers only")
 end
 
 
-if tonumber(string.format("%.5f",g))~=g then
+if tonumber(string.format("%.5f",h))~=h then
 return aj(" - too many decimal places")
 end
 
 return{
 success=true,
-value=g,
+value=h,
 display=`<b>{e}</b>`,
 color="number",
 }end local f=function(
 
 
 f)
-local g=f:split(",")
+local h=f:split(",")
 
-if#g>3 then
+if#h>3 then
 return aj(" - too many args")
 end
 
-local h={}
+local i={}
 
-for i,j in g do
+for j,k in h do
 
-if j:match("^%s*$")then
-j="0"
+if k:match("^%s*$")then
+k="0"
 end
 
-local k=e(j,{})
+local l=e(k,{})
 
-if not k.success then
-return k
+if not l.success then
+return l
 end
 
-h[i]=k.value
+i[j]=l.value
 end
 
-if#h~=3 then
+if#i~=3 then
 return{
 success=false,
 comment=true,
-message=`: {({"X","Y","Z"})[#h+1]}`,
+message=`: {({"X","Y","Z"})[#i+1]}`,
 }
 end
 
-local i=Vector3.new(h[1],h[2],h[3])
+local j=Vector3.new(i[1],i[2],i[3])
 
 return{
 success=true,
-value=i,
-display=`({i})`,
-color="others",
-}end local g=function(
-
-
-g)
-local h=g:match("^#?(%x%x%x%x%x%x)$")
-
-if h then
-local i=tonumber(h:sub(1,2),16)
-local j=tonumber(h:sub(3,4),16)
-local k=tonumber(h:sub(5,6),16)
-
-return{
-success=true,
-value=Color3.fromRGB(i,j,k),
-color="others",
-}
-end
-
-local i=g:split(",")
-
-if#i~=3 then
-return aj(" - use R,G,B or #hex")
-end
-
-local j={}
-
-for k,l in i do
-local m=e(l,{min=0,max=255,floor=true})
-
-if not m.success then
-return m
-end
-
-j[k]=m.value
-end
-
-return{
-success=true,
-value=Color3.fromRGB(j[1],j[2],j[3]),
+value=j,
+display=`({j})`,
 color="others",
 }end local h=function(
 
 
 h)
-if h==""then
+local i=h:match("^#?(%x%x%x%x%x%x)$")
+
+if i then
+local j=tonumber(i:sub(1,2),16)
+local k=tonumber(i:sub(3,4),16)
+local l=tonumber(i:sub(5,6),16)
+
+return{
+success=true,
+value=Color3.fromRGB(j,k,l),
+color="others",
+}
+end
+
+local j=h:split(",")
+
+if#j~=3 then
+return aj(" - use R,G,B or #hex")
+end
+
+local k={}
+
+for l,m in j do
+local n=e(m,{min=0,max=255,floor=true})
+
+if not n.success then
+return n
+end
+
+k[l]=n.value
+end
+
+return{
+success=true,
+value=Color3.fromRGB(k[1],k[2],k[3]),
+color="others",
+}end local i=function(
+
+
+i)
+if i==""then
 return aj(" - player missing")
 end
 
-local i=ab.parts(h)
+local j=ab.parts(i)
 
-if#i==0 then
+if#j==0 then
 return aj(" - player missing")
 end
 
 
-for j,k in i do
-if#ab(k)==0 then
-if ab.hasOperators(k)then
+for k,l in j do
+if#ab(l)==0 then
+if ab.hasOperators(l)then
 return aj(" - no players match this")
 end
 
-if ab.isSelector(k)then
+if ab.isSelector(l)then
 return aj(" - no players match this selector")
 end
 
-local l={}
-for m,n in aa.Players:GetPlayers()do
-table.insert(l,n.Name)
-end
-
-return aj(" - player not found",l)
-end
-end
-
-return{success=true,value=h,color="valid"}end
-
-
-local i={
-"BasePart","Part","MeshPart","Model","Folder","Script","LocalScript",
-"ModuleScript","Sound","Humanoid","Tool","ClickDetector",
-"ProximityPrompt","TouchTransmitter","SpawnLocation","Seat","VehicleSeat",
-}local j=function(
-
-j)
-
-local k=pcall(function()
-local k=Instance.new(j)
-k:Destroy()
-end)
-
-if k then
-return{success=true,value=j,color="valid"}
-end
-
-return aj(" - invalid class name",i)end local k=function(
-
-
-k)
-
-local l=al(ad:getValue(tostring(game.PlaceId)))
-
-if#l==0 then
-return aj(" - no waypoints created")
-end
-
-local m=ak(l,k)
-
-if m then
-return{success=true,value=m,color="valid"}
-end
-
-return aj(" - invalid waypoint",l)end local l=function(
-
-
-l)
 local m={}
-
-for n,o in aa.Teams:GetTeams()do
+for n,o in aa.Players:GetPlayers()do
 table.insert(m,o.Name)
 end
 
+return aj(" - player not found",m)
+end
+end
+
+return{success=true,value=i,color="valid"}end
+
+
+local j={
+"BasePart","Part","MeshPart","Model","Folder","Script","LocalScript",
+"ModuleScript","Sound","Humanoid","Tool","ClickDetector",
+"ProximityPrompt","TouchTransmitter","SpawnLocation","Seat","VehicleSeat",
+}local k=function(
+
+k)
+
+local l=pcall(function()
+local l=Instance.new(k)
+l:Destroy()
+end)
+
+if l then
+return{success=true,value=k,color="valid"}
+end
+
+return aj(" - invalid class name",j)end local l=function(
+
+
+l)
+
+local m=al(ad:getValue(tostring(game.PlaceId)))
+
 if#m==0 then
-return aj(" - there are no teams")
+return aj(" - no waypoints created")
 end
 
 local n=ak(m,l)
@@ -19700,102 +20634,122 @@ if n then
 return{success=true,value=n,color="valid"}
 end
 
-return aj(" - invalid team",m)end local m=function(
+return aj(" - invalid waypoint",m)end local m=function(
 
 
 m)
-local n=m:lower()
-local o={}
-local p
+local n={}
 
-for q,r in Enum.KeyCode:GetEnumItems()do
-table.insert(o,r.Name)
-
-if r.Name:lower()==n then
-p=r
-end
+for o,p in aa.Teams:GetTeams()do
+table.insert(n,p.Name)
 end
 
-if p then
-return{success=true,value=p,color="valid"}
+if#n==0 then
+return aj(" - there are no teams")
 end
 
-return aj(" - invalid key",o)end local n=function(
+local o=ak(n,m)
+
+if o then
+return{success=true,value=o,color="valid"}
+end
+
+return aj(" - invalid team",n)end local n=function(
 
 
 n)
-local o=ac.lookup[n:lower()]
+local o=n:lower()
+local p={}
+local q
 
-if o then
-return{success=true,value=o.name,color="valid"}
+for r,s in Enum.KeyCode:GetEnumItems()do
+table.insert(p,s.Name)
+
+if s.Name:lower()==o then
+q=s
+end
 end
 
-return aj(" - invalid command",ac.array)end local o=function(
-
-
-
-o, p, q, r)
-local s=al(o:getData())
-
-if#s==0 then
-return aj(q)
+if q then
+return{success=true,value=q,color="valid"}
 end
 
-local t=ak(s,p)
+return aj(" - invalid key",p)end local o=function(
 
-if t then
-return{success=true,value=t,color="valid"}
+
+o)
+local p=ac.lookup[o:lower()]
+
+if p then
+return{success=true,value=p.name,color="valid"}
 end
 
-return aj(r,s)end local p=function(
+return aj(" - invalid command",ac.array)end local p=function(
 
 
-p)
-return o(ae,p," - no custom aliases"," - invalid alias")end local q=function(
+
+p, q, r, s)
+local t=al(p:getData())
+
+if#t==0 then
+return aj(r)
+end
+
+local u=ak(t,q)
+
+if u then
+return{success=true,value=u,color="valid"}
+end
+
+return aj(s,t)end local q=function(
 
 
 q)
-return o(af,ag.normalizeName(q)or q," - no plugins installed"," - invalid plugin")end
+return p(ae,q," - no custom aliases"," - invalid alias")end local r=function(
 
 
-local r={
+r)
+return p(af,ag.normalizeName(r)or r," - no plugins installed"," - invalid plugin")end
+
+
+local s={
 string=b,
 text=b,
 object=am,
 boolean=d,
 number=e,
 vector3=f,
-color3=g,
-player=h,
-waypoint=k,
-className=j,
-team=l,
-keycode=m,
-command=n,
-alias=p,
-plugin=q,
+color3=h,
+player=i,
+waypoint=l,
+className=k,
+team=m,
+keycode=n,
+command=o,
+alias=q,
+plugin=r,
 }
 
-ai.validate=function(s, t, u)
-local v=r[t.kind]
+ai.validate=function(t, u, v)
+local w=s[u.kind]
 
-if not v then
-return aj(` - missing parser {t.kind}`)
+if not w then
+return aj(` - missing parser {u.kind}`)
 end
 
-return v(u,t)end
+return w(v,u)end
 
 
-return ai end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local aa=function()
+return ai end a.dl=function()local ab=a.cache.dl if not ab then ab={c=aa()}a.cache.dl=ab end return ab.c end end do local aa=function()
 
-local aa=a.dc()
+local aa=a.dh()
 local ab=a.cN()
 
 local ac=a.cM()
-local ad=a.c8()
+local ad=a.dd()
 
 local ae=a.aV()
-local af=a.dg()
+local af=a.dl()
 
 local ag=ae.colorFromRGB
 local ah=ae.escapeRichText
@@ -19816,232 +20770,232 @@ d)
 return ac.lookup[d]end local e=function(
 
 
-e, f, g)
-local h=ad.args
-return ag(e,h[f]or g or h.others)end local f=function(
+e, f, h)
+local i=ad.args
+return ag(e,i[f]or h or i.others)end local f=function(
 
 
 f)
-local g=f:gsub(".",function(g)
-return b[g]and"_"or g
+local h=f:gsub(".",function(h)
+return b[h]and"_"or h
 end)
-return g end local g=function(
+return h end local h=function(
 
 
-g, h)
-if g.name then
-return`'{f(g.name)}'`
+h, i)
+if h.name then
+return`'{f(h.name)}'`
 end
-return`#{h}`end local h=function(
+return`#{i}`end local i=function(
 
 
 
-h, i, j)
-local k=j+1
+i, j, k)
+local l=k+1
 
 while true do
-local l=h:find(i,k,true)
+local m=i:find(j,l,true)
 
-if not l then
+if not m then
 return nil
 end
 
-if h:sub(l-1,l-1)~="\\"then
-return l
+if i:sub(m-1,m-1)~="\\"then
+return m
 end
 
-k=l+1
-end end local i=function(
+l=m+1
+end end local j=function(
 
 
 
 
-i, j)
-local k={}
-local l=j
-local m=#i
+j, k)
+local l={}
+local m=k
+local n=#j
 
-while l<=m do
-local n=i:sub(l,l)
+while m<=n do
+local o=j:sub(m,m)
 
-if b[n]or n==ai then
+if b[o]or o==ai then
 break
 end
 
-table.insert(k,n)
-l=l+1
+table.insert(l,o)
+m=m+1
 
-if c[n]then
-while l<=m and b[i:sub(l,l)]do
-l=l+1
+if c[o]then
+while m<=n and b[j:sub(m,m)]do
+m=m+1
 end
 end
 end
 
-return table.concat(k),l-1 end local j=function(
+return table.concat(l),m-1 end local k=function(
 
 
-j, k, l, m, n, o)
+k, l, m, n, o, p)
 return{
-kind=j,
-value=k,
-usedChar=o,
-from=m,
-to=n,
-raw=l:sub(m,n),
-}end local k=function(
+kind=k,
+value=l,
+usedChar=p,
+from=n,
+to=o,
+raw=m:sub(n,o),
+}end local l=function(
 
-
-
-k, l)
-if l==""then
-return"","",k
-end
-
-local m,n=k:lower():find(l:lower(),1,true)
-
-if not m then
-return"","",k
-end
-
-return k:sub(1,m-1),k:sub(m,n),k:sub(n+1)end local l=function(
 
 
 l, m)
-if m then
-return m..l..m
+if m==""then
+return"","",l
 end
 
-if l:find("%s")then
-return`"{l}"`
+local n,o=l:lower():find(m:lower(),1,true)
+
+if not n then
+return"","",l
 end
 
-return l end local m=function(
-
+return l:sub(1,n-1),l:sub(n,o),l:sub(o+1)end local m=function(
 
 
 m, n)
 if n then
-return ah(n)..m..ah(n)
+return n..m..n
+end
+
+if m:find("%s")then
+return`"{m}"`
 end
 
 return m end local n=function(
 
 
-n, o, p, q)
+
+n, o)
+if o then
+return ah(o)..n..ah(o)
+end
+
+return n end local o=function(
+
+
+o, p, q, r)
 return{
-from=n,
-to=o,
-text=l(p,q),
-}end local o=function(
+from=o,
+to=p,
+text=m(q,r),
+}end local p=function(
 
 
 
 
-o)
-local p=o:split(aj)
+p)
+local q=p:split(aj)
 
-if#p>2 then
+if#q>2 then
 return nil," - invalid loop"
 end
 
-local q
-if p[1]:lower()==ak then
-q=math.huge
+local r
+if q[1]:lower()==ak then
+r=math.huge
 else
-q=tonumber(p[1])
+r=tonumber(q[1])
 
-if q==nil or q<1 or q~=math.floor(q)then
+if r==nil or r<1 or r~=math.floor(r)then
 return nil," - invalid loop count"
 end
 end
 
-local r=0
-if p[2]~=nil then
-r=tonumber(p[2])
+local s=0
+if q[2]~=nil then
+s=tonumber(q[2])
 
-if r==nil or r<0 then
+if s==nil or s<0 then
 return nil," - invalid loop delay"
 end
 end
 
-return{count=q,delay=r}end
+return{count=r,delay=s}end
 
 
-local p={}
-p.__index=p
-p.colorFromName=e
-p.removeWhiteSpace=f
+local q={}
+q.__index=q
+q.colorFromName=e
+q.removeWhiteSpace=f
 
 
 
-p.parse=function(q, r)
-local s=q.cmdInput
-local t={}
+q.parse=function(r, s)
+local t=r.cmdInput
 local u={}
-local v=#r
-local w={tokens={},start=1}
-local x=1
+local v={}
+local w=#s
+local x={tokens={},start=1}
+local y=1
 
-table.insert(t,w)
+table.insert(u,x)
 
-while x<=v do
-local y=r:sub(x,x)
+while y<=w do
+local z=s:sub(y,y)
 
-if b[y]then
-x=x+1
-elseif y==ai then
-w.stop=x
-w={tokens={},start=x+1}
-table.insert(t,w)
-x=x+1
+if b[z]then
+y=y+1
+elseif z==ai then
+x.stop=y
+x={tokens={},start=y+1}
+table.insert(u,x)
+y=y+1
 else
-local z
-local A=am[y]and h(r,y,x)
+local A
+local B=am[z]and i(s,z,y)
 
-if A then
-local B=(r:sub(x+1,A-1):gsub("\\"..y,y))
-z=j("string",B,r,x,A,y)
-x=A+1
+if B then
+local C=(s:sub(y+1,B-1):gsub("\\"..z,z))
+A=k("string",C,s,y,B,z)
+y=B+1
 else
-local B,C=i(r,x)
-z=j("identifier",B,r,x,C)
-x=C+1
+local C,D=j(s,y)
+A=k("identifier",C,s,y,D)
+y=D+1
 end
 
-table.insert(w.tokens,z)
-table.insert(u,z)
+table.insert(x.tokens,A)
+table.insert(v,A)
 end
 end
 
-w.stop=v+1
+x.stop=w+1
 
-for y,z in t do
-local A=z.tokens[1]
-local B=z.tokens[#z.tokens]
-local C=if B then B.to+1 else z.start
-
-z.lead=if A then r:sub(z.start,A.from-1)else""
-z.spaces=r:sub(C,z.stop-1)
-end
-
-local y={}
 for z,A in u do
-table.insert(y,A.value)
+local B=A.tokens[1]
+local C=A.tokens[#A.tokens]
+local D=if C then C.to+1 else A.start
+
+A.lead=if B then s:sub(A.start,B.from-1)else""
+A.spaces=s:sub(D,A.stop-1)
 end
 
-local z=t[#t]
+local z={}
+for A,B in v do
+table.insert(z,B.value)
+end
 
-s.rawText=r
-s.parsed=u
-s.spacesAtEnd=z.spaces
-s.noHighlightText=table.concat(y," ")..z.spaces
+local A=u[#u]
 
-return t end
+t.rawText=s
+t.parsed=v
+t.spacesAtEnd=A.spaces
+t.noHighlightText=table.concat(z," ")..A.spaces
+
+return u end
 
 
 
-local q={
+local r={
 string=true,
 text=true,
 object=true,
@@ -20051,268 +21005,275 @@ waypoint=true,
 }
 
 
-local r={
+local s={
 vector3=true,
 color3=true,
 player=true,
-}local s=function(
+}local t=function(
 
 
-s, t, u)
-local v={t[1]}
-local w=2
+t, u, v)
+local w={u[1]}
+local x=2
 
-for x,y in u do
-local z=t[w]
-if not z then break end
+for y,z in v do
+local A=u[x]
+if not A then break end
 
-local A=z
+local B=A
 
-if r[y.kind]then
-local B=t[w+1]
+if s[z.kind]then
+local C=u[x+1]
 
-while B and not A.usedChar and(A.raw:sub(-1)==","or B.raw:sub(1,1)==",")do
-A=B
-w=w+1
-B=t[w+1]
+while C and not B.usedChar and(B.raw:sub(-1)==","or C.raw:sub(1,1)==",")do
+B=C
+x=x+1
+C=u[x+1]
 end
 end
 
-if x==#u and q[y.kind]and not y.variadic then
-A=t[#t]
-w=#t
+if y==#v and r[z.kind]and not z.variadic then
+B=u[#u]
+x=#u
 end
 
-if A~=z then
-z=j("identifier",s:sub(z.from,A.to),s,z.from,A.to)
+if B~=A then
+A=k("identifier",t:sub(A.from,B.to),t,A.from,B.to)
 end
 
-table.insert(v,z)
-w=w+1
-end
-
-
-for x=w,#t do
-table.insert(v,t[x])
-end
-
-return v end
-
-
-
-p.parseArg=function(t, u, v, w, x)
-local y=v.value
-local z=af:validate(u,y)
-local A=z.success and#y>0
-
-local B={success=A,text=y}
-if A then
-B.value=z.value
-end
-x.args[w]=B
-
-if A then
-
-local C=if z.display then m(z.display,v.usedChar)else ah(v.raw)
-return{success=true,display=e(C,z.color or"valid")}
-end
-
-local C=af.getOptions(u,z)
-local D
-
-if#y>0 then
-D=ab:searchAtArray(C,y)[1]
-end
-
-if D then
-local E,F,G=k(D,y)
-x.correction=n(v.from,v.to,D,v.usedChar)
-
-local H=ah(E)..e(ah(F),"warn")..ah(G)
-return{
-success=false,
-suggestion=true,
-display=e(m(H,v.usedChar),"comment"),
-}
-end
-
-return{
-success=false,
-display=e(ah(v.raw),z.color or"warn"),
-message=z.message,
-comment=z.comment,
-}end
-
-
-
-p.parsePending=function(t, u, v, w)
-local x=af:validate(u,"")
-local y=af.getOptions(u,x)
-
-if#y==0 then
-return nil
-end
-
-local z=y[1]
-
-
-if not u.optional then
-v.correction={from=w.stop,to=w.stop-1,text=l(z)}
-else
-v.hasGhost=true
-end
-
-return e(ah(z),"comment")end
-
-
-
-p.highlightArgs=function(t, u, v, w, x, y, z)
-local A=v.args
-local B=s(t.cmdInput.rawText,w.tokens,A)
-local C=#B-1
-local D=A[#A]
-if D and D.variadic then
-A=table.clone(A)
-local E=C+(if x then 1 else 0)
-while#A<E do
-table.insert(A,D)
-end
-end
-local E=#A
-
-local F=1
-local G
-
-for H,I in A do
-local J=B[H+1]
-
-if J==nil then
-if x then
-local K=t:parsePending(I,u,w)
-if K then
-table.insert(y,K)
-end
-end
-break
-end
-
-local K=t:parseArg(I,J,H,u)
-F=H+1
-
-if K.display then
-table.insert(y,K.display)
-end
-
-if not K.success then
-G={index=H,result=K}
-break
-end
+table.insert(w,A)
+x=x+1
 end
 
 
-for H=F+1,math.min(#B,E+1)do
-table.insert(y,ah(B[H].raw))
-end
-
-if#B>E+1 then
-local H=t.cmdInput.rawText:sub(B[E+2].from,B[#B].to)
-table.insert(y,e(`<b>{ah(H)}</b>`,"warn"))
-
-u.runError=" - extra arg"
-u.comment={text=" - extra arg",color="warn"}
-return
-end
-
-if G then
-local H=G.result
-
-
-u.runError=` - {g(A[G.index],G.index)} is invalid`
-
-if H.message and not H.suggestion then
-u.comment={text=H.message,color=if H.comment then"comment"else"warn"}
-end
-return
-end
-
-
-for H=C+1,E do
-local I=A[H]
-
-if not I.optional then
-u.runError=` - {g(I,H)} is missing`
-break
-end
-end
-
-local H
-
-if x then
-H=C+1
-elseif C>0 then
-H=C
-end
-
-local I=H and A[H]
-
-
-if I and z then
-local J=if x then""else": "
-u.comment={text=`{J}({t:highlightArgType(I)})`}
-end end
-
-
-p.highlightArgType=function(t, u)
-local v=u.optional and e("?","symbol")or""
-local w=`{e(u.kind,u.kind)}{v}`
-
-if u.name then
-return`{f(u.name)}: {w}`
+for y=x,#u do
+table.insert(w,u[y])
 end
 
 return w end
 
 
-p.highlightArgsType=function(t, u)
-if#u==0 then return""end
 
-local v={}
+q.parseArg=function(u, v, w, x, y)
+local z=w.value
+local A=af:validate(v,z)
+local B=A.success and#z>0
 
-for w,x in u do
-table.insert(v,t:highlightArgType(x))
+local C={success=B,text=z}
+if B then
+C.value=A.value
+end
+y.args[x]=C
+
+if B then
+
+local D=if A.display then n(A.display,w.usedChar)else ah(w.raw)
+return{success=true,display=e(D,A.color or"valid")}
 end
 
-return`({table.concat(v,", ")})`end
+local D=af.getOptions(v,A)
+local E
+
+if#z>0 then
+E=ab:searchAtArray(D,z)[1]
+end
+
+if E then
+local F,G,H=l(E,z)
+y.correction=o(w.from,w.to,E,w.usedChar)
+
+local I=ah(F)..e(ah(G),"warn")..ah(H)
+return{
+success=false,
+suggestion=true,
+display=e(n(I,w.usedChar),"comment"),
+}
+end
+
+return{
+success=false,
+display=e(ah(w.raw),A.color or"warn"),
+message=A.message,
+comment=A.comment,
+}end
 
 
-p.resetInput=function(t)
-local u=t.cmdInput
 
-u.highlightText=""
-u.commandName=""
-u.commandData=nil
-u.isValidCommand=false
-u.isAbreviated=false
-u.bestMatch=nil
-u.bestMatches={}
-u.correctionText=nil
-u.correction=nil
-u.runError=nil
-u.hasGhost=false
-u.args={}
-u.statements={}
+q.parsePending=function(u, v, w, x)
+local y=af:validate(v,"")
+local z=af.getOptions(v,y)
 
-t:setComment("")end
+if#z==0 then
+return nil
+end
+
+local A=z[1]
 
 
+if not v.optional then
+w.correction={from=x.stop,to=x.stop-1,text=m(A)}
+else
+w.hasGhost=true
+end
 
-p.highlightStatement=function(t, u, v)
-local w=t.cmdInput
-local x=u.tokens
-local y={
-lead=u.lead,
+return e(ah(A),"comment")end
+
+
+
+q.highlightArgs=function(u, v, w, x, y, z, A)
+local B=w.args
+local C=t(u.cmdInput.rawText,x.tokens,B)
+local D=#C-1
+local E=B[#B]
+if E and E.variadic then
+B=table.clone(B)
+local F=D+(if y then 1 else 0)
+while#B<F do
+table.insert(B,E)
+end
+end
+local F=#B
+
+local G=1
+local H
+
+for I,J in B do
+local K=C[I+1]
+
+if K==nil then
+if y then
+local L=u:parsePending(J,v,x)
+if L then
+table.insert(z,L)
+end
+end
+break
+end
+
+local L=u:parseArg(J,K,I,v)
+G=I+1
+
+if L.display then
+table.insert(z,L.display)
+end
+
+if not L.success then
+H={index=I,result=L}
+break
+end
+end
+
+
+for I=G+1,math.min(#C,F+1)do
+table.insert(z,ah(C[I].raw))
+end
+
+if#C>F+1 then
+local I=u.cmdInput.rawText:sub(C[F+2].from,C[#C].to)
+table.insert(z,e(`<b>{ah(I)}</b>`,"warn"))
+
+v.runError=" - extra arg"
+v.comment={text=" - extra arg",color="warn"}
+return
+end
+
+if H then
+local I=H.result
+
+
+v.runError=` - {h(B[H.index],H.index)} is invalid`
+
+if I.message and not I.suggestion then
+v.comment={text=I.message,color=if I.comment then"comment"else"warn"}
+end
+return
+end
+
+
+for I=D+1,F do
+local J=B[I]
+
+if not J.optional then
+v.runError=` - {h(J,I)} is missing`
+break
+end
+end
+
+local I
+
+if y then
+I=D+1
+elseif D>0 then
+I=D
+end
+
+local J=I and B[I]
+
+
+if J and A then
+local K=if y then""else": "
+v.comment={text=`{K}({u:highlightArgType(J)})`}
+end end
+
+
+
+
+q.highlightArgType=function(u, v, w)
+local x=v.optional and e("?","symbol")or""
+local y=`{e(v.kind,v.kind)}{x}`
+
+local z=v.name and f(v.name)
+if z==nil or z:lower()==v.kind:lower()then
+return y
+end
+
+if w then
+return`{e(z,v.kind)}{x}`
+end
+
+return`{z}: {y}`end
+
+
+q.highlightArgsType=function(u, v, w)
+if#v==0 then return""end
+
+local x={}
+
+for y,z in v do
+table.insert(x,u:highlightArgType(z,w))
+end
+
+return`({table.concat(x,", ")})`end
+
+
+q.resetInput=function(u)
+local v=u.cmdInput
+
+v.highlightText=""
+v.commandName=""
+v.commandData=nil
+v.isValidCommand=false
+v.isAbreviated=false
+v.bestMatch=nil
+v.bestMatches={}
+v.correctionText=nil
+v.correction=nil
+v.runError=nil
+v.hasGhost=false
+v.args={}
+v.statements={}
+
+u:setComment("")end
+
+
+
+q.highlightStatement=function(u, v, w)
+local x=u.cmdInput
+local y=v.tokens
+local z={
+lead=v.lead,
 text="",
-trailing=u.spaces,
+trailing=v.spaces,
 args={},
 commandName="",
 bestMatches={},
@@ -20320,208 +21281,208 @@ isValidCommand=false,
 isAbreviated=false,
 }
 
-if#x==0 then
-y.empty=true
-return y
+if#y==0 then
+z.empty=true
+return z
 end
 
-local z=x[1]
-local A=#u.spaces>0
-local B=z.value
-local C=B
-local D
+local A=y[1]
+local B=#v.spaces>0
+local C=A.value
+local D=C
 local E
-local F=false
+local F
+local G=false
 
 
-if z.kind=="identifier"then
-local G,H=B:match("^(.*%^)(.*)$")
+if A.kind=="identifier"then
+local H,I=C:match("^(.*%^)(.*)$")
 
-if G then
-D,E=o(G:sub(1,-2))
-C=H
+if H then
+E,F=p(H:sub(1,-2))
+D=I
 end
 
-if C:sub(1,1)==al then
-F=true
-C=C:sub(2)
+if D:sub(1,1)==al then
+G=true
+D=D:sub(2)
 end
 end
 
-local G=B:sub(1,#B-#C)
-local H=C:lower()
-local I=d(H)
+local H=C:sub(1,#C-#D)
+local I=D:lower()
+local J=d(I)
 
-y.commandName=H
-y.commandData=I
-y.isValidCommand=I~=nil
-y.isAbreviated=I~=nil and I.name~=H
-y.loop=D
+z.commandName=I
+z.commandData=J
+z.isValidCommand=J~=nil
+z.isAbreviated=J~=nil and J.name~=I
+z.loop=E
 
-if E then
-y.text=e(ah(B),"error")
-y.runError=E
-y.comment={text=E,color="error"}
-return y
+if F then
+z.text=e(ah(C),"error")
+z.runError=F
+z.comment={text=F,color="error"}
+return z
 end
 
-local J=""
-if G~=""then
-J=e(ah(G),"comment")
+local K=""
+if H~=""then
+K=e(ah(H),"comment")
 end
 
-if not I then
-local K=aa:search(H)
-local L=K[1]
+if not J then
+local L=aa:search(I)
+local M=L[1]
 
-y.bestMatches=K
-y.bestMatch=L
+z.bestMatches=L
+z.bestMatch=M
 
-if A or#x>1 or not L then
-local M=w.rawText:sub(z.from,x[#x].to)
+if B or#y>1 or not M then
+local N=x.rawText:sub(A.from,y[#y].to)
 
-y.text=e(ah(M),"error")
-y.runError=" - invalid command"
-y.comment={text=" - invalid command",color="error"}
-return y
+z.text=e(ah(N),"error")
+z.runError=" - invalid command"
+z.comment={text=" - invalid command",color="error"}
+return z
 end
 
 
-local M,N,O=k(L,C)
+local N,O,P=l(M,D)
 
-y.text=J..e(ah(M)..e(ah(N),"warn")..ah(O),"comment")
-y.correction=n(z.from,z.to,G..L,z.usedChar)
-y.correctionText=L
-y.runError=" - invalid command"
-return y
+z.text=K..e(ah(N)..e(ah(O),"warn")..ah(P),"comment")
+z.correction=o(A.from,A.to,H..M,A.usedChar)
+z.correctionText=M
+z.runError=" - invalid command"
+return z
 end
 
-local K={J..e(ah(C),"valid")}
+local L={K..e(ah(D),"valid")}
 
 
-if v and#x==1 and not A and#I.aliases>1 then
-local L=table.clone(I.aliases)
-local M=table.find(L,H)
+if w and#y==1 and not B and#J.aliases>1 then
+local M=table.clone(J.aliases)
+local N=table.find(M,I)
 
-if M then
-table.remove(L,M)
+if N then
+table.remove(M,N)
 end
 
-y.comment={text=`: [{table.concat(L,", ")}]`,color="comment"}
+z.comment={text=`: [{table.concat(M,", ")}]`,color="comment"}
 end
 
-if F and#x==1 then
+if G and#y==1 then
 
-y.repeatLast=true
+z.repeatLast=true
 
-if#I.args>0 and aa:getLastArgs(I.name)==nil then
-y.runError=" - no previous arguments"
-y.comment={text=" - no previous arguments",color="error"}
+if#J.args>0 and aa:getLastArgs(J.name)==nil then
+z.runError=" - no previous arguments"
+z.comment={text=" - no previous arguments",color="error"}
 end
 else
-t:highlightArgs(y,I,u,A,K,v)
+u:highlightArgs(z,J,v,B,L,w)
 end
 
-y.text=table.concat(K," ")
-return y end
+z.text=table.concat(L," ")
+return z end
 
 
 
 
-p.highlight=function(t, u)
-local v=t.cmdInput
-t:resetInput()
+q.highlight=function(u, v)
+local w=u.cmdInput
+u:resetInput()
 
-local w=#u
-local x={}
+local x=#v
+local y={}
 
-for y,z in u do
-x[y]=t:highlightStatement(z,y==w)
+for z,A in v do
+y[z]=u:highlightStatement(A,z==x)
 end
 
-local y=x[w]
+local z=y[x]
 
-v.statements=x
-v.commandName=y.commandName
-v.commandData=y.commandData
-v.isValidCommand=y.isValidCommand
-v.isAbreviated=y.isAbreviated
-v.bestMatch=y.bestMatch
-v.bestMatches=y.bestMatches
-v.args=y.args
+w.statements=y
+w.commandName=z.commandName
+w.commandData=z.commandData
+w.isValidCommand=z.isValidCommand
+w.isAbreviated=z.isAbreviated
+w.bestMatch=z.bestMatch
+w.bestMatches=z.bestMatches
+w.args=z.args
 
 
-local z
+local A
 
-for A,B in x do
+for B,C in y do
 
-if B.empty and w>1 then
-B.runError=" - command missing"
+if C.empty and x>1 then
+C.runError=" - command missing"
 end
 
-if B.runError and v.runError==nil then
-v.runError=B.runError
+if C.runError and w.runError==nil then
+w.runError=C.runError
 end
 
-if B.correction and v.correction==nil then
-v.correction=B.correction
+if C.correction and w.correction==nil then
+w.correction=C.correction
 end
 
-if B.hasGhost then
-v.hasGhost=true
+if C.hasGhost then
+w.hasGhost=true
 end
 
-if B.comment and z==nil then
-z=B.comment
+if C.comment and A==nil then
+A=C.comment
 end
 end
 
-if z then
-t:setComment(z.text,z.color)
+if A then
+u:setComment(A.text,A.color)
 end
 
-local A={}
+local B={}
 
-for B,C in x do
+for C,D in y do
 
-local D=if C.correction or C.hasGhost then""else C.trailing
-local E=C.lead..C.text..D
+local E=if D.correction or D.hasGhost then""else D.trailing
+local F=D.lead..D.text..E
 
-if B<w then
-E=E..e(ah(ai),"symbol")
+if C<x then
+F=F..e(ah(ai),"symbol")
 end
 
-table.insert(A,E)
+table.insert(B,F)
 end
 
-local B=table.concat(A)
-v.highlightText=B
+local C=table.concat(B)
+w.highlightText=C
 
-return B end
-
-
-p.setComment=function(t, ...)
-return t.setCommentCallback(...)end
+return C end
 
 
-p.new=function(t, u)
+q.setComment=function(u, ...)
+return u.setCommentCallback(...)end
+
+
+q.new=function(u, v)
 return setmetatable({
-cmdInput=t,
-setCommentCallback=u
-},p)end
+cmdInput=u,
+setCommentCallback=v
+},q)end
 
 
-return p end a.dh=function()local ab=a.cache.dh if not ab then ab={c=aa()}a.cache.dh=ab end return ab.c end end do local aa=function()
-
-
-
+return q end a.dm=function()local ab=a.cache.dm if not ab then ab={c=aa()}a.cache.dm=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.dc()
-local ab=a.dh()
+
+
+
+local aa=a.dh()
+local ab=a.dm()
 local ac=a.X()
-local ad=a.db()
+local ad=a.dg()
 local ae=a.d()
 
 local af={}
@@ -20632,7 +21593,7 @@ end
 return true end
 
 
-return af end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cache.di=ab end return ab.c end end do local aa=function()
+return af end a.dn=function()local ab=a.cache.dn if not ab then ab={c=aa()}a.cache.dn=ab end return ab.c end end do local aa=function()
 
 
 
@@ -20641,10 +21602,10 @@ return af end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.df()
+local aa=a.dk()
 local ab=a.r()
-local ac=a.di()
-local ad=a.dc()
+local ac=a.dn()
+local ad=a.dh()
 local ae=a.ag()
 
 local af=aa.ANY
@@ -20718,25 +21679,25 @@ if type(am)~="number"or am<0 then
 return false,"the delay must be 0 or more"
 end
 
-local g={}
+local h={}
 
-for h,i in c.conditions do
-local j,k=aj(i,b and b[h])
+for i,j in c.conditions do
+local k,l=aj(j,b and b[i])
 
-if not j then
-return false,k
+if not k then
+return false,l
 end
 
-g[h]=j
+h[i]=k
 end
 
-local h=ab.object[ak]
-if type(h)~="table"then
-h={}
-ab.object[ak]=h
+local i=ab.object[ak]
+if type(i)~="table"then
+i={}
+ab.object[ak]=i
 end
 
-table.insert(h,{command=d,delay=am,conditions=g})
+table.insert(i,{command=d,delay=am,conditions=h})
 ab:save()
 
 return true end
@@ -20837,9 +21798,9 @@ am, b, c)
 local d=b.conditions or{}
 
 for e,f in am.conditions do
-local g=tostring(d[e]or f.default)
+local h=tostring(d[e]or f.default)
 
-if not al(f,g,c[e])then
+if not al(f,h,c[e])then
 return false
 end
 end
@@ -20879,11 +21840,11 @@ if f>0 then
 task.wait(f)
 end
 
-local g=c(d.command,e)
-local h,i=ac.runText(g)
+local h=c(d.command,e)
+local i,j=ac.runText(h)
 
-if not h then
-ad:notify("Event Bind",`'{g}' did not run: {i}`)
+if not i then
+ad:notify("Event Bind",`'{h}' did not run: {j}`)
 end end
 
 
@@ -20891,22 +21852,22 @@ end end
 
 ag.fire=function(e, ...)
 local f=ah[e]
-local g=ab.object[e]
+local h=ab.object[e]
 
-if not f or type(g)~="table"then
+if not f or type(h)~="table"then
 return
 end
 
-local h={...}
+local i={...}
 
-for i,j in table.clone(g)do
-if type(j)=="table"and am(f,j,h)then
-task.spawn(d,j,h)
+for j,k in table.clone(h)do
+if type(k)=="table"and am(f,k,i)then
+task.spawn(d,k,i)
 end
 end end
 
 
-return ag end a.dj=function()local ab=a.cache.dj if not ab then ab={c=aa()}a.cache.dj=ab end return ab.c end end do local aa=function()
+return ag end a.dp=function()local ab=a.cache.dp if not ab then ab={c=aa()}a.cache.dp=ab end return ab.c end end do local aa=function()
 
 
 
@@ -20917,7 +21878,7 @@ return ag end a.dj=function()local ab=a.cache.dj if not ab then ab={c=aa()}a.cac
 
 local aa=a.f()
 local ab=a.aL()
-local ac=a.dj()
+local ac=a.dp()
 
 local ad=aa.Players
 local ae=aa.TextChatService
@@ -21054,7 +22015,7 @@ end
 ac.fire("OnExecute")end
 
 
-return af end a.dk=function()local ab=a.cache.dk if not ab then ab={c=aa()}a.cache.dk=ab end return ab.c end end do local aa=function()
+return af end a.dq=function()local ab=a.cache.dq if not ab then ab={c=aa()}a.cache.dq=ab end return ab.c end end do local aa=function()
 
 
 
@@ -21081,7 +22042,7 @@ defaultOpacity=0.5,
 
 
 slowSeconds=10,
-}end a.dl=function()local ab=a.cache.dl if not ab then ab={c=aa()}a.cache.dl=ab end return ab.c end end do local aa=function()
+}end a.dr=function()local ab=a.cache.dr if not ab then ab={c=aa()}a.cache.dr=ab end return ab.c end end do local aa=function()
 
 
 
@@ -21100,8 +22061,9 @@ slowSeconds=10,
 
 
 
-local aa=a.dd()
+local aa=a.di()
 local ab=a.aG()
+local ac=a.dc()
 
 return{
 
@@ -21112,6 +22074,7 @@ clearOnEnter="clearOnEnter",
 theme="selectedTheme",
 legacyIcons=ab.ui.legacyIconsKey,
 transparentMinimized="interface.transparentWhenMinimized",
+largeNotifications=ac.largeKey,
 },
 
 
@@ -21215,11 +22178,13 @@ title="#interface",
 keepMenuOpen="Keep Menu Open",
 uiScale="UI Scale",
 transparent="Transparent When Minimized",
+largeNotifications="Large Notifications",
 hide="Hide IY",
 icons={
 keepMenuOpen="lucide-pin",
 uiScale="lucide-scaling",
 transparent="lucide-blend",
+largeNotifications="lucide-app-window",
 hide="lucide-eye-off",
 },
 },
@@ -21456,7 +22421,7 @@ items={
 },
 },
 },
-}end a.dm=function()local ab=a.cache.dm if not ab then ab={c=aa()}a.cache.dm=ab end return ab.c end end do local aa=function()
+}end a.ds=function()local ab=a.cache.ds if not ab then ab={c=aa()}a.cache.ds=ab end return ab.c end end do local aa=function()
 
 
 
@@ -21471,13 +22436,13 @@ items={
 
 
 local aa=a.a()
-local ab=a.cP()
+local ab=a.cQ()
 local ac=a.n()
 local ad=a.s()
 local ae=a.k()
 
-local af=a.dl()
-local ag=a.dm().pages.background
+local af=a.dr()
+local ag=a.ds().pages.background
 
 local ah={
 frame=nil,
@@ -21562,20 +22527,20 @@ end
 
 
 ai=ai+1
-local g=`{af.folder}/image-{os.time()}-{ai}.{al(d)}`
+local h=`{af.folder}/image-{os.time()}-{ai}.{al(d)}`
 
 ae:makeFolder(af.folder)
-ae:writeFile(g,f)
+ae:writeFile(h,f)
 
-local h=ae:getCustomAsset(g)
+local i=ae:getCustomAsset(h)
 
-if h==nil then
+if i==nil then
 
-ae:delete(g)
+ae:delete(h)
 return nil,nil,ag.loadFailed
 end
 
-return g,h,nil end
+return h,i,nil end
 
 
 
@@ -21595,13 +22560,13 @@ return am()end
 
 
 ah.checkUrl=function(e, f)
-local g=ak(f)
+local h=ak(f)
 
-if g==""then
+if h==""then
 return ag.empty
 end
 
-if not g:match("^https?://")then
+if not h:match("^https?://")then
 return ag.badUrl
 end
 
@@ -21617,31 +22582,31 @@ ah.paint=function(e)
 local f=e.frame
 if f==nil then return end
 
-local g=e.asset
+local h=e.asset
 
-f.Image=g or""
+f.Image=h or""
 f.ImageTransparency=1-am()
 
 if e.topBar then
-e.topBar.BackgroundTransparency=if g~=nil then 1 else 0
+e.topBar.BackgroundTransparency=if h~=nil then 1 else 0
 end end
 
 
 
-ah.attach=function(e, f, g)
+ah.attach=function(e, f, h)
 if e.frame~=nil then return end
 
 
-e.frame=g or f
+e.frame=h or f
 e.topBar=f:FindFirstChild("TopBar")
 
-local h=e:getUrl()
+local i=e:getUrl()
 
-if h~=nil and aa.getcustomasset~=nil then
-local i=b(h)or c(h)
+if i~=nil and aa.getcustomasset~=nil then
+local j=b(i)or c(i)
 
-if i~=nil then
-e.asset=ae:getCustomAsset(i)
+if j~=nil then
+e.asset=ae:getCustomAsset(j)
 end
 end
 
@@ -21651,40 +22616,40 @@ e:paint()end
 
 
 
-ah.setFromUrl=function(e, f, g, h)
-local i=ak(f)
-local j=b(i)
-local k=h or function()return true end
+ah.setFromUrl=function(e, f, h, i)
+local j=ak(f)
+local k=b(j)
+local l=i or function()return true end
 
-local l=j
-local m
+local m=k
+local n
 
-if j~=nil and not g then
-m=ae:getCustomAsset(j)
+if k~=nil and not h then
+n=ae:getCustomAsset(k)
 end
 
-if m==nil then
-local n,o,p=d(i,k)
+if n==nil then
+local o,p,q=d(j,l)
 
-if n==nil or o==nil then
-return false,p
+if o==nil or p==nil then
+return false,q
 end
 
-l=n
 m=o
+n=p
 
-if j~=nil and j~=n then
-ae:delete(j)
+if k~=nil and k~=o then
+ae:delete(k)
 end
 end
 
-ad:setEntry(i,l)
+ad:setEntry(j,m)
 ad:save()
 
-ac:setValue(af.keys.url,i)
+ac:setValue(af.keys.url,j)
 ac:save()
 
-e.asset=m
+e.asset=n
 e:paint()
 
 return true end
@@ -21697,13 +22662,13 @@ ah.clear=function(e)
 e:cancelDownload()
 
 local f=e:getUrl()
-local g=true
+local h=true
 
 if f~=nil then
-local h=ad:getEntry(f)
+local i=ad:getEntry(f)
 
-if type(h)=="string"then
-g=ae:delete(h)
+if type(i)=="string"then
+h=ae:delete(i)
 end
 
 ad:setEntry(f,nil)
@@ -21716,14 +22681,14 @@ ac:save()
 e.asset=nil
 e:paint()
 
-return g end
+return h end
 
 
 
 ah.setOpacity=function(e, f)
-local g=math.round(math.clamp(f,0,1)*100)/100
+local h=math.round(math.clamp(f,0,1)*100)/100
 
-ac:setValue(af.keys.opacity,g)
+ac:setValue(af.keys.opacity,h)
 ac:save()
 
 e:paint()end
@@ -21753,45 +22718,45 @@ end end
 
 
 
-ah.startDownload=function(e, f, g, h)
+ah.startDownload=function(e, f, h, i)
 
 
 
 e:cancelDownload()
 
-local i={url=ak(f),thread=nil}
-aj=i
+local j={url=ak(f),thread=nil}
+aj=j
 
 task.delay(af.slowSeconds,function()
-if aj==i and h.onSlow then
-h.onSlow()
+if aj==j and i.onSlow then
+i.onSlow()
 end
 end)
 
-i.thread=task.spawn(function()
+j.thread=task.spawn(function()
 
-local j,k,l=pcall(function()
-return e:setFromUrl(i.url,g,function()
-return aj==i
+local k,l,m=pcall(function()
+return e:setFromUrl(j.url,h,function()
+return aj==j
 end)
 end)
 
-if not j then
-k,l=false,ag.downloadFailed
+if not k then
+l,m=false,ag.downloadFailed
 end
 
 
-if aj~=i then return end
+if aj~=j then return end
 
 aj=nil
 
-if h.onDone then
-h.onDone(k,l)
+if i.onDone then
+i.onDone(l,m)
 end
 end)end
 
 
-return ah end a.dn=function()local ab=a.cache.dn if not ab then ab={c=aa()}a.cache.dn=ab end return ab.c end end do local aa=function()
+return ah end a.dt=function()local ab=a.cache.dt if not ab then ab={c=aa()}a.cache.dt=ab end return ab.c end end do local aa=function()
 
 return{NEW_YEAR=
 "🎆",VALENTINE_DAYS=
@@ -21800,14 +22765,14 @@ return{NEW_YEAR=
 "🎃",CHRISTMAS=
 "🎄",EASTER=
 "🥚",
-}end a.dp=function()local ab=a.cache.dp if not ab then ab={c=aa()}a.cache.dp=ab end return ab.c end end do local aa=function()
+}end a.du=function()local ab=a.cache.du if not ab then ab={c=aa()}a.cache.du=ab end return ab.c end end do local aa=function()
 
 
 
 local aa={}
 
 local ab=a.aG()
-local ac=a.dp()
+local ac=a.du()
 
 aa.getEasterDate=function()
 local ad=tonumber(os.date("%Y"))
@@ -21865,7 +22830,7 @@ end
 return ad end
 
 
-return aa end a.dq=function()local ab=a.cache.dq if not ab then ab={c=aa()}a.cache.dq=ab end return ab.c end end do local aa=function()
+return aa end a.dv=function()local ab=a.cache.dv if not ab then ab={c=aa()}a.cache.dv=ab end return ab.c end end do local aa=function()
 
 
 
@@ -21875,90 +22840,102 @@ return aa end a.dq=function()local ab=a.cache.dq if not ab then ab={c=aa()}a.cac
 
 
 
-local aa={}
-
-
-
-
-
-
-
-
-aa.compute=function(ab, ac, ad, ae)
-
-local af=ab.x.scale*ac.width+ab.x.offset
-local ag=af+ab.width
-
-local ah=ac.width-ag-ae
-local ai=af-ae
-
-local aj
-if ah>=ad.width then
-aj=true
-elseif ai>=ad.width then
-aj=false
-else
-aj=ah>=ai
-end
-
-local ak
-if aj then
-ak={scale=ab.x.scale,offset=ab.x.offset+ab.width+ae}
-else
-ak={scale=ab.x.scale,offset=ab.x.offset-ae}
-end
-
-
-local al=ab.y.scale*ac.height+ab.y.offset
-local am=al+ab.height
-
-
-
-local b=(math.max(al,0)+math.min(am,ac.height))/2
-local c=b>ac.height/2
-
-local d,e,f
-if c then
-
-if am>=ac.height then
-d={scale=1,offset=0}
-else
-d={scale=ab.y.scale,offset=ab.y.offset+ab.height}
-end
-e=1
-f=math.min(am,ac.height)
-else
-if al<0 then
-d={scale=0,offset=0}
-else
-d={scale=ab.y.scale,offset=ab.y.offset}
-end
-e=0
-f=ac.height-math.max(al,0)
-end
-
-return{
-x=ak,
-y=d,
-anchorX=if aj then 0 else 1,
-anchorY=e,
-room=math.max(f,0),
-}end
-
-
-return aa end a.dr=function()local ab=a.cache.dr if not ab then ab={c=aa()}a.cache.dr=ab end return ab.c end end do local aa=function()
-
-
-
-
-
-
-local aa=a.c0()
+local aa=1
 
 local ab={}
 
-ab.create=function(ac)
-local ad=aa.new("CanvasGroup","MainFrame",{
+
+
+
+
+
+
+
+
+
+ab.compute=function(ac, ad, ae, af)
+
+local ag=ac.x.scale*ad.width+ac.x.offset
+local ah=ag+ac.width
+
+local ai=ad.width-ah-af
+local aj=ag-af
+
+local ak
+if ai>=ae.width then
+ak=true
+elseif aj>=ae.width then
+ak=false
+else
+ak=ai>=aj
+end
+
+local al
+if ak then
+al={scale=ac.x.scale,offset=ac.x.offset+ac.width+af}
+else
+al={scale=ac.x.scale,offset=ac.x.offset-af}
+end
+
+
+local am=ac.y.scale*ad.height+ac.y.offset
+local b=am+ac.height
+
+
+
+local c=(math.max(am,0)+math.min(b,ad.height))/2
+
+local d=c>ad.height/2-aa
+
+local e,f,h
+local i
+if d then
+i=if b>=ad.height-aa then"bottom"else nil
+
+
+if b>=ad.height then
+e={scale=1,offset=0}
+else
+e={scale=ac.y.scale,offset=ac.y.offset+ac.height}
+end
+f=1
+h=math.min(b,ad.height)
+else
+i=if am<=aa then"top"else nil
+
+if am<0 then
+e={scale=0,offset=0}
+else
+e={scale=ac.y.scale,offset=ac.y.offset}
+end
+f=0
+h=ad.height-math.max(am,0)
+end
+
+return{
+x=al,
+y=e,
+anchorX=if ak then 0 else 1,
+anchorY=f,
+edge=i,
+room=math.max(h,0),
+}end
+
+
+return ab end a.dw=function()local ab=a.cache.dw if not ab then ab={c=aa()}a.cache.dw=ab end return ab.c end end do local aa=function()
+
+
+
+
+
+
+local aa=a.c1()
+local ab=a.db()
+
+local ac={}
+
+ac.create=function(ad)
+local ae=aa.new("CanvasGroup","MainFrame",{
 Active=true,
 BorderSizePixel=0,
 ThemeTag={
@@ -21979,10 +22956,10 @@ BackgroundColor3="Colors.Background"
 })
 })
 
-local ae=ad.Background
-local af=ad.TopBar
+local af=ae.Background
+local ag=ae.TopBar
 
-local ag=aa.new("TextLabel","Title",af,{
+local ah=aa.new("TextLabel","Title",ag,{
 Size=UDim2.fromScale(1,1),
 BackgroundTransparency=1,
 TextSize=16,
@@ -21992,124 +22969,52 @@ Font="Font.Normal"
 }
 })
 
-local ah=aa.new("ImageButton",af,{
-Name="SettingsButton",
-BackgroundTransparency=1,
-Position=UDim2.new(1,-2,0.5,0),
-AnchorPoint=Vector2.new(1,0.5),
-Size=UDim2.fromOffset(19,19),
-ThemeTag={
-ImageColor3="Colors.Icons"
-}
-})
-
-local ai=aa.new("ImageButton",af,{
-Name="ReferenceButton",
-BackgroundTransparency=1,
-Position=UDim2.new(1,-22,0.5,0),
-AnchorPoint=Vector2.new(1,0.5),
-Size=UDim2.fromOffset(15,15),
-ThemeTag={
-ImageColor3="Colors.Icons"
-}
-})
+local ai=ab(ag,"SettingsButton","lucide-settings")
+local aj=ab(ag,"ReferenceButton","lucide-book-open",{slot=1})
 
 return{
-mainFrame=ad,
-background=ae,
-topBar=af,
-titleLabel=ag,
+mainFrame=ae,
+background=af,
+topBar=ag,
+titleLabel=ah,
 buttons={
-settings=ah,
-reference=ai
+settings=ai,
+reference=aj
 }
 }end
 
 
-return ab end a.ds=function()local ab=a.cache.ds if not ab then ab={c=aa()}a.cache.ds=ab end return ab.c end end do local aa=function()
+return ac end a.dx=function()local ab=a.cache.dx if not ab then ab={c=aa()}a.cache.dx=ab end return ab.c end end do local aa=function()
 
-local aa=a.c0()
 
-local ab={up=
-function(ab,ac)
-local ad=1/ab
-local ae=ac/ab
 
-local af=UDim2.fromScale(ae,ad)
-local ag=UDim2.fromScale(
-0.5-(ae/2),
-(ac-1)*ad
-)
-return af,ag
-end,down=
-function(ab,ac)
-local ad=1/ab
-local ae=ac/ab
 
-local af=UDim2.fromScale(ae,ad)
-local ag=UDim2.fromScale(
-0.5-(ae/2),
-1-(ac*ad)
-)
-return af,ag
-end,left=
-function(ab,ac)
-local ad=1/ab
-local ae=ac/ab
+local aa=a.c1()
+local ab=a.c9()
 
-local af=UDim2.fromScale(ad,ae)
-local ag=UDim2.fromScale(
-(ac-1)*ad,
-0.5-(ae/2)
-)
-return af,ag
-end,right=
-function(ab,ac)
-local ad=1/ab
-local ae=ac/ab
-
-local af=UDim2.fromScale(ad,ae)
-local ag=UDim2.fromScale(
-1-(ac*ad),
-0.5-(ae/2)
-)
-return af,ag
-end
+local ac={
+down=0,
+left=90,
+up=180,
+right=-90,
 }
 
-return function(ac,ad,ae)
-local af=ab[ae]
-if not af then
-error("r u ok? Invalid direction: "..tostring(ae))
-end
-
-local ag=aa.new("Frame","Arrow",{
-BackgroundTransparency=1,
-Size=UDim2.fromScale(1,1),
+return function(ad)
+local ae=aa.new("ImageLabel","Arrow",{
 AnchorPoint=Vector2.new(0.5,0.5),
+BackgroundTransparency=1,
 Position=UDim2.fromScale(0.5,0.5),
-aa.new("UIScale",{
-Scale=ad
-})
-})
-
-for ah=1,ac do
-local ai,aj=af(ac,ah)
-
-aa.new("Frame",`line_{ah}`,{
-BackgroundColor3=Color3.fromRGB(220,220,220),
-BorderSizePixel=0,
-Size=ai,
-Position=aj,
-Parent=ag,
+Rotation=ac[ad],
+Size=UDim2.fromScale(1,1),
 ThemeTag={
-BackgroundColor3="Colors.Icons"
-}
+ImageColor3="Colors.Icons",
+},
 })
-end
+ab:loadImage(ae,"lucide-chevron-down")
 
-return ag
-end end a.dt=function()local ab=a.cache.dt if not ab then ab={c=aa()}a.cache.dt=ab end return ab.c end end do local aa=function()
+return ae
+end end a.dy=function()local ab=a.cache.dy if not ab then ab={c=aa()}a.cache.dy=ab end return ab.c end end do local aa=function()
+
 
 
 
@@ -22163,18 +23068,18 @@ af.isMovingInput=function(ag)
 return ae[ag.UserInputType]~=nil end
 
 
-return af end a.du=function()local ab=a.cache.du if not ab then ab={c=aa()}a.cache.du=ab end return ab.c end end do local aa=function()
+return af end a.dz=function()local ab=a.cache.dz if not ab then ab={c=aa()}a.cache.dz=ab end return ab.c end end do local aa=function()
 local aa=a.aL()
-local ab=a.c0()
+local ab=a.c1()
 local ac=a.af()
-local ad=a.c_()
+local ad=a.c0()
 
-local ae=a.dt()
-local af=a.c6()
+local ae=a.dy()
+local af=a.c2()
 
 local ag=a.v()
 
-local ah=a.du()
+local ah=a.dz()
 
 local ai={}
 ai.__index=ai
@@ -22190,14 +23095,14 @@ local c=false
 local d=false
 local e local f=function(
 
-f, g)local h=function()
+f, h)local i=function()
 
 if c then return end
-if not aj:canScroll(g)then return end
+if not aj:canScroll(h)then return end
 
 c=true
 
-aj:scrollToDirection(g)
+aj:scrollToDirection(h)
 
 ah.onReleaseEvent(function()
 c=false
@@ -22205,60 +23110,60 @@ end)
 
 task.wait(0.4)
 
-while aj:canScroll(g)and c do
-aj:scrollToDirection(g)
+while aj:canScroll(h)and c do
+aj:scrollToDirection(h)
 task.wait(6.666666666666666E-2)
 end end
 
 
-aa:Connect(f.MouseButton1Down,h)end
+aa:Connect(f.MouseButton1Down,i)end
 
 
 
 
 f(aj.upButton,"up")
-f(aj.downButton,"down")local g=function(
+f(aj.downButton,"down")local h=function(
 
 
 
-g)
+h)
 if aj.locked then return end
-aj:scrollTo(aj.index+g*aj.wheelIncrement)end
+aj:scrollTo(aj.index+h*aj.wheelIncrement)end
 
 
-for h,i in{b,aj.container}do
-aa:Connect(i.MouseWheelForward,function()
-g(-1)
+for i,j in{b,aj.container}do
+aa:Connect(j.MouseWheelForward,function()
+h(-1)
 end)
 
-aa:Connect(i.MouseWheelBackward,function()
-g(1)
+aa:Connect(j.MouseWheelBackward,function()
+h(1)
 end)
 end
 
-aa:Connect(b.InputBegan,function(h)
-if not ah.isPressingInput(h)then return end
+aa:Connect(b.InputBegan,function(i)
+if not ah.isPressingInput(i)then return end
 if aj:isScrollBarDisabled()then return end
 
-local i=not ac:isMouseInGuiObject(am)
-local j=aj.isHorizontal and"X"or"Y"
+local j=not ac:isMouseInGuiObject(am)
+local k=aj.isHorizontal and"X"or"Y"
 
-local k
+local l
 d=true
 
 ad:updateObjectProperties(am,{
 BackgroundColor3="Colors.Primary"
 })
 
-local l=ak[j]-am.AbsolutePosition[j]
-local m local n=function()
+local m=ak[k]-am.AbsolutePosition[k]
+local n local o=function()
 
 
-if m then m:Disconnect()end end
+if n then n:Disconnect()end end
 
 
 ah.onReleaseEvent(function()
-n()
+o()
 d=false
 
 ad:updateObjectProperties(am,{
@@ -22266,47 +23171,47 @@ BackgroundColor3="Colors.OnPrimary"
 })
 end)
 
-if i then local o=function()
+if j then local p=function()
 
 if aj.locked then return end
 
-local o=(ak[j]>=am.AbsolutePosition[j]+am.AbsoluteSize[j])and 1 or 0
-local p=aj.visibleSpace-1
+local p=(ak[k]>=am.AbsolutePosition[k]+am.AbsoluteSize[k])and 1 or 0
+local q=aj.visibleSpace-1
 
-if o==0 and(
-ak[j]<am.AbsolutePosition[j]
+if p==0 and(
+ak[k]<am.AbsolutePosition[k]
 )then
-aj:scrollTo(aj.index-p)
-elseif o==1 and(
-ak[j]>=am.AbsolutePosition[j]+am.AbsoluteSize[j]
+aj:scrollTo(aj.index-q)
+elseif p==1 and(
+ak[k]>=am.AbsolutePosition[k]+am.AbsoluteSize[k]
 )then
-aj:scrollTo(aj.index+p)
+aj:scrollTo(aj.index+q)
 end end
 
 
 while d do
-o()
+p()
 task.wait(0.25)
 end
 return
 end
 
-m=ah.onMouseEvent(function(o)
+n=ah.onMouseEvent(function(p)
 if not d then return end
 if aj.locked then return end
 
-local p=al.AbsoluteSize[j]-am.AbsoluteSize[j]
-local q=ak[j]-al.AbsolutePosition[j]-l
+local q=al.AbsoluteSize[k]-am.AbsoluteSize[k]
+local r=ak[k]-al.AbsolutePosition[k]-m
 
-if q>p then
-q=p
-elseif q<0 then
-q=0
+if r>q then
+r=q
+elseif r<0 then
+r=0
 end
 
-if k~=q then
-k=q
-aj:scrollTo(math.floor(0.5+q/p*(aj.totalSpace-aj.visibleSpace)))
+if l~=r then
+l=r
+aj:scrollTo(math.floor(0.5+r/q*(aj.totalSpace-aj.visibleSpace)))
 end
 end)
 end)end
@@ -22384,8 +23289,8 @@ ai.createButtonsArrows=function(aj)
 local ak=aj.downButton
 local al=aj.upButton
 
-ae(4,0.55,ak.Name).Parent=ak
-ae(4,0.55,al.Name).Parent=al end
+ae(ak.Name).Parent=ak
+ae(al.Name).Parent=al end
 
 
 ai.canScrollUp=function(aj)
@@ -22505,12 +23410,10 @@ end end
 
 
 ai.updateArrowTransparency=function(aj, ak, al)
-if not ak:FindFirstChild("Arrow")then return end
+local am=ak:FindFirstChild("Arrow")
+if not am then return end
 
-for am,b in ak.Arrow:GetChildren()do
-if not b:IsA("GuiObject")then continue end
-b.Transparency=al and 0.6 or 0
-end end
+am.ImageTransparency=al and 0.6 or 0 end
 
 
 ai.drawThumb=function(aj)
@@ -22538,14 +23441,14 @@ local e=aj.barThickness
 
 if aj.isHorizontal then
 local f=al.AbsoluteSize.X/d
-local g=math.max(e,(aj.visibleSpace/aj.totalSpace)*f)
-ak.Size=UDim2.new(0,g,1,-2)
-ak.Position=UDim2.new(0,c*(f-g),0.5,0)
+local h=math.max(e,(aj.visibleSpace/aj.totalSpace)*f)
+ak.Size=UDim2.new(0,h,1,-2)
+ak.Position=UDim2.new(0,c*(f-h),0.5,0)
 else
 local f=al.AbsoluteSize.Y/d
-local g=math.max(e,(aj.visibleSpace/aj.totalSpace)*f)
-ak.Size=UDim2.new(1,-2,0,g)
-ak.Position=UDim2.new(0.5,0,0,c*(f-g))
+local h=math.max(e,(aj.visibleSpace/aj.totalSpace)*f)
+ak.Size=UDim2.new(1,-2,0,h)
+ak.Position=UDim2.new(0.5,0,0,c*(f-h))
 end end
 
 
@@ -22661,7 +23564,7 @@ ak.downButtoName=ak.isHorizontal and"right"or"down"
 return ak end
 
 
-return ai end a.dv=function()local ab=a.cache.dv if not ab then ab={c=aa()}a.cache.dv=ab end return ab.c end end do local aa=function()
+return ai end a.dA=function()local ab=a.cache.dA if not ab then ab={c=aa()}a.cache.dA=ab end return ab.c end end do local aa=function()
 local aa={}
 aa.__index=aa
 
@@ -22680,139 +23583,197 @@ description=ab.description
 },aa)end
 
 
-return aa end a.dw=function()local ab=a.cache.dw if not ab then ab={c=aa()}a.cache.dw=ab end return ab.c end end do local aa=function()
+return aa end a.dB=function()local ab=a.cache.dB if not ab then ab={c=aa()}a.cache.dB=ab end return ab.c end end do local aa=function()
+
+
+
+
+
+
+
+
+
+local aa={}
+
+local ab=1 local ac=function(
+
+
+ac, ad)
+local ae=ac.name
+local af=if ac.optional then 1 else 0
+
+if ae==nil or ae:lower()==ac.kind:lower()then
+return#ac.kind+af
+end
+if ad then
+return#ae+af
+end
+return#ae+2+#ac.kind+af end
+
+
+aa.argsLength=function(ad, ae)
+if#ad==0 then return 0 end
+
+local af=2+2*(#ad-1)
+for ag,ah in ad do
+af=af+ac(ah,ae)
+end
+return af end
+
+
+
+
+aa.fit=function(ad, ae, af, ag)
+local ah=math.max(af-ad-2,ab)
+if#ae==0 then
+return ah,false
+end
+
+for ai,aj in{false,true}do
+local ak=ag-(ad+2+aa.argsLength(ae,aj))
+if ak>=ab then
+return math.min(ah,ak),aj
+end
+end
+
+return ab,true end
+
+
+return aa end a.dC=function()local ab=a.cache.dC if not ab then ab={c=aa()}a.cache.dC=ab end return ab.c end end do local aa=function()
+
 local aa=a.aL()
 local ab=a.f()
 local ac=a.af()
-local ad=a.c0()
-local ae=a.dw()
+local ad=a.c1()
+local ae=a.dB()
 
-local af=a.dh()
-local ag=a.di()
+local af=a.dm()
+local ag=a.dn()
 
-local ah=a.du()
-local ai=a.c5()
+local ah=a.dz()
+local ai=a.c9()
 local aj=a.cM()
 
 local ak=a.v()
 local al=a.d()
 local am=a.aV()
-local b=a.c6()
+local b=a.c2()
+local c=a.dC()
 
-local c=a.n()
-local d=a.c8().commands
-local e=a.aT()
+local d=a.n()
+local e=a.dd().commands
+local f=a.aT()
 
-local f=ab.UserInputService
-local g=ab.RunService
-local h=ab.TweenService
+local h=ab.UserInputService
+local i=ab.RunService
+local j=ab.TweenService
 
-local i=am.richFontSize
-local j=am.colorFromRGB
+local k=am.richFontSize
+local l=am.colorFromRGB
 
-local k={}
-k.__index=k
+local m={}
+m.__index=m
 
-local l=0.15
-local m=2.50
-local n=6
-local o=24
-local p=18
-local q=3
-local r=5
-local s=4
-local t=0.2
+local n=0.15
+local o=2.50
+local p=6
+local q=24
+local r=18
+local s=3
+local t=5
+local u=4
+local v=0.2
 
-local u=UDim2.new(1,-2*r,0,p)
+local w=UDim2.new(1,-2*t,0,r)
 
-local v=UDim2.new(1,-(r+s+o+r),0,p)
-local w=50 local x=function(
-
-x)
-return aj.lookup[x]end local y=function(
-
-
-y)
-return math[(y<0)and"ceil"or"floor"](y)end local z=function(
-
+local x=UDim2.new(1,-(t+u+q+t),0,r)
+local y=50 local z=function(
 
 z)
-z=z:gsub("[\r\n]+$","")
-z=z:gsub("[\r\n]+"," ")
-return z end local A=function(
-
+return aj.lookup[z]end local A=function(
 
 
 A)
-for B,C in A do
-if C.empty then continue end
-if C.commandData==nil then return true end
+return math[(A<0)and"ceil"or"floor"](A)end local B=function(
+
+
+B)
+B=B:gsub("[\r\n]+$","")
+B=B:gsub("[\r\n]+"," ")
+return B end local C=function(
+
+
+
+C)
+for D,E in C do
+if E.empty then continue end
+if E.commandData==nil then return true end
 end
 
 return false end
 
 
-k.refresh=function(B, C, D)
-B:syncCommandsData()
-local E=B.parser:parse(C)
-B.parser:highlight(E)
+m.refresh=function(D, E, F)
+D:syncCommandsData()
+local G=D.parser:parse(E)
+D.parser:highlight(G)
 
-B:updateSearchBoxHighlight()
+D:updateSearchBoxHighlight()
 
-if D then
-B:scheduleSearchedCommand()
+if F then
+D:scheduleSearchedCommand()
 else
-B.scrollToken=B.scrollToken+1
-B:updateSearchedCommand()
+D.scrollToken=D.scrollToken+1
+D:updateSearchedCommand()
 end end
 
 
 
 
-k.scheduleSearchedCommand=function(B)
-B.scrollToken=B.scrollToken+1
-local C=B.scrollToken
+m.scheduleSearchedCommand=function(D)
+D.scrollToken=D.scrollToken+1
+local E=D.scrollToken
 
-task.delay(l,function()
-if C~=B.scrollToken then return end
-B:updateSearchedCommand()
+task.delay(n,function()
+if E~=D.scrollToken then return end
+D:updateSearchedCommand()
 end)end
 
 
-k.applyCorrection=function(B)
-local C=B.commandInput
-local D=C.correction
-local E=C.rawText
+m.applyCorrection=function(D)
+local E=D.commandInput
+local F=E.correction
+local G=E.rawText
 
-local F=E:sub(1,D.from-1)..D.text..E:sub(D.to+1)
+local H=G:sub(1,F.from-1)..F.text..G:sub(F.to+1)
 
-if c:getValue("spaceAfterCorrection")then
-F=F.." "
+if d:getValue("spaceAfterCorrection")then
+H=H.." "
 end
 
-B:writeText(F)end
+D:writeText(H)end
 
 
 
 
 
-k.ensureFocus=function(B)
-local C=B.searchBox
-if not C then return end
+m.ensureFocus=function(D)
+local E=D.searchBox
+if not E then return end
 
-B.focusRequest=(B.focusRequest or 0)+1
-local D=B.focusRequest
+D.focusRequest=(D.focusRequest or 0)+1
+local F=D.focusRequest
 
 task.spawn(function()
-for E=1,n do
-if D~=B.focusRequest or not B.isEnabled then return end
-if C:IsFocused()then return end
+for G=1,p do
+if F~=D.focusRequest or not D.isEnabled then return end
+if E:IsFocused()then return end
 
-if C.Parent~=nil then
-C:CaptureFocus()
+if E.Parent~=nil then
+E:CaptureFocus()
 end
 
-g.Heartbeat:Wait()
+i.Heartbeat:Wait()
 end
 end)end
 
@@ -22821,380 +23782,380 @@ end)end
 
 
 
-k.openBar=function(B)
-local C=B.invalidSentText
-B.invalidSentText=nil
+m.openBar=function(D)
+local E=D.invalidSentText
+D.invalidSentText=nil
 
-if C~=nil and z(B.searchBox.Text)==C then
-B:writeText("")
+if E~=nil and B(D.searchBox.Text)==E then
+D:writeText("")
 end
 
-B:ensureFocus()end
+D:ensureFocus()end
 
 
 
-k.sendText=function(B)
-local C=z(B.searchBox.Text)
-if not C:match("%S")then return end
+m.sendText=function(D)
+local E=B(D.searchBox.Text)
+if not E:match("%S")then return end
 
-B:refresh(C)
-B:sendInputCommand()end
-
-
+D:refresh(E)
+D:sendInputCommand()end
 
 
 
-k.updateSendButton=function(B)
-local C=B.sendButton
-local D=B.searchBox
-if not(C and D)then return end
-
-local E=not D:IsFocused()and D.Text:match("%S")~=nil
-if E==B.sendShown then return end
-
-B.sendShown=E
-C.Visible=E
-B:tweenSearchBar(if E then v else u)end
 
 
+m.updateSendButton=function(D)
+local E=D.sendButton
+local F=D.searchBox
+if not(E and F)then return end
 
-k.tweenSearchBar=function(B, C)
-local D=B.searchBoxHolder
-if not D then return end
+local G=not F:IsFocused()and F.Text:match("%S")~=nil
+if G==D.sendShown then return end
 
-if B.barTween then
-B.barTween:Cancel()
-B.barTween=nil
+D.sendShown=G
+E.Visible=G
+D:tweenSearchBar(if G then x else w)end
+
+
+
+m.tweenSearchBar=function(D, E)
+local F=D.searchBoxHolder
+if not F then return end
+
+if D.barTween then
+D.barTween:Cancel()
+D.barTween=nil
 end
 
-if D.Size==C then return end
+if F.Size==E then return end
 
 
-if not B.isEnabled then
-D.Size=C
+if not D.isEnabled then
+F.Size=E
 return
 end
 
-local E=h:Create(D,TweenInfo.new(t,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{
-Size=C,
+local G=j:Create(F,TweenInfo.new(v,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{
+Size=E,
 })
 
-B.barTween=E
-E:Play()end
+D.barTween=G
+G:Play()end
 
 
-k.captureFocus=function(B)
-local C=B.searchBox
-if not C then return end
-
-
-
+m.captureFocus=function(D)
+local E=D.searchBox
+if not E then return end
 
 
 
-if C.Parent~=nil then
-C:CaptureFocus()
+
+
+
+if E.Parent~=nil then
+E:CaptureFocus()
 end end
 
 
 
 
 
-k.setInteractive=function(B, C)
-C=C==true
-if B.interactive==C then return end
-B.interactive=C
+m.setInteractive=function(D, E)
+E=E==true
+if D.interactive==E then return end
+D.interactive=E
 
-B.scrollBar:setLocked(not C)
+D.scrollBar:setLocked(not E)
 
 
-if not C then
-local D=B.searchBox
+if not E then
+local F=D.searchBox
 
-if D and D:IsFocused()then
-D:ReleaseFocus()
+if F and F:IsFocused()then
+F:ReleaseFocus()
 end
 end end
 
 
-k.isInteractive=function(B)
-return B.interactive end
+m.isInteractive=function(D)
+return D.interactive end
 
 
-k.awake=function(B)
-local C=B.commandInput
-local D=B.searchBox
-local E=B.searchBoxHolder
-local F=B.inputMarker
+m.awake=function(D)
+local E=D.commandInput
+local F=D.searchBox
+local G=D.searchBoxHolder
+local H=D.inputMarker
 
-local G=E.Placeholder
+local I=G.Placeholder
 
 aa:Connect(aj.changed,function()
-if B:syncCommandsData()then
-B:refresh(z(D.Text))
+if D:syncCommandsData()then
+D:refresh(B(F.Text))
 end
 end)
 
-local H=D:GetPropertyChangedSignal("Text")
+local J=F:GetPropertyChangedSignal("Text")
 
-local I=0 local J=function()
-
-
-if(tick()-I)>0.5 then
-F.Visible=not F.Visible
-I=tick()
-end end local K=function()
+local K=0 local L=function()
 
 
-
-if D:IsFocused()then
-D:ReleaseFocus()
-end end local L=function()
+if(tick()-K)>0.5 then
+H.Visible=not H.Visible
+K=tick()
+end end local M=function()
 
 
 
-if C.correction then
-B:applyCorrection()
-B:ensureFocus()
+if F:IsFocused()then
+F:ReleaseFocus()
+end end local N=function()
+
+
+
+if E.correction then
+D:applyCorrection()
+D:ensureFocus()
 return true
 end
 
 
-B:sendInputCommand()
-return false end local M=function()
+D:sendInputCommand()
+return false end local O=function()
 
 
 
-local M=not D:IsFocused()and#D.Text==0
-G.Visible=M
+local O=not F:IsFocused()and#F.Text==0
+I.Visible=O
 
-B:updateSendButton()end
-
-
-B.commandClickedSignal:Connect(function(N)
-if not B.interactive then return end
+D:updateSendButton()end
 
 
-local O=N.aliases[1]
-B:writeText(if#N.args>0 then`{O} `else O)
-B:ensureFocus()
+D.commandClickedSignal:Connect(function(P)
+if not D.interactive then return end
+
+
+local Q=P.aliases[1]
+D:writeText(if#P.args>0 then`{Q} `else Q)
+D:ensureFocus()
 end)
 
-aa:Connect(E.Activated,function()
-if not B.interactive then return end
+aa:Connect(G.Activated,function()
+if not D.interactive then return end
 
-B:openBar()
+D:openBar()
 end)
 
-aa:Connect(B.sendButton.Activated,function()
-if not B.interactive then return end
+aa:Connect(D.sendButton.Activated,function()
+if not D.interactive then return end
 
 
-if D:IsFocused()then
-D:ReleaseFocus()
+if F:IsFocused()then
+F:ReleaseFocus()
 end
 
-B:sendText()
+D:sendText()
 end)
 
-aa:Connect(D.Focused,function()
-if B.onInteraction then B.onInteraction()end
+aa:Connect(F.Focused,function()
+if D.onInteraction then D.onInteraction()end
 
-M()
-B.markerConnection=aa:Connect(g.Stepped,J)
+O()
+D.markerConnection=aa:Connect(i.Stepped,L)
 
-if#D.Text==0 then
-B:setComment("")
-end
-end)
-
-aa:Connect(D.FocusLost,function(N)
-M()
-F.Visible=true
-aa:disconnect(B.markerConnection)
-
-if N then
-B:refresh(z(D.Text))
-L()
+if#F.Text==0 then
+D:setComment("")
 end
 end)
 
-aa:Connect(H,function()
-if B.onInteraction then B.onInteraction()end
+aa:Connect(F.FocusLost,function(P)
+O()
+H.Visible=true
+aa:disconnect(D.markerConnection)
 
-local N=D.Text
+if P then
+D:refresh(B(F.Text))
+N()
+end
+end)
+
+aa:Connect(J,function()
+if D.onInteraction then D.onInteraction()end
+
+local P=F.Text
 
 
-if N:find("\t")then
-D.Text=(N:gsub("\t",""))
+if P:find("\t")then
+F.Text=(P:gsub("\t",""))
 return
 end
 
 
-if B.historyIndex and N~=B.historyText then
-B.historyIndex=nil
+if D.historyIndex and P~=D.historyText then
+D.historyIndex=nil
 end
 
-local O=N:sub(-1)=="\n"or N:sub(-1)=="\r"
+local Q=P:sub(-1)=="\n"or P:sub(-1)=="\r"
 
-if N:find("[\r\n]")then
-N=z(N)
-D.Text=N
+if P:find("[\r\n]")then
+P=B(P)
+F.Text=P
 
-if O then
-B:refresh(N)
+if Q then
+D:refresh(P)
 
-if not L()then
-K()
+if not N()then
+M()
 end
 return
 end
 end
 
 
-local P=#N<#B.lastText
-B.lastText=N
+local R=#P<#D.lastText
+D.lastText=P
 
-M()
-B:refresh(N,P)
+O()
+D:refresh(P,R)
 end)
 
 
-aa:Connect(f.InputBegan,function(N)
-if not D:IsFocused()then return end
+aa:Connect(h.InputBegan,function(P)
+if not F:IsFocused()then return end
 
-if N.KeyCode==Enum.KeyCode.Up then
-B:browseHistory(-1)
-elseif N.KeyCode==Enum.KeyCode.Down then
-B:browseHistory(1)
-elseif N.KeyCode==Enum.KeyCode.Tab and B.commandInput.correction then
-B:applyCorrection()
-B:ensureFocus()
+if P.KeyCode==Enum.KeyCode.Up then
+D:browseHistory(-1)
+elseif P.KeyCode==Enum.KeyCode.Down then
+D:browseHistory(1)
+elseif P.KeyCode==Enum.KeyCode.Tab and D.commandInput.correction then
+D:applyCorrection()
+D:ensureFocus()
 end
 end)end
 
 
-local B=50
+local D=50
 
 
-k.sendInputCommand=function(C)
-local D=C.commandInput
+m.sendInputCommand=function(E)
+local F=E.commandInput
 
 
-C.invalidSentText=if A(D.statements)then D.rawText else nil
+E.invalidSentText=if C(F.statements)then F.rawText else nil
 
-if D.runError then
-C:setComment(D.runError,"error")
+if F.runError then
+E:setComment(F.runError,"error")
 return
 end
 
-local E=D.statements
+local G=F.statements
 
-for F,G in E do
-if not G.commandData then return end
+for H,I in G do
+if not I.commandData then return end
 end
 
 
-if C.onCommandSent then
-C.onCommandSent()
+if E.onCommandSent then
+E.onCommandSent()
 end
 
-local F=D.rawText
-local G,H
+local H=F.rawText
+local I,J
 
-for I,J in E do
-local K,L=pcall(function()
-C:runStatement(J)
+for K,L in G do
+local M,N=pcall(function()
+E:runStatement(L)
 end)
 
-if not K then
-G=L
-H=J.commandData.name
+if not M then
+I=N
+J=L.commandData.name
 break
 end
 end
 
-if c:getValue("clearOnEnter")then
-C:writeText("")
+if d:getValue("clearOnEnter")then
+E:writeText("")
 end
 
-C.historyIndex=nil
+E.historyIndex=nil
 
-if G then
-C:setComment(`failed - {G}`,"error")
-al:error(`failed to run command '{H}': {G}`)
+if I then
+E:setComment(`failed - {I}`,"error")
+al:error(`failed to run command '{J}': {I}`)
 else
-C:addToHistory(F)
+E:addToHistory(H)
 end end
 
 
 
-k.runStatement=function(C, D)
-ag.runStatement(D)end
+m.runStatement=function(E, F)
+ag.runStatement(F)end
 
 
-k.addToHistory=function(C, D)
-local E=(D or""):match("^(.-)%s*$")
+m.addToHistory=function(E, F)
+local G=(F or""):match("^(.-)%s*$")
 
-if E==""then return end
+if G==""then return end
 
-local F=C.history
+local H=E.history
 
-if F[#F]==E then return end
+if H[#H]==G then return end
 
-table.insert(F,E)
+table.insert(H,G)
 
-if#F>B then
-table.remove(F,1)
+if#H>D then
+table.remove(H,1)
 end end
 
 
 
-k.browseHistory=function(C, D)
-local E=C.history
+m.browseHistory=function(E, F)
+local G=E.history
 
-if#E==0 then return end
+if#G==0 then return end
 
-local F
+local H
 
-if C.historyIndex==nil then
-if D>0 then return end
-F=#E
+if E.historyIndex==nil then
+if F>0 then return end
+H=#G
 else
-F=C.historyIndex+D
+H=E.historyIndex+F
 end
 
-if F<1 then
-F=1
+if H<1 then
+H=1
 end
 
-if F>#E then
-C.historyIndex=nil
-C:setSearchText("")
+if H>#G then
+E.historyIndex=nil
+E:setSearchText("")
 return
 end
 
-C.historyIndex=F
-C:setSearchText(E[F])end
+E.historyIndex=H
+E:setSearchText(G[H])end
 
 
-k.setSearchText=function(C, D)
-C.historyText=D
-C:writeText(D)end
+m.setSearchText=function(E, F)
+E.historyText=F
+E:writeText(F)end
 
 
 
 
-k.writeText=function(C, D)
-C.searchBox.Text=D
-C.lastText=D
-C:refresh(D)end
+m.writeText=function(E, F)
+E.searchBox.Text=F
+E.lastText=F
+E:refresh(F)end
 
 
-k.create=function(C)
-C.searchBoxHolder=ad.new("ImageButton",{
-Size=u,
-Position=UDim2.new(0,r,0,0),
+m.create=function(E)
+E.searchBoxHolder=ad.new("ImageButton",{
+Size=w,
+Position=UDim2.new(0,t,0,0),
 AnchorPoint=Vector2.new(0,1),
 BorderSizePixel=0,
 ClipsDescendants=true,
@@ -23210,7 +24171,7 @@ TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Center,
 AutomaticSize=Enum.AutomaticSize.X,
 BackgroundTransparency=1,
-TextSize=C.configs.textSize,
+TextSize=E.configs.textSize,
 Visible=false,
 RichText=true,
 ThemeTag={
@@ -23230,8 +24191,8 @@ AnchorPoint=Vector2.new(0,0.5),
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Center,
 BackgroundTransparency=1,
-TextSize=C.configs.textSize-1,
-Text=C.configs.placeholderText,
+TextSize=E.configs.textSize-1,
+Text=E.configs.placeholderText,
 ThemeTag={
 TextColor3="Colors.Text.Dark",
 Font="Font.MonoSpace"
@@ -23239,10 +24200,10 @@ Font="Font.MonoSpace"
 }),
 })
 
-local D=C.searchBoxHolder
-local E=D.Input.Holder
+local F=E.searchBoxHolder
+local G=F.Input.Holder
 
-C.inputMarker=ad.new("Frame","Marker",E,{
+E.inputMarker=ad.new("Frame","Marker",G,{
 Size=UDim2.new(0,1.5,1,-3),
 Position=UDim2.new(1,0.2,0.5,0),
 AnchorPoint=Vector2.new(0,0.5),
@@ -23251,14 +24212,14 @@ Visible=false,
 ThemeTag={BackgroundColor3="Colors.Primary"}
 })
 
-C.inputComment=ad.new("TextLabel","Comment",E,{
+E.inputComment=ad.new("TextLabel","Comment",G,{
 Size=UDim2.fromScale(1,1),
 Position=UDim2.fromScale(1,0.5),
 AnchorPoint=Vector2.new(0,0.5),
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Center,
 BackgroundTransparency=1,
-TextSize=C.configs.textSize,
+TextSize=E.configs.textSize,
 RichText=true,
 Text="",
 ThemeTag={
@@ -23267,14 +24228,14 @@ Font="Font.MonoSpace"
 }
 })
 
-C.commandInfo=ad.new("TextLabel","Info",{
+E.commandInfo=ad.new("TextLabel","Info",{
 Size=UDim2.new(1,-25,0,0),
 Position=UDim2.new(0,10,0,0),
 AutomaticSize=Enum.AutomaticSize.Y,
 TextYAlignment=Enum.TextYAlignment.Center,
 TextXAlignment=Enum.TextXAlignment.Left,
-Font=C.configs.textFont,
-TextSize=C.configs.textSize-5,
+Font=E.configs.textFont,
+TextSize=E.configs.textSize-5,
 Visible=false,
 ad.new("UICorner",{
 CornerRadius=UDim.new(0,4)
@@ -23285,7 +24246,7 @@ TextColor3="Colors.Text.Default"
 }
 })
 
-C.searchBox=ad.new("TextBox","SearchBox",{
+E.searchBox=ad.new("TextBox","SearchBox",{
 BackgroundTransparency=1,
 BorderSizePixel=0,
 TextTransparency=1,
@@ -23300,26 +24261,26 @@ MultiLine=true
 
 
 
-C.searchBox.ZIndex=0
+E.searchBox.ZIndex=0
 pcall(function()
-C.searchBox.Interactable=false
+E.searchBox.Interactable=false
 end)
 
-C.commandsFolder=ad.new("Folder","Commands")
+E.commandsFolder=ad.new("Folder","Commands")
 
-C:createSendButton()end
-
-
-
-k.createSendButton=function(C)
+E:createSendButton()end
 
 
-local D=ad.new("TextButton","Send",{
+
+m.createSendButton=function(E)
+
+
+local F=ad.new("TextButton","Send",{
 AnchorPoint=Vector2.new(1,1),
 AutoButtonColor=false,
 BorderSizePixel=0,
-Position=UDim2.new(1,-r,0,0),
-Size=UDim2.new(0,o,0,p),
+Position=UDim2.new(1,-t,0,0),
+Size=UDim2.new(0,q,0,r),
 Text="",
 Visible=false,
 ThemeTag={
@@ -23331,219 +24292,219 @@ CornerRadius=UDim.new(0,4),
 }),
 })
 
-local E=ad.new("ImageLabel","Icon",D,{
+local G=ad.new("ImageLabel","Icon",F,{
 AnchorPoint=Vector2.new(0.5,0.5),
 BackgroundTransparency=1,
 Position=UDim2.fromScale(0.5,0.5),
 ScaleType=Enum.ScaleType.Fit,
-Size=UDim2.new(1,-2*q,1,-2*q),
+Size=UDim2.new(1,-2*s,1,-2*s),
 ThemeTag={
 ImageColor3="Colors.Icons",
 },
 })
 
-ai:loadImage(E,"lucide-send")
+ai:loadImage(G,"lucide-send")
 
-C.sendIcon=E
-C.sendButton=D
-C.sendShown=false end
+E.sendIcon=G
+E.sendButton=F
+E.sendShown=false end
 
 
-k.createCommandsData=function(C)
-local D={}
-local E={}
-for F,G in aj.original do
-local H=G.commandData or ae.new(G)
-G.commandData=H
-H.position=F-1
-D[G]=true
-table.insert(E,H)
+m.createCommandsData=function(E)
+local F={}
+local G={}
+for H,I in aj.original do
+local J=I.commandData or ae.new(I)
+I.commandData=J
+J.position=H-1
+F[I]=true
+table.insert(G,J)
 end
-for F,G in C.renderedCommands or{}do
-if not D[G]then
-local H=G.commandData
-if H and H.element then H.element:Destroy()end
-G.commandData=nil
+for H,I in E.renderedCommands or{}do
+if not F[I]then
+local J=I.commandData
+if J and J.element then J.element:Destroy()end
+I.commandData=nil
 end
 end
-C.commandsData=E
-C.renderedCommands=table.clone(aj.original)
-C.commandsRevision=aj.revision or 0
-C.hoveredCommand=nil
-C:clearHoverDescription()end
+E.commandsData=G
+E.renderedCommands=table.clone(aj.original)
+E.commandsRevision=aj.revision or 0
+E.hoveredCommand=nil
+E:clearHoverDescription()end
 
 
-k.syncCommandsData=function(C)
-if C.commandsRevision==(aj.revision or 0)then return false end
-C:createCommandsData()
-C.scrollBar:setTotalSpace(C:calculateTotalSpace())
-if C.isEnabled then C:updateElements()end
+m.syncCommandsData=function(E)
+if E.commandsRevision==(aj.revision or 0)then return false end
+E:createCommandsData()
+E.scrollBar:setTotalSpace(E:calculateTotalSpace())
+if E.isEnabled then E:updateElements()end
 return true end
 
 
-k.updateSearchBoxHighlight=function(C)
-local D=C.commandInput.highlightText
-local E=C.searchBoxHolder
-local F=E.Input
-local G=b:getScale()
+m.updateSearchBoxHighlight=function(E)
+local F=E.commandInput.highlightText
+local G=E.searchBoxHolder
+local H=G.Input
+local I=b:getScale()
 
-F.Text=D
-F.Visible=#D>0
+H.Text=F
+H.Visible=#F>0
 
-local H=E.AbsoluteSize.X*G
-local I=H/2
-local J=F.AbsoluteSize.X*G
+local J=G.AbsoluteSize.X*I
+local K=J/2
+local L=H.AbsoluteSize.X*I
 
-if J<=I then
-F.AnchorPoint=Vector2.new(0,0.5)
-F.Position=UDim2.new(0,5,0.5,0)
+if L<=K then
+H.AnchorPoint=Vector2.new(0,0.5)
+H.Position=UDim2.new(0,5,0.5,0)
 else
-F.AnchorPoint=Vector2.new(1,0.5)
-F.Position=UDim2.new(0.5,0,0.5,0)
+H.AnchorPoint=Vector2.new(1,0.5)
+H.Position=UDim2.new(0.5,0,0.5,0)
 end end
 
 
 
 
-k.updateSearchBoxPosition=function(C)
-local D=C.searchBox
-local E=C.searchBoxHolder
-local F=C.screenGui
-local G=C.scrollHolder and C.scrollHolder.Parent
+m.updateSearchBoxPosition=function(E)
+local F=E.searchBox
+local G=E.searchBoxHolder
+local H=E.screenGui
+local I=E.scrollHolder and E.scrollHolder.Parent
 
-if not C.isEnabled or not(D and E and F and G)then return end
+if not E.isEnabled or not(F and G and H and I)then return end
 
-local H=F.AbsoluteSize
-local I=math.max(b:getScale(),0.01)
-
-
-
-local J=G.Position
-local K=J.X.Scale*H.X+J.X.Offset*I
-local L=J.Y.Scale*H.Y+J.Y.Offset*I
+local J=H.AbsoluteSize
+local K=math.max(b:getScale(),0.01)
 
 
 
-local M=K+(E.AbsolutePosition.X-G.AbsolutePosition.X)
-local N=L+(E.AbsolutePosition.Y-G.AbsolutePosition.Y)
+local L=I.Position
+local M=L.X.Scale*J.X+L.X.Offset*K
+local N=L.Y.Scale*J.Y+L.Y.Offset*K
 
 
-local O=E.AbsoluteSize
-local P=math.max(math.min(O.X,H.X),1)
-local Q=math.max(math.min(O.Y,H.Y),1)
 
-local R=C:calculateLabelSize()*m*I
-
-local S=math.clamp(M,0,math.max(H.X-P,0))
-local T=math.clamp(N+Q+R,0,math.max(H.Y-Q,0))
+local O=M+(G.AbsolutePosition.X-I.AbsolutePosition.X)
+local P=N+(G.AbsolutePosition.Y-I.AbsolutePosition.Y)
 
 
-local V=UDim2.fromOffset(S/I,T/I)
-local W=UDim2.fromOffset(P/I,Q/I)
+local Q=G.AbsoluteSize
+local R=math.max(math.min(Q.X,J.X),1)
+local S=math.max(math.min(Q.Y,J.Y),1)
+
+local T=E:calculateLabelSize()*o*K
+
+local V=math.clamp(O,0,math.max(J.X-R,0))
+local W=math.clamp(P+S+T,0,math.max(J.Y-S,0))
 
 
-if D.Position~=V or D.Size~=W then
-D.Position=V
-D.Size=W
+local X=UDim2.fromOffset(V/K,W/K)
+local Y=UDim2.fromOffset(R/K,S/K)
+
+
+if F.Position~=X or F.Size~=Y then
+F.Position=X
+F.Size=Y
 end end
 
 
-k.updateSearchedCommand=function(C)
-C:syncCommandsData()
-local D=C.commandInput.bestMatch
-local E=C.commandInput.commandName
-if E==""then return end
+m.updateSearchedCommand=function(E)
+E:syncCommandsData()
+local F=E.commandInput.bestMatch
+local G=E.commandInput.commandName
+if G==""then return end
 
-local F=x(E)
-or(D and x(D))
+local H=z(G)
+or(F and z(F))
 
-if F and F.commandData then
-C.scrollBar:scrollTo(F.commandData.position)
+if H and H.commandData then
+E.scrollBar:scrollTo(H.commandData.position)
 end end
 
 
-k.setComment=function(C, D, E)
-if E~=nil then
-D=af.colorFromName(D,E)
+m.setComment=function(E, F, G)
+if G~=nil then
+F=af.colorFromName(F,G)
 end
 
-C.inputComment.Text=D
-C.inputComment.Visible=#D>0 end
+E.inputComment.Text=F
+E.inputComment.Visible=#F>0 end
 
 
-k.updateElementColor=function(C, D, E)
-local F=if E%2==1 then 1 else 0.96
-D.BackgroundTransparency=F end
+m.updateElementColor=function(E, F, G)
+local H=if G%2==1 then 1 else 0.96
+F.BackgroundTransparency=H end
 
 
-k.updateElements=function(C)
-local D=0
-local E=0
-local F={}
-local G=C.scrollBar
-local H=C.commandsFolder
+m.updateElements=function(E)
+local F=0
+local G=0
+local H={}
+local I=E.scrollBar
+local J=E.commandsFolder
 
-for I,J in C.commandsData do
-local K=G:isVisible(J.position)
+for K,L in E.commandsData do
+local M=I:isVisible(L.position)
 
-if not K then
-if J.element then J.element.Parent=nil end
+if not M then
+if L.element then L.element.Parent=nil end
 continue
 end
 
-local L=J.element
-if not L then
-L=C:createCommandElement(J)
-J.element=L
+local N=L.element
+if not N then
+N=E:createCommandElement(L)
+L.element=N
 end
 
-if not J.isSection then
-if#J.args>0 and#J.name>E then
-E=#J.name
+if not L.isSection then
+if#L.args>0 and#L.name>G then
+G=#L.name
 end
-table.insert(F,J)
+table.insert(H,L)
 end
 
-C:updateElementColor(L,I)
-L.Parent=H
-L.Position=UDim2.fromOffset(
+E:updateElementColor(N,K)
+N.Parent=J
+N.Position=UDim2.fromOffset(
 0,
-D*(L.Size.Y.Offset+C.configs.padding)
+F*(N.Size.Y.Offset+E.configs.padding)
 )
-D=D+1
+F=F+1
 end
 
-for I,J in F do
-C:updateDisplayName(J,E+3)
+for K,L in H do
+E:updateDisplayName(L,G+3)
 end
 
-C.visibleCommands=F end
+E.visibleCommands=H end
 
 
-k.setCommandInfo=function(C, D)
-D=D or""
+m.setCommandInfo=function(E, F)
+F=F or""
 
-if D==""then
-C.commandInfo.Visible=false
+if F==""then
+E.commandInfo.Visible=false
 return
 end
 
-C.commandInfo.Visible=true
-C.commandInfo.Text=D end
+E.commandInfo.Visible=true
+E.commandInfo.Text=F end
 
 
-k.createSection=function(C, D)
+m.createSection=function(E, F)
 
 
-local E=ad.new("TextLabel","Command",{
+local G=ad.new("TextLabel","Command",{
 Size=UDim2.fromScale(1,1),
 Position=UDim2.fromOffset(5,0),
 BackgroundTransparency=1,
 TextXAlignment=Enum.TextXAlignment.Left,
-TextYAlignment=Enum.TextYAlignment.Bottom,
+TextYAlignment=Enum.TextYAlignment.Center,
 RichText=true,
-TextSize=C.configs.textSize-3,
-Text=`<b>#{D.sectionName}</b>`,
+TextSize=E.configs.textSize-3,
+Text=`<b>#{F.sectionName}</b>`,
 ThemeTag={
 TextColor3="Colors.Text.Darker",
 Font="Font.MonoSpace"
@@ -23551,26 +24512,26 @@ Font="Font.MonoSpace"
 })
 
 return ad.new("Frame",{
-Size=UDim2.new(1,-10,0,C.configs.labelSize),
+Size=UDim2.new(1,0,0,E.configs.labelSize),
 BackgroundTransparency=1,
 
-E
+G
 })end
 
 
-k.createCommandElement=function(C, D)
-if D.isSection then
-return C:createSection(D)
+m.createCommandElement=function(E, F)
+if F.isSection then
+return E:createSection(F)
 end
 
-local E=ad.new("TextLabel","Command",{
+local G=ad.new("TextLabel","Command",{
 Size=UDim2.fromScale(0,1),
 Position=UDim2.fromOffset(5,0),
 BackgroundTransparency=1,
 TextXAlignment=Enum.TextXAlignment.Left,
 AutomaticSize=Enum.AutomaticSize.X,
 RichText=true,
-TextSize=C.configs.textSize,
+TextSize=E.configs.textSize,
 ThemeTag={
 TextColor3="Colors.Text.Default",
 Font="Font.MonoSpace"
@@ -23578,24 +24539,24 @@ Font="Font.MonoSpace"
 })
 
 return ad.new("Frame",{
-Size=UDim2.new(1,0,0,C.configs.labelSize),
+Size=UDim2.new(1,0,0,E.configs.labelSize),
 AutomaticSize=Enum.AutomaticSize.X,
 BackgroundTransparency=1,
-E
+G
 })end
 
 
-k.createCommandDescription=function(C, D)
-if D.isSection then return end
-if not D.description then return end
+m.createCommandDescription=function(E, F)
+if F.isSection then return end
+if not F.description then return end
 
-local E=ad.new("TextLabel","Description",{
+local G=ad.new("TextLabel","Description",{
 Size=UDim2.fromScale(1,1),
 Position=UDim2.fromOffset(25,0),
 BackgroundTransparency=1,
 TextXAlignment=Enum.TextXAlignment.Left,
 RichText=true,
-TextSize=C.configs.textSize,
+TextSize=E.configs.textSize,
 ThemeTag={
 TextColor3="Colors.Text.Dark",
 Font="Font.MonoSpace"
@@ -23603,88 +24564,90 @@ Font="Font.MonoSpace"
 })
 
 return ad.new("Frame","Description",{
-Size=UDim2.new(1,-30,0,C.configs.labelSize),
+Size=UDim2.new(1,-30,0,E.configs.labelSize),
 BackgroundTransparency=1,
-E
+G
 })end
 
 
-k.getCommandColor=function(C, D, E)
-local F=x(D)
-if not F then return D end
+m.getCommandColor=function(E, F, G)
+local H=z(F)
+if not H then return F end
 
-local G=
-if type(F.run)~="function"then"undefined"
-elseif E.isClient then"client"
-elseif E.isDeprecated then"deprecated"
+local I=
+if type(H.run)~="function"then"undefined"
+elseif G.isClient then"client"
+elseif G.isDeprecated then"deprecated"
 else nil
 
-if G~=nil then
-D=j(D,d[G])
+if I~=nil then
+F=l(F,e[I])
 end
 
-return D end
+return F end
 
 
-k.updateDisplayName=function(C, D, E)
-local F=D.element
-local G=D.name
+m.updateDisplayName=function(E, F, G)
+local H=F.element
+local I=F.name
 
-local H=string.rep("—",(E-#G)-2)
+local J,K=c.fit(#I,F.args,G,E.configs.rowChars)
+local L=string.rep("—",J)
 
-G=C:getCommandColor(G,D)
-local I=`{G} {af.colorFromName(H,"comment")} `
+I=E:getCommandColor(I,F)
+local M=`{I} {af.colorFromName(L,"comment")} `
 
-local J=C.parser:highlightArgsType(D.args)
-local K=I..J
+local N=E.parser:highlightArgsType(F.args,K)
+local O=M..N
 
-if D.isHolding then
-D.originalText=K
+if F.isHolding then
+F.originalText=O
 else
-C:setCommandText(D,K)
+E:setCommandText(F,O)
 end end
 
 
-k.setCommandText=function(C, D, E)
-local F=D.element
-if not F then return end
+m.setCommandText=function(E, F, G)
+local H=F.element
+if not H then return end
 
-F.Command.Text=E end
-
-
-k.getCommandText=function(C, D)
-local E=D.element
-return E and E.Command.Text or""end
+H.Command.Text=G end
 
 
-k.calculateTotalSpace=function(C)
-return#C.commandsData end
+m.getCommandText=function(E, F)
+local G=F.element
+return G and G.Command.Text or""end
 
 
-k.calculateVisibleSpace=function(C)
-local D=C.scrollContainer.AbsoluteSize.Y
-return math.floor(D/C:calculateLabelSize())end
+m.calculateTotalSpace=function(E)
+return#E.commandsData end
 
 
-k.calculateLabelSize=function(C)
-return C.configs.padding+C.configs.labelSize end
+m.calculateVisibleSpace=function(E)
 
 
-k.getElementMouseIn=function(C)
-for D,E in C.visibleCommands do
-if ac:isMouseInGuiObject(E.element)then
-return E
+return math.floor(E.scrollHolder.Size.Y.Offset/E:calculateLabelSize())end
+
+
+m.calculateLabelSize=function(E)
+return E.configs.padding+E.configs.labelSize end
+
+
+m.getElementMouseIn=function(E)
+for F,G in E.visibleCommands do
+if ac:isMouseInGuiObject(G.element)then
+return G
 end
 end end
 
 
-k.horizontalScroll=function(C, D)
-for E,F in C.visibleCommands do
-local G=F.element
+m.horizontalScroll=function(E, F)
+for G,H in E.visibleCommands do
+local I=H.element
 
-G.Position=UDim2.fromOffset(
-math.min(G.Position.X.Offset+D,0),
-G.Position.Y.Offset
+I.Position=UDim2.fromOffset(
+math.min(I.Position.X.Offset+F,0),
+I.Position.Y.Offset
 )
 end end
 
@@ -23693,233 +24656,234 @@ end end
 
 
 
-k.showHoverDescription=function(C, D)
-local E=C.inputComment
-local F=C.hoverText~=nil and E.Text==C.hoverText
+m.showHoverDescription=function(E, F)
+local G=E.inputComment
+local H=E.hoverText~=nil and G.Text==E.hoverText
 
-if not F then
-if E.Text~=""then
-C.hoverText=nil
+if not H then
+if G.Text~=""then
+E.hoverText=nil
 return false
 end
 
-C.savedComment=E.Text
+E.savedComment=G.Text
 end
 
-C.hoverText=af.colorFromName(D,"comment")
-E.Text=C.hoverText
-E.Visible=true
+E.hoverText=af.colorFromName(F,"comment")
+G.Text=E.hoverText
+G.Visible=true
 return true end
 
 
-k.clearHoverDescription=function(C)
-if C.hoverText==nil then return end
+m.clearHoverDescription=function(E)
+if E.hoverText==nil then return end
 
-local D=C.inputComment
+local F=E.inputComment
 
 
-if D.Text==C.hoverText then
-D.Text=C.savedComment or""
-D.Visible=#D.Text>0
+if F.Text==E.hoverText then
+F.Text=E.savedComment or""
+F.Visible=#F.Text>0
 end
 
-C.hoverText=nil
-C.savedComment=nil end
+E.hoverText=nil
+E.savedComment=nil end
 
 
-k.updateHoverDescription=function(C)
-local D
+m.updateHoverDescription=function(E)
+local F
 
-if C.interactive and ac:isMouseInGuiObject(C.scrollContainer)then
-D=C:getElementMouseIn()
+if E.interactive and ac:isMouseInGuiObject(E.scrollContainer)then
+F=E:getElementMouseIn()
 end
 
-local E=D and D.description
-if not E then
-C.hoveredCommand=nil
-C:clearHoverDescription()
+local G=F and F.description
+if not G then
+E.hoveredCommand=nil
+E:clearHoverDescription()
 return
 end
 
-if D==C.hoveredCommand then return end
+if F==E.hoveredCommand then return end
 
 
-if C:showHoverDescription(E)then
-C.hoveredCommand=D
+if E:showHoverDescription(G)then
+E.hoveredCommand=F
 end end
 
 
-k.startedHoldingContainer=function(C, D)
-if not C.interactive then return end
-if not ah.isPressingInput(D)then return end
-if C.scrollBar:isScrollBarDisabled()then return end
+m.startedHoldingContainer=function(E, F)
+if not E.interactive then return end
+if not ah.isPressingInput(F)then return end
+if E.scrollBar:isScrollBarDisabled()then return end
 
-C.scrollAxis=nil
-C.scrollBar:disableScroll()
+E.scrollAxis=nil
+E.scrollBar:disableScroll()
 
-local E=ac:getMouse()
-local F=C:calculateLabelSize()
-local G=C:getElementMouseIn()
-local H=tick()
+local G=ac:getMouse()
+local H=E:calculateLabelSize()
+local I=E:getElementMouseIn()
+local J=tick()
 
-if G and G.description then
-G.isHolding=true
+if I and I.description then
+I.isHolding=true
 
-local I=C.parser.colorFromName(G.description,"comment")
+local K=E.parser.colorFromName(I.description,"comment")
 
-G.originalText=C:getCommandText(G)
-C:setCommandText(G,I)
+I.originalText=E:getCommandText(I)
+E:setCommandText(I,K)
 end
 
-local I=E.Y
-local J=E.X
+local K=G.Y
+local L=G.X
 
 
 
-local K=E.Y
-local L=C.scrollBar.index<=0
-local M=0
-local N=false
+local M=G.Y
+local N=E.scrollBar.index<=0
+local O=0
+local P=false
 
-local O local P=function()
-
-
-C.scrollBar:enableScroll()
+local Q local R=function()
 
 
-if L and C.scrollAxis=="y"and M>=w and C.onSwipeDown then
-N=true
-C.onSwipeDown(M)
+E.scrollBar:enableScroll()
+
+
+if N and E.scrollAxis=="y"and O>=y and E.onSwipeDown then
+P=true
+E.onSwipeDown(O)
 end
 
-if G then
-G.isHolding=nil
+if I then
+I.isHolding=nil
 
-if G.originalText then
-C:setCommandText(G,G.originalText)
-G.originalText=nil
+if I.originalText then
+E:setCommandText(I,I.originalText)
+I.originalText=nil
 end
 
-if(tick()-H)<=0.15 and not N then
-C.commandClickedSignal:Fire(G)
+if(tick()-J)<=0.15 and not P then
+E.commandClickedSignal:Fire(I)
 end
 end
 
-if O then O:Disconnect()end end
+if Q then Q:Disconnect()end end
 
 
-ah.onReleaseEvent(P)
+ah.onReleaseEvent(R)
 
-O=ah.onMouseEvent(function(Q)
+Q=ah.onMouseEvent(function(S)
 
-if not C.interactive then return end
-M=E.Y-K
+if not E.interactive then return end
+O=G.Y-M
 
-local R=E.X-J
-local S=E.Y-I
+local T=G.X-L
+local V=G.Y-K
 
-if not C.scrollAxis then
-if math.abs(R)>4 or math.abs(S)>4 then
-C.scrollAxis=math.abs(R)>math.abs(S)and"x"or"y"
+if not E.scrollAxis then
+if math.abs(T)>4 or math.abs(V)>4 then
+E.scrollAxis=math.abs(T)>math.abs(V)and"x"or"y"
 end
 return
 end
 
-if C.scrollAxis=="x"then
-local T=y(R/3)
-if math.floor(T)~=0 then
-C:horizontalScroll(T)
-J=E.X
+if E.scrollAxis=="x"then
+local W=A(T/3)
+if math.floor(W)~=0 then
+E:horizontalScroll(W)
+L=G.X
 end
 else
-local T=y(S/F)
-if math.floor(T)~=0 then
-C.scrollBar:scrollTo(C.scrollBar.index-T)
-I=E.Y
+local W=A(V/H)
+if math.floor(W)~=0 then
+E.scrollBar:scrollTo(E.scrollBar.index-W)
+K=G.Y
 end
 end
 end)end
 
 
-k.update=function(C)
-C:syncCommandsData()
-C.scrollBar:setVisibleSpace(C:calculateVisibleSpace())
-C.scrollBar:setTotalSpace(C:calculateTotalSpace())
-C:updateElements()end
+m.update=function(E)
+E:syncCommandsData()
+E.scrollBar:setVisibleSpace(E:calculateVisibleSpace())
+E.scrollBar:setTotalSpace(E:calculateTotalSpace())
+E:updateElements()end
 
 
-k.enable=function(C)
-if C.isEnabled then return end
-local D=C.scrollContainer
-C.isEnabled=true
+m.enable=function(E)
+if E.isEnabled then return end
+local F=E.scrollContainer
+E.isEnabled=true
 
-C.commandsFolder.Parent=D
-C.searchBox.Parent=C.screenGui
-C.searchBoxHolder.Parent=C.scrollHolder
-C.sendButton.Parent=C.scrollHolder
-C.commandInfo.Parent=C.scrollHolder
+E.commandsFolder.Parent=F
+E.searchBox.Parent=E.screenGui
+E.searchBoxHolder.Parent=E.scrollHolder
+E.sendButton.Parent=E.scrollHolder
+E.commandInfo.Parent=E.scrollHolder
 
-C.scrollConnection=C.scrolledSignal:Connect(function()
-C:updateElements()
+E.scrollConnection=E.scrolledSignal:Connect(function()
+E:updateElements()
 end)
 
-C.containerConnection=D.InputBegan:Connect(function(E)
-C:startedHoldingContainer(E)
+E.containerConnection=F.InputBegan:Connect(function(G)
+E:startedHoldingContainer(G)
 end)
 
-C:update()
-C:updateSearchBoxPosition()
+E:update()
+E:updateSearchBoxPosition()
 
 
-C.searchBoxConnection=aa:Connect(g.RenderStepped,function()
-C:updateSearchBoxPosition()
+E.searchBoxConnection=aa:Connect(i.RenderStepped,function()
+E:updateSearchBoxPosition()
 end)
 
 
-if not e then
-C.hoverConnection=aa:Connect(g.RenderStepped,function()
-C:updateHoverDescription()
+if not f then
+E.hoverConnection=aa:Connect(i.RenderStepped,function()
+E:updateHoverDescription()
 end)
 end end
 
 
-k.disable=function(C)
-if not C.isEnabled then return end
-C.isEnabled=false
+m.disable=function(E)
+if not E.isEnabled then return end
+E.isEnabled=false
 
-C.commandsFolder.Parent=nil
-C.searchBox.Parent=nil
-C.searchBoxHolder.Parent=nil
-C.sendButton.Parent=nil
-C.commandInfo.Parent=nil
+E.commandsFolder.Parent=nil
+E.searchBox.Parent=nil
+E.searchBoxHolder.Parent=nil
+E.sendButton.Parent=nil
+E.commandInfo.Parent=nil
 
-aa:disconnect(C.containerConnection)
-aa:disconnect(C.markerConnection)
-aa:disconnect(C.scrollConnection)
-aa:disconnect(C.searchBoxConnection)
-aa:disconnect(C.hoverConnection)
+aa:disconnect(E.containerConnection)
+aa:disconnect(E.markerConnection)
+aa:disconnect(E.scrollConnection)
+aa:disconnect(E.searchBoxConnection)
+aa:disconnect(E.hoverConnection)
 
-C.hoveredCommand=nil
-C:clearHoverDescription()end
-
-
-k.new=function(C)local D=function(
-D)
-return assert(C.configs[D],`missing config.configs['{D}']`)end
+E.hoveredCommand=nil
+E:clearHoverDescription()end
 
 
-local E=setmetatable({
-scrollContainer=C.scrollContainer,
-scrolledSignal=C.scrolledSignal,
-scrollHolder=C.scrollHolder,
-scrollBar=C.scrollBar,
-screenGui=C.screenGui,
+m.new=function(E)local F=function(
+F)
+return assert(E.configs[F],`missing config.configs['{F}']`)end
+
+
+local G=setmetatable({
+scrollContainer=E.scrollContainer,
+scrolledSignal=E.scrolledSignal,
+scrollHolder=E.scrollHolder,
+scrollBar=E.scrollBar,
+screenGui=E.screenGui,
 
 configs={
-placeholderText=D("placeholderText"),
-padding=D("padding"),
-labelSize=D("labelSize"),
-textSize=D("textSize")
+placeholderText=F("placeholderText"),
+padding=F("padding"),
+labelSize=F("labelSize"),
+rowChars=F("rowChars"),
+textSize=F("textSize")
 },
 
 commandClickedSignal=ak.new(),
@@ -23945,19 +24909,16 @@ historyText="",
 lastText="",
 invalidSentText=nil,
 scrollToken=0,
-},k)
+},m)
 
-E.parser=af.new(E.commandInput,function(F,G)
-return E:setComment(F,G)
+G.parser=af.new(G.commandInput,function(H,I)
+return G:setComment(H,I)
 end)
 
-return E end
+return G end
 
 
-return k end a.dx=function()local ab=a.cache.dx if not ab then ab={c=aa()}a.cache.dx=ab end return ab.c end end do local aa=function()
-
-
-
+return m end a.dD=function()local ab=a.cache.dD if not ab then ab={c=aa()}a.cache.dD=ab end return ab.c end end do local aa=function()
 
 
 
@@ -23968,7 +24929,10 @@ return k end a.dx=function()local ab=a.cache.dx if not ab then ab={c=aa()}a.cach
 
 
 
-local aa=a.du()
+
+
+
+local aa=a.dz()
 local ab=a.f()
 local ac=a.v()
 
@@ -24148,8 +25112,8 @@ am.startPos.Y.Offset+(d.Y/e)
 )
 
 if am.filters[b]~=nil then
-local g=am.filters[b](f,e)
-f=g or f
+local h=am.filters[b](f,e)
+f=h or f
 end
 
 b.Position=b.Position:Lerp(f,ae)
@@ -24217,10 +25181,81 @@ dragEnded=ac.new(),
 },ai)end
 
 
-return ai end a.dy=function()local ab=a.cache.dy if not ab then ab={c=aa()}a.cache.dy=ab end return ab.c end end do local aa=function()
+return ai end a.dE=function()local ab=a.cache.dE if not ab then ab={c=aa()}a.cache.dE=ab end return ab.c end end do local aa=function()
 
-local aa=a.c6().uiScale
-return a.dy().new(aa)end a.dz=function()local ab=a.cache.dz if not ab then ab={c=aa()}a.cache.dz=ab end return ab.c end end do local aa=function()
+local aa=a.c2().uiScale
+return a.dE().new(aa)end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cache.dF=ab end return ab.c end end do local aa=function()
+
+
+
+
+
+local aa=a.c2()
+local ab=a.c3()
+
+local ac={}
+
+
+
+ac.axis=function(ad, ae, af, ag, ah)
+if ah then
+ad=math.min(ad,math.floor(af-2*ag))
+end
+
+local ai=af-ad
+if ae==nil or ai<2*ag then
+
+return math.max(math.floor(ai/2),0),ad
+end
+
+return math.clamp(ae,ag,math.floor(ai-ag)),ad end
+
+
+
+
+ac.place=function(ad, ae)
+local af=ad:FindFirstAncestorWhichIsA("ScreenGui")
+if not af then
+return UDim2.fromOffset(ae.x or 0,ae.y or 0)
+end
+
+local ag=math.max(aa:getScale(),0.01)
+local ah=af.AbsoluteSize/ag
+local ai=ab.openMargin/ag
+
+local aj=ae.height~=nil
+local ak,al=ac.axis(ae.width,ae.x,ah.X,ai,true)
+local am,b=ac.axis(ae.height or ad.AbsoluteSize.Y/ag,ae.y,ah.Y,ai,aj)
+
+ad.Size=UDim2.fromOffset(al,if aj then b else 0)
+
+return UDim2.fromOffset(ak,am)end
+
+
+return ac end a.dG=function()local ab=a.cache.dG if not ab then ab={c=aa()}a.cache.dG=ab end return ab.c end end do local aa=function()
+
+
+
+
+
+
+local aa=a.c1()
+local ab=a.c0()
+local ac=a.c3()
+
+return function(ad,ae)
+local af=aa.new("Frame",ad,ae)
+af.Active=true
+af.BorderSizePixel=0
+
+aa.new("UICorner",af,{
+CornerRadius=UDim.new(0,ac.radius),
+})
+ab:addObject(af,{BackgroundColor3="Colors.Background"})
+
+return af
+end end a.dH=function()local ab=a.cache.dH if not ab then ab={c=aa()}a.cache.dH=ab end return ab.c end end do local aa=function()
+
 local aa=a.aV()
 
 local ab={a=
@@ -24278,7 +25313,7 @@ supportsInterpolatedStrings=true,
 supportsTypeAnnotations=true,
 supportsCompounds=true,
 supportsIfElseInLine=true,
-}end a.dA=function()local ab=a.cache.dA if not ab then ab={c=aa()}a.cache.dA=ab end return ab.c end end do local aa=function()
+}end a.dI=function()local ab=a.cache.dI if not ab then ab={c=aa()}a.cache.dI=ab end return ab.c end end do local aa=function()
 
 
 
@@ -24289,8 +25324,8 @@ supportsIfElseInLine=true,
 
 
 
-local aa=a.dA()
-local ab=a.c8().args
+local aa=a.dI()
+local ab=a.dd().args
 local ac=a.aV()
 
 local ad=ac.lookupify({
@@ -24411,95 +25446,95 @@ c)
 local d={}
 local e=#c
 
-local f={}local g=function(
+local f={}local h=function(
 
-g, h)
-table.insert(d,{kind=g,text=h})end local h=function(
+h, i)
+table.insert(d,{kind=h,text=i})end local i=function(
 
 
 
-h)
-local i=h
-while i<=e do
-local j=string.sub(c,i,i)
-if j=="\\"then
-i=i+2
-elseif j=="`"or j=="{"then
+i)
+local j=i
+while j<=e do
+local k=string.sub(c,j,j)
+if k=="\\"then
+j=j+2
+elseif k=="`"or k=="{"then
 break
 else
-i=i+1
+j=j+1
 end
 end
 
-local j=math.min(i,e+1)
-if j>h then
-g("string",string.sub(c,h,j-1))
+local k=math.min(j,e+1)
+if k>i then
+h("string",string.sub(c,i,k-1))
 end
 
-if i>e then
+if j>e then
 return e+1
 end
 
-if string.sub(c,i,i)=="`"then
-g("string","`")
+if string.sub(c,j,j)=="`"then
+h("string","`")
 else
-g("symbol","{")
+h("symbol","{")
 table.insert(f,0)
 end
 
-return i+1 end
+return j+1 end
 
 
-local i=1
-while i<=e do
-local j=string.sub(c,i,i)
+local j=1
+while j<=e do
+local k=string.sub(c,j,j)
 
-if string.match(j,"%s")then
-local k=string.match(c,"^%s+",i)
-g("space",k)
-i=i+#k
-elseif string.sub(c,i,i+1)=="--"then
+if string.match(k,"%s")then
+local l=string.match(c,"^%s+",j)
+h("space",l)
+j=j+#l
+elseif string.sub(c,j,j+1)=="--"then
 
-local k=ak(c,i+2)or string.find(c,"\n",i,true)or e+1
-g("comment",string.sub(c,i,k-1))
-i=k
-elseif j=='"'or j=="'"then
-local k=al(c,i)
-g("string",string.sub(c,i,k-1))
-i=k
-elseif j=="["and ak(c,i)then
-local k=ak(c,i)
-g("string",string.sub(c,i,k-1))
-i=k
-elseif j=="`"then
-g("string","`")
-i=h(i+1)
-elseif j=="{"and#f>0 then do local k=
-#f f[k]=f[k]+1 end
-g("symbol","{")
-i=i+1
-elseif j=="}"and#f>0 then
+local l=ak(c,j+2)or string.find(c,"\n",j,true)or e+1
+h("comment",string.sub(c,j,l-1))
+j=l
+elseif k=='"'or k=="'"then
+local l=al(c,j)
+h("string",string.sub(c,j,l-1))
+j=l
+elseif k=="["and ak(c,j)then
+local l=ak(c,j)
+h("string",string.sub(c,j,l-1))
+j=l
+elseif k=="`"then
+h("string","`")
+j=i(j+1)
+elseif k=="{"and#f>0 then do local l=
+#f f[l]=f[l]+1 end
+h("symbol","{")
+j=j+1
+elseif k=="}"and#f>0 then
 if f[#f]==0 then
 table.remove(f)
-g("symbol","}")
-i=h(i+1)
-else do local k=
-#f f[k]=f[k]-1 end
-g("symbol","}")
-i=i+1
+h("symbol","}")
+j=i(j+1)
+else do local l=
+#f f[l]=f[l]-1 end
+h("symbol","}")
+j=j+1
 end
-elseif string.match(j,"[%a_]")then
-local k=string.match(c,"^[%a_][%w_]*",i)
-g("name",k)
-i=i+#k
-elseif am(c,i)then
-local k=am(c,i)
-g("number",k)
-i=i+#k
+elseif string.match(k,"[%a_]")then
+local l=string.match(c,"^[%a_][%w_]*",j)
+h("name",l)
+j=j+#l
+elseif am(c,j)then
+local l=am(c,j)
+h("number",l)
+j=j+#l
 else
-local k=b(c,i)or j
-g(if ag[j]then"symbol"else"other",k)
-i=i+#k
+local l=b(c,j)or k
+h(if ag[k]then"symbol"else"other",l)
+j=j+#l
 end
 end
 
@@ -24508,37 +25543,37 @@ return d end local d=function(
 
 
 d, e, f)
-local g=e+f
-while d[g]and d[g].kind=="space"do
-g=g+f
+local h=e+f
+while d[h]and d[h].kind=="space"do
+h=h+f
 end
-return d[g]end local e=function(
+return d[h]end local e=function(
 
 
 
-e, f, g)
-if ae[g]then
+e, f, h)
+if ae[h]then
 return ab.boolean
 end
-if ad[g]or af[g]then
+if ad[h]or af[h]then
 return ab.others
 end
 
-local h=d(e,f,-1)
-local i=d(e,f,1)
-local j=if h then h.text else nil
+local i=d(e,f,-1)
+local j=d(e,f,1)
 local k=if i then i.text else nil
+local l=if j then j.text else nil
 
-if j=="function"then
+if k=="function"then
 return ab.func
 end
-if j=="."then
-return if k=="("then ab.func else ab.field
+if k=="."then
+return if l=="("then ab.func else ab.field
 end
-if k=="("then
+if l=="("then
 return ab.func
 end
-if j=="{"and k=="="then
+if k=="{"and l=="="then
 return ab.field
 end
 
@@ -24546,50 +25581,50 @@ end
 return nil end local f=function(
 
 
-f, g, h)
-if h.kind=="name"then
-return e(f,g,h.text)
+f, h, i)
+if i.kind=="name"then
+return e(f,h,i.text)
 end
-return ai[h.kind]end
+return ai[i.kind]end
 
 
-aj.apply=function(g, h)
-local i=c(tostring(h))
+aj.apply=function(h, i)
+local j=c(tostring(i))
 
-
-local j={}
-for k,l in i do
-local m=f(i,k,l)
-local n=j[#j]
-
-if n and n.color==m then
-table.insert(n.texts,l.text)
-else
-table.insert(j,{color=m,texts={l.text}})
-end
-end
 
 local k={}
 for l,m in j do
-local n=ac.escapeRichText(table.concat(m.texts))
-table.insert(k,if m.color then ac.colorFromRGB(n,m.color)else n)
+local n=f(j,l,m)
+local o=k[#k]
+
+if o and o.color==n then
+table.insert(o.texts,m.text)
+else
+table.insert(k,{color=n,texts={m.text}})
+end
 end
 
-return table.concat(k)end
+local l={}
+for m,n in k do
+local o=ac.escapeRichText(table.concat(n.texts))
+table.insert(l,if n.color then ac.colorFromRGB(o,n.color)else o)
+end
+
+return table.concat(l)end
 
 
 aj.new=function()
 return setmetatable({},aj)end
 
 
-return aj end a.dB=function()local ab=a.cache.dB if not ab then ab={c=aa()}a.cache.dB=ab end return ab.c end end do local aa=function()
+return aj end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cache.dJ=ab end return ab.c end end do local aa=function()
 
 
 
 
 
 
-local aa=a.dB()
+local aa=a.dJ()
 local ab=a.j()
 local ac=a.cI()local ad=function(
 ad)
@@ -24671,12 +25706,12 @@ return{
 {"text","The full set of types for the plugin API, in Luau. Copy it to check your plugin files with a Luau type checker, so they use the same names and fields as the API."},
 {"file","plugins/types.luau"},
 },
-}end a.dC=function()local ab=a.cache.dC if not ab then ab={c=aa()}a.cache.dC=ab end return ab.c end end do local aa=function()
+}end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cache.dK=ab end return ab.c end end do local aa=function()
 
 local aa=a.aV().colorFromRGB
-local ab=a.c8().commands
+local ab=a.dd().commands
 
-local ac=a.c9()local ad=function(
+local ac=a.de()local ad=function(
 
 ad)
 return ac:apply(ad)end
@@ -24708,7 +25743,7 @@ cases={
 sections={
 {
 {"title","Commands Colors"},
-{"text",`{aa("COMMAND_UNDEFINED",ab.undefined)} -> This command don't work (BETA)`},
+{"text",`{aa("COMMAND_UNDEFINED",ab.undefined)} -> This command doesn't work yet (BETA)`},
 {"text",`{aa("CLIENT",ab.client)} -> Only works on client`},
 {"text",`{aa("DEPRECATED",ab.deprecated)} -> This command is deprecated`}
 },
@@ -24779,7 +25814,7 @@ sections={
 
 ae.pages={
 {id="types",title="Types",sections=ae.sections},
-{id="plugins",title="Plugins",sections=a.dC(),paged=true},
+{id="plugins",title="Plugins",sections=a.dK(),paged=true},
 }
 
 ae.navigation={
@@ -24793,224 +25828,230 @@ loading="Loading...",
 failed="Could not load this code. Open this page again to retry.",
 }
 
-return ae end a.dD=function()local ab=a.cache.dD if not ab then ab={c=aa()}a.cache.dD=ab end return ab.c end end do local aa=function()
+return ae end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cache.dL=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.c0()
-local ab=a.c_()
-local ac=a.c5()
-local ad=a.dz()
-local ae=a.dv()
+local aa=a.c1()
+local ab=a.c0()
+local ac=a.c9()
+local ad=a.dF()
+local ae=a.dG()
+local af=a.dH()
+local ag=a.db()
+local ah=a.da()
+local ai=a.c3()
+local aj=a.dA()
 
-local af=a.c6()
-local ag=a.aL()
-local ah=a.a()
-local ai=a.cP()
-local aj=a.aG()
-local ak=a.f()
-local al=a.cS()
+local ak=a.c2()
+local al=a.aL()
+local am=a.a()
+local b=a.cQ()
+local c=a.aG()
+local d=a.f()
+local e=a.cT()
 
-local am=a.dD()
-local b=a.dB()
+local f=a.dL()
+local h=a.dJ()
 
-local c=ak.TweenService
+local i=d.TweenService
 
-local d=500
-local e=20
-local f=28
-local g=4
-
-
-local h=300
-local i=260
-local j=40
-local k=e+f+h
-
-local l=12
-local m=20
-local n=40
+local j=500
+local k=20
+local l=28
+local m=4
 
 
 
-local o=32
-local p=16
-local q=8
-local r=18
-local s=14
-local t=l+8
-local u=UDim2.new(0,0,0,0)
-local v=UDim2.new(0,0,0,j)
-local w=0.15
-local x=0.15
+local n=300
+local o=40
+local p=UDim2.new(1,0,1,-(k+l+ai.contentInset))
+local q=UDim2.new(1,0,1,-(k+l+o))
+local r=k+l+n
 
-local y=6
-local z=8
-local A=14
-local B=6
-local C="lucide-clipboard-copy"
-local D=1.5
-
-local E=0.5
-local F=0.25
-local G=0.25
-local H=0.2
-local I=0.12
-local J=0.3
-local K=0.15
-local L=0.1
-local M=36
-local N=Enum.EasingStyle.Quart
-local O=Enum.EasingDirection.Out
-
-local P=UDim.new(0.5,0)
-
-local Q=UDim2.new(0.5,-d/2,0,-500)
-local R=UDim2.new(0.5,-d/2,0.5,-k/2)
-
-local S={["&"]="&amp;",["<"]="&lt;",[">"]="&gt;"}
-
-local T=am.cases
-local V=am.pages
-local W=#V
-
-local X={}
-X.__index=X
+local s=12
+local t=20
+local u=40
 
 
 
-local Y=setmetatable({},{__mode="k"})local an=function(
+local v=32
+local w=16
+local x=8
+local y=18
+local z=14
+local A=s+8
+local B=UDim2.new(0,0,0,0)
+local C=UDim2.new(0,0,0,o)
+local D=0.15
+local E=0.15
 
-Z, _)
-local an=Y[Z]
-local ao=an and an[_]
-if ao==nil then
+local F=6
+local G=8
+local H=14
+local I=6
+local J="lucide-clipboard-copy"
+local K=1.5
+
+local L=0.5
+local M=0.25
+local N=0.25
+local O=0.2
+local P=0.12
+local Q=0.3
+local R=0.15
+local S=0.1
+local T=36
+local V=Enum.EasingStyle.Quart
+local W=Enum.EasingDirection.Out
+
+local X=UDim.new(0.5,0)
+
+local Y=UDim2.new(0.5,-j/2,0,-500)
+
+local Z={["&"]="&amp;",["<"]="&lt;",[">"]="&gt;"}
+
+local _=f.cases
+local an=f.pages
+local ao=#an
+
+local ap={}
+ap.__index=ap
+
+
+
+local aq=setmetatable({},{__mode="k"})local ar=function(
+
+ar, as)
+local at=aq[ar]
+local au=at and at[as]
+if au==nil then
 return
 end
 
-an[_]=nil
-ao:Cancel()end local ao=function(
+at[as]=nil
+au:Cancel()end local as=function(
 
 
 
 
-ao, Z, _, ap, aq)
-an(ao,Z)
+as, at, au, av, aw)
+ar(as,at)
 
-if _<=0 then
-for ar,as in ap do
-ao[ar]=as
+if au<=0 then
+for ax,ay in av do
+as[ax]=ay
 end
-if aq then
-aq()
+if aw then
+aw()
 end
 return
 end
 
-local ar=c:Create(ao,TweenInfo.new(_,N,O),ap)
-Y[ao]=Y[ao]or{}
-Y[ao][Z]=ar
+local ax=i:Create(as,TweenInfo.new(au,V,W),av)
+aq[as]=aq[as]or{}
+aq[as][at]=ax
 
-ar.Completed:Connect(function(as)
-local at=Y[ao]
-if at and at[Z]==ar then
-at[Z]=nil
+ax.Completed:Connect(function(ay)
+local az=aq[as]
+if az and az[at]==ax then
+az[at]=nil
 end
 
-if as==Enum.PlaybackState.Completed and aq then
-aq()
+if ay==Enum.PlaybackState.Completed and aw then
+aw()
 end
 end)
 
-ar:Play()end local ap=function(
+ax:Play()end local at=function(
 
 
 
-ap, aq, ar)
-local as,at={},{}
-for Z in aq do
-if string.sub(Z,-6)=="Color3"then
-table.insert(as,Z)
-at[Z]=ap[Z]
+at, au, av)
+local aw,ax={},{}
+for ay in au do
+if string.sub(ay,-6)=="Color3"then
+table.insert(aw,ay)
+ax[ay]=at[ay]
 end
 end
 
-ab:addObject(ap,aq)
+ab:addObject(at,au)
 
-local Z={}
-for _,au in as do
-Z[au]=ap[au]
-ap[au]=at[au]
+local ay={}
+for az,aA in aw do
+ay[aA]=at[aA]
+at[aA]=ax[aA]
 end
 
-ao(ap,"color",ar,Z)end local aq=function(
+as(at,"color",av,ay)end local au=function(
 
 
 
 
-aq, ar, as)
-for at,au in aq:GetDescendants()do
-if au.Name=="Code"and au:IsA("Frame")then
-ao(au,"fade",ar,{BackgroundTransparency=as})
+au, av, aw)
+for ax,ay in au:GetDescendants()do
+if ay.Name=="Code"and ay:IsA("Frame")then
+as(ay,"fade",av,{BackgroundTransparency=aw})
 
-local Z=au:FindFirstChild("Copy")
-if Z and Z:IsA("ImageButton")then
-ao(Z,"fade",ar,{ImageTransparency=as})
+local az=ay:FindFirstChild("Copy")
+if az and az:IsA("ImageButton")then
+as(az,"fade",av,{ImageTransparency=aw})
 end
 end
-end end local ar=function(
+end end local av=function(
 
 
 
-ar)
-local as={}
-for at,au in ar:GetDescendants()do
-if au.ClassName=="TextLabel"or au.ClassName=="TextButton"then
-table.insert(as,au)
+av)
+local aw={}
+for ax,ay in av:GetDescendants()do
+if ay.ClassName=="TextLabel"or ay.ClassName=="TextButton"then
+table.insert(aw,ay)
 end
 end
-return as end local as=function(
+return aw end local aw=function(
 
 
-as)
-return(as:gsub("[&<>]",S))end local at=function(
+aw)
+return(aw:gsub("[&<>]",Z))end local ax=function(
 
 
-at)
+ax)
 return aa.new("TextLabel","Header",{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,0),
-Text=at,
+Text=ax,
 TextSize=20,
 TextXAlignment=Enum.TextXAlignment.Left,
 ThemeTag={
 Font="Font.Bold",
 TextColor3="Colors.Text.Default",
 },
-})end local au=function(
+})end local ay=function(
 
 
-au, Z)
-return aa.new("TextLabel",Z and"Bold"or"Text",{
+ay, az)
+return aa.new("TextLabel",az and"Bold"or"Text",{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,0),
-Text=au,
+Text=ay,
 TextSize=14,
 TextWrapped=true,
 RichText=true,
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Top,
 ThemeTag={
-Font=Z and"Font.Bold"or"Font.Normal",
+Font=az and"Font.Bold"or"Font.Normal",
 TextColor3="Colors.Text.Default",
 },
-})end local av=function()
+})end local az=function()
 
 
 
-local Z=aa.new("Frame","Cases",{
+local az=aa.new("Frame","Cases",{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,0),
@@ -25020,16 +26061,16 @@ SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-for _,av in T do
-local aw,ax=av[1],av[2]
+for aA,aB in _ do
+local aC,aD=aB[1],aB[2]
 
-aa.new("TextLabel","Case",Z,{
+aa.new("TextLabel","Case",az,{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
-LayoutOrder=_,
+LayoutOrder=aA,
 RichText=true,
 Size=UDim2.new(1,0,0,0),
-Text=`<b>{as(aw)}</b> {as(ax)}`,
+Text=`<b>{aw(aC)}</b> {aw(aD)}`,
 TextSize=14,
 TextWrapped=true,
 TextXAlignment=Enum.TextXAlignment.Left,
@@ -25041,37 +26082,37 @@ TextColor3="Colors.Text.Default",
 })
 end
 
-return Z end local aw=function(
+return az end local aA=function(
 
 
 
-aw, ax)
-ao(aw,"text",0,{TextTransparency=1})
-aw.Text=ax
-ao(aw,"text",J,{TextTransparency=0})end local ax=function(
+aA, aB)
+as(aA,"text",0,{TextTransparency=1})
+aA.Text=aB
+as(aA,"text",Q,{TextTransparency=0})end local aB=function(
 
 
 
 
 
-ax, Z, _)
-local ay=if ax=="code"then Z else nil
-local az=false
+aB, aC, aD)
+local aE=if aB=="code"then aC else nil
+local aF=false
 
-local aA=aa.new("Frame","Code",{
+local aG=aa.new("Frame","Code",{
 AutomaticSize=Enum.AutomaticSize.Y,
 BorderSizePixel=0,
 Size=UDim2.new(1,0,0,0),
 ThemeTag={BackgroundColor3="Colors.Buttons.Default"},
-aa.new("UICorner",{CornerRadius=UDim.new(0,y)}),
+aa.new("UICorner",{CornerRadius=UDim.new(0,F)}),
 })
 
 
-local aB=aa.new("TextLabel","Source",aA,{
+local aH=aa.new("TextLabel","Source",aG,{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,0),
-Text=if ay then b:apply(ay)else am.labels.loading,
+Text=if aE then h:apply(aE)else f.labels.loading,
 TextSize=13,
 TextWrapped=true,
 RichText=true,
@@ -25082,70 +26123,70 @@ Font="Font.MonoSpace",
 TextColor3="Colors.Text.Default",
 },
 aa.new("UIPadding",{
-PaddingTop=UDim.new(0,z),
-PaddingBottom=UDim.new(0,z),
-PaddingLeft=UDim.new(0,z),
+PaddingTop=UDim.new(0,G),
+PaddingBottom=UDim.new(0,G),
+PaddingLeft=UDim.new(0,G),
 
-PaddingRight=UDim.new(0,A+B+z),
+PaddingRight=UDim.new(0,H+I+G),
 }),
 })
 
-local aC=aa.new("ImageButton","Copy",aA,{
+local aI=aa.new("ImageButton","Copy",aG,{
 BackgroundTransparency=1,
-Position=UDim2.new(1,-(A+B),0,B),
-Size=UDim2.fromOffset(A,A),
+Position=UDim2.new(1,-(H+I),0,I),
+Size=UDim2.fromOffset(H,H),
 ThemeTag={ImageColor3="Colors.Icons"},
 })
-ac:loadImage(aC,C)
+ac:loadImage(aI,J)
 
-if not ah.setclipboard then
-aC.Visible=false
+if not am.setclipboard then
+aI.Visible=false
 end
 
-local aD
-ag:Connect(aC.Activated,function()
-if ay==nil or not ah.setclipboard then return end
+local aJ
+al:Connect(aI.Activated,function()
+if aE==nil or not am.setclipboard then return end
 
-ah.setclipboard(ay)
-ap(aC,{ImageColor3="Colors.Primary"},al:getScale(K))
+am.setclipboard(aE)
+at(aI,{ImageColor3="Colors.Primary"},e:getScale(R))
 
-local aE=tick()
-aD=aE
+local aK=tick()
+aJ=aK
 
-task.wait(D)
-if aD~=aE then return end
+task.wait(K)
+if aJ~=aK then return end
 
-ap(aC,{ImageColor3="Colors.Icons"},al:getScale(K))
+at(aI,{ImageColor3="Colors.Icons"},e:getScale(R))
 end)
 
-if ax=="file"then
-table.insert(_,function()
-if ay~=nil or az then return end
-az=true
+if aB=="file"then
+table.insert(aD,function()
+if aE~=nil or aF then return end
+aF=true
 
 task.spawn(function()
-local aE=ai.fetchReference(Z)
-az=false
+local aK=b.fetchReference(aC)
+aF=false
 
-if aE==nil then
-aB.Text=am.labels.failed
+if aK==nil then
+aH.Text=f.labels.failed
 return
 end
 
-ay=aE
-aw(aB,b:apply(aE))
+aE=aK
+aA(aH,h:apply(aK))
 end)
 end)
 end
 
-return aA end local ay=function(
+return aG end local aC=function(
 
 
-ay)
-local az=aa.new("TextButton","InviteButton",{
+aC)
+local aD=aa.new("TextButton","InviteButton",{
 BorderSizePixel=0,
 Size=UDim2.new(1,0,0,25),
-Text=`Copy Discord Invite Link ({ay})`,
+Text=`Copy Discord Invite Link ({aC})`,
 TextSize=16,
 ThemeTag={
 BackgroundColor3="Colors.Primary",
@@ -25154,51 +26195,51 @@ TextColor3="Colors.Text.Default",
 },
 })
 
-local aA=az.Text
-local aB
+local aE=aD.Text
+local aF
 
-ag:Connect(az.Activated,function()
-if ah.setclipboard then
-ah.setclipboard(ay)
-az.Text="Copied"
+al:Connect(aD.Activated,function()
+if am.setclipboard then
+am.setclipboard(aC)
+aD.Text="Copied"
 else
-az.Text="No Clipboard Function, type out the link"
+aD.Text="No Clipboard Function, type out the link"
 end
 
-local aC=tick()
-aB=aC
+local aG=tick()
+aF=aG
 
-task.wait(D)
-if aB~=aC then return end
+task.wait(K)
+if aF~=aG then return end
 
-az.Text=aA
+aD.Text=aE
 end)
 
-return az end local az=function(
+return aD end local aD=function(
 
 
 
-az, aA)
-local aB=az[1]
+aD, aE)
+local aF=aD[1]
 
-if aB=="title"then
-return at(az[2])
-elseif aB=="cases"then
-return av()
-elseif aB=="invite"then
-return ay(aj.links.discord)
-elseif aB=="code"or aB=="file"then
-return ax(aB,az[2],aA)
+if aF=="title"then
+return ax(aD[2])
+elseif aF=="cases"then
+return az()
+elseif aF=="invite"then
+return aC(c.links.discord)
+elseif aF=="code"or aF=="file"then
+return aB(aF,aD[2],aE)
 end
 
-return au(az[2],aB=="bold")end local aA=function(
+return ay(aD[2],aF=="bold")end local aE=function(
 
 
-aA, aB, aC, aD)
-local aE=aa.new("Frame","Section",{
+aE, aF, aG, aH)
+local aI=aa.new("Frame","Section",{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
-LayoutOrder=aA,
+LayoutOrder=aE,
 Size=UDim2.new(1,0,0,0),
 aa.new("UIPadding",{
 PaddingBottom=UDim.new(0,8),
@@ -25212,16 +26253,16 @@ SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-for Z,_ in aB do
-local aF=az(_,aD)
-aF.LayoutOrder=Z
-aF.Parent=aE
+for aJ,aK in aF do
+local aL=aD(aK,aH)
+aL.LayoutOrder=aJ
+aL.Parent=aI
 end
 
-if not aC then
-aa.new("Frame","Line",aE,{
+if not aG then
+aa.new("Frame","Line",aI,{
 BorderSizePixel=0,
-LayoutOrder=#aB+1,
+LayoutOrder=#aF+1,
 Size=UDim2.new(1,0,0,1),
 ThemeTag={
 BackgroundColor3="Colors.Stroke",
@@ -25229,269 +26270,262 @@ BackgroundColor3="Colors.Stroke",
 })
 end
 
-return aE end local aB=function(
+return aI end local aF=function(
 
 
 
-aB, aC, aD, aE, aF, Z)
-local _=aa.new("TextButton",aC,aB,{
+aF, aG, aH, aI, aJ, aK)
+local aL=aa.new("TextButton",aG,aF,{
 AutoButtonColor=false,
 AutomaticSize=Enum.AutomaticSize.X,
 BorderSizePixel=0,
-LayoutOrder=Z,
-Size=UDim2.new(0,0,0,o),
+LayoutOrder=aK,
+Size=UDim2.new(0,0,0,v),
 Text="",
 ThemeTag={BackgroundColor3="Colors.Tonal.Default"},
 aa.new("UICorner",{CornerRadius=UDim.new(0.5,0)}),
 aa.new("UIPadding",{
-PaddingLeft=UDim.new(0,p),
-PaddingRight=UDim.new(0,p),
+PaddingLeft=UDim.new(0,w),
+PaddingRight=UDim.new(0,w),
 }),
 aa.new("UIListLayout",{
 FillDirection=Enum.FillDirection.Horizontal,
-Padding=UDim.new(0,q),
+Padding=UDim.new(0,x),
 SortOrder=Enum.SortOrder.LayoutOrder,
 VerticalAlignment=Enum.VerticalAlignment.Center,
 }),
 })
 
-local aG=aa.new("ImageLabel","Icon",_,{
+local aM=aa.new("ImageLabel","Icon",aL,{
 BackgroundTransparency=1,
-LayoutOrder=if aF then 1 else 2,
-Size=UDim2.fromOffset(r,r),
+LayoutOrder=if aJ then 1 else 2,
+Size=UDim2.fromOffset(y,y),
 ThemeTag={ImageColor3="Colors.Tonal.Text"},
 })
-ac:loadImage(aG,aE)
+ac:loadImage(aM,aI)
 
-local aH=aa.new("TextLabel","Label",_,{
+local aN=aa.new("TextLabel","Label",aL,{
 AutomaticSize=Enum.AutomaticSize.X,
 BackgroundTransparency=1,
-LayoutOrder=if aF then 2 else 1,
+LayoutOrder=if aJ then 2 else 1,
 Size=UDim2.new(0,0,1,0),
-Text=aD,
-TextSize=s,
+Text=aH,
+TextSize=z,
 ThemeTag={
 Font="Font.Medium",
 TextColor3="Colors.Tonal.Text",
 },
 })
 
-return{button=_,label=aH,icon=aG,enabled=false}end local aC=function(
+return{button=aL,label=aN,icon=aM,enabled=false}end local aG=function(
 
 
 
-aC, aD, aE)
-local aF=if aD then"Colors.Tonal.Default"else"Colors.Tonal.Disabled"
-local aG=if aD then"Colors.Tonal.Text"else"Colors.Tonal.DisabledText"
+aG, aH, aI)
+local aJ=if aH then"Colors.Tonal.Default"else"Colors.Tonal.Disabled"
+local aK=if aH then"Colors.Tonal.Text"else"Colors.Tonal.DisabledText"
 
 
-if not aC.painted then
-aE=0
-aC.painted=true
+if not aG.painted then
+aI=0
+aG.painted=true
 end
 
-aC.enabled=aD
-ap(aC.button,{BackgroundColor3=aF},aE)
+aG.enabled=aH
+at(aG.button,{BackgroundColor3=aJ},aI)
 
-ap(aC.label,{Font="Font.Medium",TextColor3=aG},aE)
-ap(aC.icon,{ImageColor3=aG},aE)
-
-
-ao(aC.button,"transparency",aE,{BackgroundTransparency=0})end local aD=function(
+at(aG.label,{Font="Font.Medium",TextColor3=aK},aI)
+at(aG.icon,{ImageColor3=aK},aI)
 
 
-aD, aE)
-local aF=if aE and aD.enabled then x else 0
-ao(aD.button,"transparency",al:getScale(I),{BackgroundTransparency=aF})end local aE=function(
+as(aG.button,"transparency",aI,{BackgroundTransparency=0})end local aH=function(
+
+
+aH, aI)
+local aJ=if aI and aH.enabled then E else 0
+as(aH.button,"transparency",e:getScale(P),{BackgroundTransparency=aJ})end local aI=function(
 
 
 
-aE, aF, aG)
-ao(aE,"position",aG,{Position=UDim2.new((aF-1)/W,0,0,0)})end
+aI, aJ, aK)
+as(aI,"position",aK,{Position=UDim2.new((aJ-1)/ao,0,0,0)})end
 
 
-X.new=function()
+ap.new=function()
 return setmetatable({
 isOpen=false,
 pages={},
 onOpenChanged=nil,
-},X)end
+},ap)end
 
 
-X.setOpen=function(aF, aG)
-aF.isOpen=aG
+ap.setOpen=function(aJ, aK)
+aJ.isOpen=aK
 
-if aF.onOpenChanged then
-aF.onOpenChanged(aG)
+if aJ.onOpenChanged then
+aJ.onOpenChanged(aK)
 end end
 
 
-X.open=function(aF)
-aF:setOpen(true)
-aF.frame:TweenPosition(R,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,E,true)end
+ap.open=function(aJ)
+aJ:setOpen(true)
+local aK=ae.place(aJ.frame,{width=j,height=r})
+aJ.frame:TweenPosition(aK,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,L,true)end
 
 
-X.close=function(aF)
-aF:setOpen(false)
-aF.frame:TweenPosition(Q,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,E,true)end
+ap.close=function(aJ)
+aJ:setOpen(false)
+aJ.frame:TweenPosition(Y,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,L,true)end
 
 
-X.refreshScroll=function(aF)
-local aG=aF.activeEntry
-if not aG then return end
+ap.refreshScroll=function(aJ)
+local aK=aJ.activeEntry
+if not aK then return end
 
-local aH=math.max(af:getScale(),0.01)
-aF.scrollBar:setTotalSpace(math.ceil(aG.body.AbsoluteSize.Y/aH))
-aF.scrollBar:setVisibleSpace(math.ceil(aF.container.AbsoluteSize.Y/aH))
-aG.body.Position=UDim2.fromOffset(0,-aF.scrollBar.index)end
+local aL=math.max(ak:getScale(),0.01)
+aJ.scrollBar:setTotalSpace(math.ceil(aK.body.AbsoluteSize.Y/aL))
+aJ.scrollBar:setVisibleSpace(math.ceil(aJ.container.AbsoluteSize.Y/aL))
+aK.body.Position=UDim2.fromOffset(0,-aJ.scrollBar.index)end
 
 
-X.loadEntry=function(aF, aG)
-for aH,Z in aG.loaders do
-Z()
+ap.loadEntry=function(aJ, aK)
+for aL,aM in aK.loaders do
+aM()
 end end
 
 
-X.updateNavigation=function(aF, aG, aH)
-local Z=if aH then al:getScale(H)else 0
+ap.updateNavigation=function(aJ, aK, aL)
+local aM=if aL then e:getScale(O)else 0
 
-aC(aF.nav.back,aG.index>1,Z)
-aC(aF.nav.forward,aG.index<#aG.entries,Z)
-aF.counter.Text=`{aG.index} / {#aG.entries}`end
-
-
+aG(aJ.nav.back,aK.index>1,aM)
+aG(aJ.nav.forward,aK.index<#aK.entries,aM)
+aJ.counter.Text=`{aK.index} / {#aK.entries}`end
 
 
-X.transitionTo=function(aF, aG, aH, Z)
-local _=aG.entries[aH]
-local aI=aF.activeEntry
-if _==nil or _==aI then return end
 
-local aJ=if Z==0 or aI==nil then 0 else al:getScale(F)
 
-aF.activeEntry=_
-aG.index=aH
-_.leaving=nil
+ap.transitionTo=function(aJ, aK, aL, aM)
+local aN=aK.entries[aL]
+local aO=aJ.activeEntry
+if aN==nil or aN==aO then return end
 
-_.slide.Visible=true
-aF:loadEntry(_)
-if aG.paged then
-aF:updateNavigation(aG,aJ>0)
+local aP=if aM==0 or aO==nil then 0 else e:getScale(M)
+
+aJ.activeEntry=aN
+aK.index=aL
+aN.leaving=nil
+
+aN.slide.Visible=true
+aJ:loadEntry(aN)
+if aK.paged then
+aJ:updateNavigation(aK,aP>0)
 end
 
 
-ao(_.slide,"position",0,{Position=UDim2.new(0,Z*M,0,0)})
-ao(_.slide,"position",aJ,{Position=UDim2.new(0,0,0,0)})
-for aK,aL in ar(_.slide)do
-ao(aL,"text",0,{TextTransparency=1})
-ao(aL,"text",aJ,{TextTransparency=0})
+as(aN.slide,"position",0,{Position=UDim2.new(0,aM*T,0,0)})
+as(aN.slide,"position",aP,{Position=UDim2.new(0,0,0,0)})
+for aQ,aR in av(aN.slide)do
+as(aR,"text",0,{TextTransparency=1})
+as(aR,"text",aP,{TextTransparency=0})
 end
-aq(_.slide,0,1)
-aq(_.slide,aJ,0)
+au(aN.slide,0,1)
+au(aN.slide,aP,0)
 
 
 
-if aI then
-local aK={}
-aI.leaving=aK
+if aO then
+local aQ={}
+aO.leaving=aQ
 
-ao(aI.slide,"position",aJ,{Position=UDim2.new(0,-Z*M,0,0)},function()
-if aF.activeEntry~=aI then
-aI.slide.Visible=false
-end
-end)
-
-for aL,aM in ar(aI.slide)do
-ao(aM,"text",aJ,{TextTransparency=1})
-end
-aq(aI.slide,aJ,1)
-
-
-task.delay(aJ+L,function()
-if aI.leaving==aK and aF.activeEntry~=aI then
-aI.slide.Visible=false
+as(aO.slide,"position",aP,{Position=UDim2.new(0,-aM*T,0,0)},function()
+if aJ.activeEntry~=aO then
+aO.slide.Visible=false
 end
 end)
+
+for aR,aS in av(aO.slide)do
+as(aS,"text",aP,{TextTransparency=1})
+end
+au(aO.slide,aP,1)
+
+
+task.delay(aP+S,function()
+if aO.leaving==aQ and aJ.activeEntry~=aO then
+aO.slide.Visible=false
+end
+end)
 end
 
-aF.scrollBar:scrollTo(0)
-aF:refreshScroll()end
+aJ.scrollBar:scrollTo(0)
+aJ:refreshScroll()end
 
 
-X.turnPage=function(aF, aG)
-local aH=aF.activePage
-if not aH or not aH.paged then return end
+ap.turnPage=function(aJ, aK)
+local aL=aJ.activePage
+if not aL or not aL.paged then return end
 
-local aI=aH.index+aG
-if aI<1 or aI>#aH.entries then return end
+local aM=aL.index+aK
+if aM<1 or aM>#aL.entries then return end
 
-aF:transitionTo(aH,aI,aG)end
-
-
+aJ:transitionTo(aL,aM,aK)end
 
 
-X.setPaged=function(aF, aG, aH)
-local aI=if aH then 0 else al:getScale(G)
-local aJ=aF.navigation
 
-ao(aF.holder,"size",aI,{
-Size=UDim2.new(1,0,0,if aG then i else h),
+
+ap.setPaged=function(aJ, aK, aL)
+local aM=if aL then 0 else e:getScale(N)
+local aN=aJ.navigation
+
+as(aJ.holder,"size",aM,{
+Size=if aK then q else p,
 })
 
-if aG then
-an(aJ,"position")
-if aI>0 then
-aJ.Position=v
+if aK then
+ar(aN,"position")
+if aM>0 then
+aN.Position=C
 end
-aJ.Visible=true
-ao(aJ,"position",aI,{Position=u})
+aN.Visible=true
+as(aN,"position",aM,{Position=B})
 else
-ao(aJ,"position",aI,{Position=v},function()
-if not aF.activePage or not aF.activePage.paged then
-aJ.Visible=false
+as(aN,"position",aM,{Position=C},function()
+if not aJ.activePage or not aJ.activePage.paged then
+aN.Visible=false
 end
 end)
 end end
 
 
-X.selectPage=function(aF, aG)
-local aH=aF.pages[aG]
-if not aH then return false end
-if aF.activePage==aH then return true end
+ap.selectPage=function(aJ, aK)
+local aL=aJ.pages[aK]
+if not aL then return false end
+if aJ.activePage==aL then return true end
 
-local aI=aF.activePage
-local aJ=aI==nil
-local aK=if aJ then 0 elseif aH.order>aI.order then 1 else-1
+local aM=aJ.activePage
+local aN=aM==nil
+local aO=if aN then 0 elseif aL.order>aM.order then 1 else-1
 
-aF.activePage=aH
-aF.pageId=aG
+aJ.activePage=aL
+aJ.pageId=aK
 
-aE(aF.thumb,aH.order,if aJ then 0 else al:getScale(G))
-aF:setPaged(aH.paged,aJ)
-aF:transitionTo(aH,aH.index,aK)
+aI(aJ.thumb,aL.order,if aN then 0 else e:getScale(N))
+aJ:setPaged(aL.paged,aN)
+aJ:transitionTo(aL,aL.index,aO)
 return true end
 
 
-X.create=function(aF)
-local aG=aa.new("Frame","ReferenceFrame",{
-Active=true,
-BorderSizePixel=0,
-Position=Q,
-Size=UDim2.fromOffset(d,k),
-ThemeTag={
-BackgroundColor3="Colors.Background",
-},
+ap.create=function(aJ)
+local aK=af("ReferenceFrame",{
+Position=Y,
+Size=UDim2.fromOffset(j,r),
 })
 
-local aH=aa.new("Frame","TopBar",aG,{
-BorderSizePixel=0,
-Size=UDim2.new(1,0,0,e),
-ThemeTag={
-BackgroundColor3="Colors.Background",
-},
+local aL=aa.new("Frame","TopBar",aK,{
+BackgroundTransparency=1,
+Size=UDim2.new(1,0,0,k),
 })
 
-aa.new("TextLabel","Title",aH,{
+aa.new("TextLabel","Title",aL,{
 BackgroundTransparency=1,
 Size=UDim2.fromScale(1,1),
 Text="Reference",
@@ -25502,157 +26536,143 @@ TextColor3="Colors.Text.Default",
 },
 })
 
-local aI=aa.new("TextButton","Close",aH,{
+local aM=ag(aL,"Close","lucide-custom-x",{iconSize=ah.closeSize,inset=ah.closeInset})
+
+
+local aN=aa.new("Frame","Tabs",aK,{
 BackgroundTransparency=1,
-Position=UDim2.new(1,-e,0,0),
-Size=UDim2.fromOffset(e,e),
-Text="",
+Position=UDim2.fromOffset(0,k),
+Size=UDim2.new(1,0,0,l),
 })
 
-local aJ=aa.new("ImageLabel","Icon",aI,{
-BackgroundTransparency=1,
-Position=UDim2.fromOffset(5,5),
-Size=UDim2.fromOffset(10,10),
-ThemeTag={
-ImageColor3="Colors.Icons",
-},
-})
-
-
-local aK=aa.new("Frame","Tabs",aG,{
-BackgroundTransparency=1,
-Position=UDim2.fromOffset(0,e),
-Size=UDim2.new(1,0,0,f),
-})
-
-local aL=aa.new("Frame","Track",aK,{
+local aO=aa.new("Frame","Track",aN,{
 BorderSizePixel=0,
-Position=UDim2.fromOffset(g,g),
-Size=UDim2.new(1,-g*2,1,-g*2),
+Position=UDim2.fromOffset(m,m),
+Size=UDim2.new(1,-m*2,1,-m*2),
 ThemeTag={
 BackgroundColor3="Colors.Buttons.Default",
 },
-aa.new("UICorner",{CornerRadius=P}),
+aa.new("UICorner",{CornerRadius=X}),
 })
 
-local aM=aa.new("Frame","Thumb",aL,{
+local aP=aa.new("Frame","Thumb",aO,{
 BorderSizePixel=0,
-Size=UDim2.new(1/W,0,1,0),
+Size=UDim2.new(1/ao,0,1,0),
 ThemeTag={
 BackgroundColor3="Colors.Border.Holding",
 },
-aa.new("UICorner",{CornerRadius=P}),
+aa.new("UICorner",{CornerRadius=X}),
 })
-aF.thumb=aM
+aJ.thumb=aP
 
-local Z=ae.new({
+local aQ=aj.new({
 isHorizontal=false,
-barThickness=l,
-increment=m,
-wheelIncrement=n,
+barThickness=s,
+increment=t,
+wheelIncrement=u,
 })
 
-local _=Z:create()
-local aN=Z.container
+local aR=aQ:create()
+local aS=aQ.container
 
-local aO=aa.new("Frame","ScrollHolder",aG,{
+local aT=aa.new("Frame","ScrollHolder",aK,{
 Active=true,
 BackgroundTransparency=1,
-Position=UDim2.fromOffset(0,e+f),
-Size=UDim2.new(1,0,0,h),
+Position=UDim2.fromOffset(0,k+l),
+Size=p,
 
-_,
-aN,
+aR,
+aS,
 })
 
 
-local aP=aa.new("Frame","Footer",aG,{
+local aU=aa.new("Frame","Footer",aK,{
 BackgroundTransparency=1,
 ClipsDescendants=true,
-Position=UDim2.fromOffset(0,e+f+i),
-Size=UDim2.new(1,0,0,j),
+Position=UDim2.new(0,0,1,-o),
+Size=UDim2.new(1,0,0,o),
 })
 
 
-local aQ=aa.new("Frame","Navigation",aP,{
+local aV=aa.new("Frame","Navigation",aU,{
 BackgroundTransparency=1,
-Position=v,
+Position=C,
 Size=UDim2.new(1,0,1,0),
 Visible=false,
-aa.new("UIPadding",{PaddingRight=UDim.new(0,t)}),
+aa.new("UIPadding",{PaddingRight=UDim.new(0,A)}),
 aa.new("UIListLayout",{
 FillDirection=Enum.FillDirection.Horizontal,
 HorizontalAlignment=Enum.HorizontalAlignment.Right,
-Padding=UDim.new(0,q),
+Padding=UDim.new(0,x),
 SortOrder=Enum.SortOrder.LayoutOrder,
 VerticalAlignment=Enum.VerticalAlignment.Center,
 }),
 })
 
-local aR=aB(aQ,"Back",am.navigation.back,"lucide-arrow-left",true,1)
+local aW=aF(aV,"Back",f.navigation.back,"lucide-arrow-left",true,1)
 
-local aS=aa.new("TextLabel","Counter",aQ,{
+local aX=aa.new("TextLabel","Counter",aV,{
 AutomaticSize=Enum.AutomaticSize.X,
 BackgroundTransparency=1,
 LayoutOrder=2,
-Size=UDim2.new(0,0,0,o),
+Size=UDim2.new(0,0,0,v),
 Text="1 / 1",
-TextSize=s,
+TextSize=z,
 ThemeTag={
 Font="Font.Medium",
 TextColor3="Colors.Text.Dark",
 },
 })
 
-local aT=aB(aQ,"Next",am.navigation.next,"lucide-arrow-right",false,3)
+local aY=aF(aV,"Next",f.navigation.next,"lucide-arrow-right",false,3)
 
-for aU,aV in{aR,aT}do
-ag:Connect(aV.button.MouseEnter,function()
-aD(aV,true)
+for aZ,a_ in{aW,aY}do
+al:Connect(a_.button.MouseEnter,function()
+aH(a_,true)
 end)
-ag:Connect(aV.button.MouseLeave,function()
-aD(aV,false)
+al:Connect(a_.button.MouseLeave,function()
+aH(a_,false)
 end)
 end
 
-aF.scrollBar=Z
-aF.container=aN
-aF.holder=aO
-aF.footer=aP
-aF.navigation=aQ
-aF.counter=aS
-aF.nav={back=aR,forward=aT}local aU=function(
+aJ.scrollBar=aQ
+aJ.container=aS
+aJ.holder=aT
+aJ.footer=aU
+aJ.navigation=aV
+aJ.counter=aX
+aJ.nav={back=aW,forward=aY}local aZ=function(
 
 
 
-aU, aV, aW)
-local aX=aa.new("Frame","Slide",aN,{
+aZ, a_, a0)
+local a1=aa.new("Frame","Slide",aS,{
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,1,0),
 Visible=false,
 })
-aV.Parent=aX
+a_.Parent=a1
 
-local aY={slide=aX,body=aV,loaders=aW}
-table.insert(aU.entries,aY)
+local a2={slide=a1,body=a_,loaders=a0}
+table.insert(aZ.entries,a2)
 
-ag:Connect(aV:GetPropertyChangedSignal("AbsoluteSize"),function()
-if aF.activeEntry==aY then
-aF:refreshScroll()
+al:Connect(a_:GetPropertyChangedSignal("AbsoluteSize"),function()
+if aJ.activeEntry==a2 then
+aJ:refreshScroll()
 end
 end)end
 
 
 
 
-for aV,aW in V do
-local aX=aa.new("TextButton",aW.id,aL,{
+for a_,a0 in an do
+local a1=aa.new("TextButton",a0.id,aO,{
 AutoButtonColor=false,
 BackgroundTransparency=1,
 BorderSizePixel=0,
-Position=UDim2.new((aV-1)/W,0,0,0),
-Size=UDim2.new(1/W,0,1,0),
-Text=aW.title,
+Position=UDim2.new((a_-1)/ao,0,0,0),
+Size=UDim2.new(1/ao,0,1,0),
+Text=a0.title,
 TextSize=13,
 ThemeTag={
 Font="Font.Bold",
@@ -25660,89 +26680,88 @@ TextColor3="Colors.Text.Default",
 },
 })
 
-local aY=aW.paged==true
-local aZ={
-id=aW.id,
-order=aV,
-button=aX,
-paged=aY,
+local a2=a0.paged==true
+local a3={
+id=a0.id,
+order=a_,
+button=a1,
+paged=a2,
 entries={},
 index=1,
 }
 
-if aY then
-for a_,a0 in aW.sections do
-local a1={}
-aU(aZ,aA(a_,a0,true,a1),a1)
+if a2 then
+for a4,a5 in a0.sections do
+local a6={}
+aZ(a3,aE(a4,a5,true,a6),a6)
 end
 else
-local a_={}
-local a0=aa.new("Frame","Content",{
+local a4={}
+local a5=aa.new("Frame","Content",{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,0),
 aa.new("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder}),
 })
 
-for a1,a2 in aW.sections do
-local a3=aA(a1,a2,a1==#aW.sections,a_)
-a3.Parent=a0
+for a6,a7 in a0.sections do
+local a8=aE(a6,a7,a6==#a0.sections,a4)
+a8.Parent=a5
 end
 
-aU(aZ,a0,a_)
+aZ(a3,a5,a4)
 end
 
-aF.pages[aW.id]=aZ
+aJ.pages[a0.id]=a3
 
-ag:Connect(aX.Activated,function()
-aF:selectPage(aW.id)
+al:Connect(a1.Activated,function()
+aJ:selectPage(a0.id)
 end)
 end
 
-ag:Connect(aR.button.Activated,function()
-aF:turnPage(-1)
+al:Connect(aW.button.Activated,function()
+aJ:turnPage(-1)
 end)
-ag:Connect(aT.button.Activated,function()
-aF:turnPage(1)
-end)local aV=function(
+al:Connect(aY.button.Activated,function()
+aJ:turnPage(1)
+end)local a_=function(
 
 
-aV)
-if aF.activeEntry then
-aF.activeEntry.body.Position=UDim2.fromOffset(0,-aV)
+a_)
+if aJ.activeEntry then
+aJ.activeEntry.body.Position=UDim2.fromOffset(0,-a_)
 end end
 
 
-ag:Connect(Z.scrolledSignal,aV)
-ag:Connect(aN:GetPropertyChangedSignal("AbsoluteSize"),function()
-aF:refreshScroll()
+al:Connect(aQ.scrolledSignal,a_)
+al:Connect(aS:GetPropertyChangedSignal("AbsoluteSize"),function()
+aJ:refreshScroll()
 end)
 
-ag:Connect(aI.Activated,function()
-aF:close()
+al:Connect(aM.Activated,function()
+aJ:close()
 end)
 
-ad:addGuiObject(aG)
+ad:addGuiObject(aK)
 
-ad.dragStarted:Connect(function(aW)
-if aW~=aG then return end
-Z:disableScroll()
+ad.dragStarted:Connect(function(a0)
+if a0~=aK then return end
+aQ:disableScroll()
 end)
 
-ad.dragEnded:Connect(function(aW)
-if aW~=aG then return end
-Z:enableScroll()
+ad.dragEnded:Connect(function(a0)
+if a0~=aK then return end
+aQ:enableScroll()
 end)
 
-aF:selectPage(V[1].id)
+aJ:selectPage(an[1].id)
 
-aF.frame=aG
-aF.closeIcon=aJ
+aJ.frame=aK
 
-return aG end
+return aK end
 
 
-return X end a.dE=function()local ab=a.cache.dE if not ab then ab={c=aa()}a.cache.dE=ab end return ab.c end end do local aa=function()
+return ap end a.dM=function()local ab=a.cache.dM if not ab then ab={c=aa()}a.cache.dM=ab end return ab.c end end do local aa=function()
 
 
 
@@ -25751,8 +26770,6 @@ window={
 title="Server",
 width=250,
 topBarHeight=20,
-closeIconSize=15,
-closeInset=2,
 rowHeight=17,
 rowGap=0,
 textInset=5,
@@ -25791,16 +26808,15 @@ labels={
 playerId="player-id:  ",
 appearance="appearance: ",
 players="players:     ",
-maxPlayers="max-players: ",
 gameId="game-id:     ",
 placeId="place-id:    ",
 placeName="place-name:  ",
 },
 
 time={
-hour="Hour(s)",
-minute="Minute(s)",
-second="Second(s)",
+hour="h",
+minute="m",
+second="s",
 },
 
 messages={
@@ -25809,91 +26825,97 @@ unknownPlace="Unknown",
 alreadyEnabled="the info menu is already enabled",
 noClipboard="this executor doesn't support clipboard",
 },
-}end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cache.dF=ab end return ab.c end end do local aa=function()
+}end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cache.dN=ab end return ab.c end end do local aa=function()
 
 
-local aa=a.c0()
-local ab=a.c5()
-local ac=a.c_()
+local aa=a.c1()
+local ab=a.c0()
 
-local ad=a.dz()
-local ae=a.da()
+local ac=a.dF()
+local ad=a.dG()
+local ae=a.dH()
+local af=a.db()
+local ag=a.da()
+local ah=a.c3()
+local ai=a.df()
 
-local af=a.aV()
+local aj=a.aV()
 
-local ag=a.c6()
-local ah=a.aL()
-local ai=a.a()
-local aj=a.g()
-local ak=a.f()
-local al=a.b()
+local ak=a.c2()
+local al=a.aL()
+local am=a.a()
+local an=a.g()
+local ao=a.f()
+local ap=a.b()
 
-local am=a.dF()
-local an=a.c9()
+local aq=a.dN()
+local ar=a.de()
 
-local ao=UDim2.new(0.5,-am.window.width/2,0,am.window.shownY)
-local ap=UDim2.new(0.5,-am.window.width/2,0,am.window.hiddenY)
+local as=UDim2.new(0.5,-aq.window.width/2,0,aq.window.hiddenY)
 
-local aq={}local ar=function(
+local at={}local au=function(
 
-ar)
-return an:apply(ar)end local as=function(
-
-
-as, at)
-return`{af.escapeRichText(as)}{ar(at)}`end local at=function(
+au)
+return ar:apply(au)end local av=function(
 
 
-at)
-if at==nil then return false end
+av, aw)
+return`{aj.escapeRichText(av)}{au(aw)}`end local aw=function(
 
-if ai.setclipboard then
-ai.setclipboard(tostring(at))
+
+aw)
+if aw==nil then return false end
+
+if am.setclipboard then
+am.setclipboard(tostring(aw))
 return true
 end
 
-ae:notify(am.messages.noClipboard)
-return false end local au=function(
+ai:notify(aq.messages.noClipboard)
+return false end local ax=function(
 
 
-au)
-local av=am.time
-local aw=math.floor(au/3600)
-local ax=math.floor((au%3600)/60)
-local ay=math.floor(au%60)
 
-if aw>0 then
-return`{aw} {av.hour}, {ax} {av.minute}, {ay} {av.second}`
-elseif ax>0 then
-return`{ax} {av.minute}, {ay} {av.second}`
+ax)
+local ay=aq.time
+local az=math.floor(ax/3600)
+local aA=math.floor((ax%3600)/60)
+local aB=math.floor(ax%60)
+
+local aC=`{au(aB)}{ay.second}`
+if az>0 or aA>0 then
+aC=`{au(aA)}{ay.minute} {aC}`
+end
+if az>0 then
+aC=`{au(az)}{ay.hour} {aC}`
 end
 
-return`{ay} {av.second}`end local av=function()
+return aC end local ay=function()
 
 
 
-local av,aw=pcall(function()
-return ak.MarketplaceService:GetProductInfo(game.PlaceId)
+local ay,az=pcall(function()
+return ao.MarketplaceService:GetProductInfo(game.PlaceId)
 end)
 
-if av and aw then
-return aw.Name
+if ay and az then
+return az.Name
 end
 
-return am.messages.unknownPlace end local aw=function(
+return aq.messages.unknownPlace end local az=function(
 
 
-aw, ax)
-local ay=am.copyButton
+az, aA)
+local aB=aq.copyButton
 
-local az=aa.new("TextButton","Copy",aw,{
+local aC=aa.new("TextButton","Copy",az,{
 AnchorPoint=Vector2.new(1,0.5),
 AutoButtonColor=false,
 BorderSizePixel=0,
-Position=UDim2.new(1,-am.window.textInset,0.5,0),
-Size=UDim2.fromOffset(ay.width,ay.height),
-Text=ay.idleText,
-TextSize=am.textSizes.copyButton,
+Position=UDim2.new(1,-aq.window.textInset,0.5,0),
+Size=UDim2.fromOffset(aB.width,aB.height),
+Text=aB.idleText,
+TextSize=aq.textSizes.copyButton,
 ThemeTag={
 BackgroundColor3="Colors.Buttons.Default",
 Font="Font.MonoSpace",
@@ -25901,269 +26923,257 @@ TextColor3="Colors.Text.Default",
 },
 
 aa.new("UICorner",{
-CornerRadius=UDim.new(0,ay.cornerRadius),
+CornerRadius=UDim.new(0,aB.cornerRadius),
 }),
 })
 
-ah:Connect(az.MouseEnter,function()
-ac:updateObjectProperties(az,{
+al:Connect(aC.MouseEnter,function()
+ab:updateObjectProperties(aC,{
 BackgroundColor3="Colors.Buttons.Holding",
 })
 end)
 
-ah:Connect(az.MouseLeave,function()
-ac:updateObjectProperties(az,{
+al:Connect(aC.MouseLeave,function()
+ab:updateObjectProperties(aC,{
 BackgroundColor3="Colors.Buttons.Default",
 })
 end)
 
-ah:Connect(az.Activated,function()
-if not at(ax())then return end
+al:Connect(aC.Activated,function()
+if not aw(aA())then return end
 
-az.Text=ay.copiedText
-task.wait(ay.feedbackTime)
-az.Text=ay.idleText
+aC.Text=aB.copiedText
+task.wait(aB.feedbackTime)
+aC.Text=aB.idleText
 end)
 
-return az end local ax=function(
+return aC end local aA=function(
 
 
-ax, ay, az, aA)
-local aB=am.window
-local aC=aB.textInset
-local aD=0
+aA, aB, aC, aD)
+local aE=aq.window
+local aF=aE.textInset
+local aG=0
 
-if aA.getCopyValue then
-aD=am.copyButton.width+am.copyButton.gap
+if aD.getCopyValue then
+aG=aq.copyButton.width+aq.copyButton.gap
 end
 
-local aE=aa.new("Frame","Row",ax,{
+local aH=aa.new("Frame","Row",aA,{
 BackgroundColor3=Color3.new(1,1,1),
-BackgroundTransparency=(ay%2==1)and aB.stripeTransparency or 1,
+BackgroundTransparency=(aB%2==1)and aE.stripeTransparency or 1,
 BorderSizePixel=0,
-LayoutOrder=ay,
-Size=UDim2.new(1,0,0,aB.rowHeight),
+LayoutOrder=aB,
+Size=UDim2.new(1,0,0,aE.rowHeight),
 })
 
-local aF=aa.new("TextLabel",aA.name,aE,{
+local aI=aa.new("TextLabel",aD.name,aH,{
 BackgroundTransparency=1,
-Position=UDim2.fromOffset(aC,0),
+Position=UDim2.fromOffset(aF,0),
 RichText=true,
-Size=UDim2.new(1,-(aC*2+aD),1,0),
-Text=az,
-TextSize=aA.textSize,
+Size=UDim2.new(1,-(aF*2+aG),1,0),
+Text=aC,
+TextSize=aD.textSize,
 TextTruncate=Enum.TextTruncate.AtEnd,
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Center,
 ThemeTag={
 Font="Font.MonoSpace",
-TextColor3=aA.textColor,
+TextColor3=aD.textColor,
 },
 })
 
-if aA.getCopyValue then
-aw(aE,aA.getCopyValue)
+if aD.getCopyValue then
+az(aH,aD.getCopyValue)
 end
 
-return aF end local ay=function(
+return aI end local aB=function(
 
 
-ay, az, aA)
-return ax(ay,az,`<b>{af.escapeRichText(aA)}</b>`,{
+aB, aC, aD)
+return aA(aB,aC,`<b>{aj.escapeRichText(aD)}</b>`,{
 name="Section",
-textSize=am.textSizes.section,
+textSize=aq.textSizes.section,
 textColor="Colors.Text.Darker",
-})end local az=function(
+})end local aC=function(
 
 
-az, aA, aB, aC)
-return ax(az,aA,aB,{
+aC, aD, aE, aF)
+return aA(aC,aD,aE,{
 name="Value",
-textSize=am.textSizes.value,
+textSize=aq.textSizes.value,
 textColor="Colors.Text.Default",
-getCopyValue=aC,
-})end local aA=function()
+getCopyValue=aF,
+})end local aD=function()
 
 
 
-local aA=am.window
+local aD=aq.window
 
-local aB={
+local aE={
 labels={},
 placeName=nil,
 }
 
-local aC=aa.new("Frame","ServerInfo",{
-Active=true,
+local aF=ae("ServerInfo",{
 AutomaticSize=Enum.AutomaticSize.Y,
-BackgroundTransparency=1,
-Position=ap,
-Size=UDim2.fromOffset(aA.width,0),
+Position=as,
+Size=UDim2.fromOffset(aD.width,0),
 
 aa.new("UIListLayout",{
 SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-local aD=aa.new("Frame","TopBar",aC,{
-BorderSizePixel=0,
+local aG=aa.new("Frame","TopBar",aF,{
+BackgroundTransparency=1,
 LayoutOrder=1,
-Size=UDim2.new(1,0,0,aA.topBarHeight),
-ThemeTag={
-BackgroundColor3="Colors.Background",
-},
+Size=UDim2.new(1,0,0,aD.topBarHeight),
 })
 
-aa.new("TextLabel","Title",aD,{
+aa.new("TextLabel","Title",aG,{
 BackgroundTransparency=1,
 Size=UDim2.fromScale(1,1),
-Text=aA.title,
-TextSize=am.textSizes.title,
+Text=aD.title,
+TextSize=aq.textSizes.title,
 ThemeTag={
 Font="Font.Normal",
 TextColor3="Colors.Text.Default",
 },
 })
 
-local aE=aa.new("ImageButton","Exit",aD,{
-AnchorPoint=Vector2.new(1,0.5),
-BackgroundTransparency=1,
-Position=UDim2.new(1,-aA.closeInset,0.5,0),
-Size=UDim2.fromOffset(aA.closeIconSize,aA.closeIconSize),
-ThemeTag={
-ImageColor3="Colors.Icons",
-},
-})
+local aH=af(aG,"Exit","lucide-custom-x",{iconSize=ag.closeSize,inset=ag.closeInset})
 
-ab:loadImage(aE,"lucide-custom-x")
-
-ah:Connect(aE.Activated,function()
-aq:close()
+al:Connect(aH.Activated,function()
+at:close()
 end)
 
-local aF=aa.new("Frame","Body",aC,{
+local aI=aa.new("Frame","Body",aF,{
 Active=true,
 AutomaticSize=Enum.AutomaticSize.Y,
-BorderSizePixel=0,
+BackgroundTransparency=1,
 LayoutOrder=2,
 Size=UDim2.new(1,0,0,0),
-ThemeTag={
-BackgroundColor3="Colors.Background",
-},
 
 aa.new("UIPadding",{
-PaddingBottom=UDim.new(0,aA.verticalPadding),
-PaddingTop=UDim.new(0,aA.verticalPadding),
+PaddingBottom=UDim.new(0,ah.contentInset),
+PaddingTop=UDim.new(0,aD.verticalPadding),
 }),
 
 aa.new("UIListLayout",{
-Padding=UDim.new(0,aA.rowGap),
+Padding=UDim.new(0,aD.rowGap),
 SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-local aG=aB.labels
-local aH=am.labels
-local aI=am.messages.loading
+local aJ=aE.labels
+local aK=aq.labels
+local aL=aq.messages.loading
 
-local aJ=0 local aK=function()
+local aM=0 local aN=function()
 
-aJ=aJ+1
-return aJ end
+aM=aM+1
+return aM end
 
 
-ay(aF,aK(),am.headers.localPlayer)
+aB(aI,aN(),aq.headers.localPlayer)
 
-aG.playerId=az(aF,aK(),as(aH.playerId,aj.UserId),function()
-return aj.UserId
+aJ.playerId=aC(aI,aN(),av(aK.playerId,an.UserId),function()
+return an.UserId
 end)
 
-aG.appearance=az(aF,aK(),as(aH.appearance,aj.CharacterAppearanceId),function()
-return aj.CharacterAppearanceId
+aJ.appearance=aC(aI,aN(),av(aK.appearance,an.CharacterAppearanceId),function()
+return an.CharacterAppearanceId
 end)
 
-ay(aF,aK(),am.headers.runTime)
-aG.time=az(aF,aK(),ar(aI))
+aB(aI,aN(),aq.headers.runTime)
+aJ.time=aC(aI,aN(),au(aL))
 
-ay(aF,aK(),am.headers.statistics)
-aG.players=az(aF,aK(),as(aH.players,aI))
-aG.maxPlayers=az(aF,aK(),as(aH.maxPlayers,aI))
+aB(aI,aN(),aq.headers.statistics)
+aJ.players=aC(aI,aN(),av(aK.players,aL))
 
-aG.placeId=az(aF,aK(),as(aH.placeId,game.PlaceId),function()
+aJ.placeId=aC(aI,aN(),av(aK.placeId,game.PlaceId),function()
 return game.PlaceId
 end)
 
-aG.gameId=az(aF,aK(),as(aH.gameId,game.GameId),function()
+aJ.gameId=aC(aI,aN(),av(aK.gameId,game.GameId),function()
 return game.GameId
 end)
 
-aG.placeName=az(aF,aK(),as(aH.placeName,aI),function()
-return aB.placeName
+aJ.placeName=aC(aI,aN(),av(aK.placeName,aL),function()
+return aE.placeName
 end)
 
-ad:addGuiObject(aC)
+ac:addGuiObject(aF)
 
-aB.frame=aC
-return aB end local aB=function(
+aE.frame=aF
+return aE end local aE=function(
 
 
-aB)
-local aC=aB.labels
-local aD=am.labels
-local aE=ak.Players
+aE)
+local aF=aE.labels
+local aG=aq.labels
+local aH=ao.Players
 
-while aq.window==aB do
-aC.players.Text=as(aD.players,#aE:GetPlayers())
-aC.maxPlayers.Text=as(aD.maxPlayers,aE.MaxPlayers)
-aC.time.Text=ar(au(workspace.DistributedGameTime))
+while at.window==aE do
+aF.players.Text=av(aG.players,`{#aH:GetPlayers()} / {aH.MaxPlayers}`)
+aF.time.Text=ax(workspace.DistributedGameTime)
 
-task.wait(am.window.updateInterval)
+task.wait(aq.window.updateInterval)
 end end
 
 
-aq.create=function(aC)
-if aC.isEnabled then
-ae:notify(am.messages.alreadyEnabled)
+at.create=function(aF)
+if aF.isEnabled then
+ai:notify(aq.messages.alreadyEnabled)
 return
 end
 
-aC.isEnabled=true
+aF.isEnabled=true
 
-local aD=aA()
-aC.window=aD
+local aG=aD()
+aF.window=aG
 
-local aE=am.window.tweenTime
+local aH=aq.window.tweenTime
 
-aD.frame.Parent=al.screenGui
-aD.frame:TweenPosition(ao,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,aE,true)
+aG.frame.Parent=ap.screenGui
 
 task.spawn(function()
-aD.placeName=av()
-aD.labels.placeName.Text=as(am.labels.placeName,aD.placeName)
+
+task.wait()
+if aF.window~=aG then return end
+
+local aI=ad.place(aG.frame,{width=aq.window.width,y=aq.window.shownY})
+aG.frame:TweenPosition(aI,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,aH,true)
 end)
 
-task.spawn(aB,aD)
+task.spawn(function()
+aG.placeName=ay()
+aG.labels.placeName.Text=av(aq.labels.placeName,aG.placeName)
+end)
 
-return aD end
+task.spawn(aE,aG)
+
+return aG end
 
 
-aq.close=function(aC)
-local aD=aC.window
-if not aD then return end
+at.close=function(aF)
+local aG=aF.window
+if not aG then return end
 
-local aE=am.window.tweenTime
+local aH=aq.window.tweenTime
 
-aC.window=nil
-aC.isEnabled=false
+aF.window=nil
+aF.isEnabled=false
 
-aD.frame:TweenPosition(ap,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,aE,true)
+aG.frame:TweenPosition(as,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,aH,true)
 
-task.delay(aE,function()
-aD.frame:Destroy()
+task.delay(aH,function()
+aG.frame:Destroy()
 end)end
 
 
-return aq end a.dG=function()local ab=a.cache.dG if not ab then ab={c=aa()}a.cache.dG=ab end return ab.c end end do local aa=function()
+return at end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cache.dO=ab end return ab.c end end do local aa=function()
 
 
 return{
@@ -26175,9 +27185,9 @@ width=340,
 height=240,
 topBarHeight=20,
 rowHeight=22,
-closeIconSize=10,
-buttonCorner=6,
 buttonInset=2,
+rowMargin=3,
+textInset=5,
 tabInset=0,
 stripeTransparency=0.96,
 entryHoverTransparency=0.88,
@@ -26213,6 +27223,13 @@ save="Save",
 clear="Clear",
 },
 
+
+empty={
+chat="No messages yet",
+join="No joins yet",
+disabled="Logging is off. Tap Disabled to turn it on",
+},
+
 messages={
 saved="Saved",
 saveFailed="Save failed",
@@ -26222,190 +27239,212 @@ copied="Copied",
 chatCopied="Message copied to the clipboard",
 joinCopied="User ID copied to the clipboard:",
 noClipboard="Your executor has no clipboard function",
+
+
+noText="(text not available in this game)",
+noTextCopied="Roblox does not give the text of this message to scripts",
 },
-}end a.dH=function()local ab=a.cache.dH if not ab then ab={c=aa()}a.cache.dH=ab end return ab.c end end do local aa=function()
+}end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cache.dP=ab end return ab.c end end do local aa=function()
 
 
 
-local aa=a.c0()
-local ab=a.c5()
-local ac=a.c_()
-local ad=a.dz()
-local ae=a.c6()
-local af=a.dv()
+local aa=a.c1()
+local ab=a.c0()
+local ac=a.dF()
+local ad=a.dG()
+local ae=a.dH()
+local af=a.db()
 local ag=a.da()
+local ah=a.c3()
+local ai=a.c2()
+local aj=a.dA()
+local ak=a.df()
 
-local ah=a.b()
-local ai=a.dH()
-local aj=a.f()
-local ak=a.a()
-local al=a.cS()
-local am=a.bW()
-local an=a.c8().args
-local ao=a.c9()
-local ap=a.aV()
-local aq=a.n()
+local al=a.b()
+local am=a.dP()
+local an=a.f()
+local ao=a.a()
+local ap=a.cT()
+local aq=a.bW()
+local ar=a.dd().args
+local as=a.de()
+local at=a.aV()
+local au=a.n()
 
-local ar=ai.window
-local as=ar.topBarHeight
-local at=as+ar.rowHeight
-local au=UDim2.new(0,ar.shownX,0,ar.shownY)
-local av=UDim2.new(0,ar.hiddenX,0,ar.shownY)
-
-
-local aw,ax=0,0.125
-local ay,az=0.125,0.125
-local aA,aB=0.25,0.25
-local aC,aD=0.5,0.5
+local av=am.window
+local aw=av.topBarHeight
+local ax=aw+av.rowHeight
+local ay=UDim2.new(0,av.hiddenX,0,av.shownY)
 
 
-local aE=0.5
-local aF={chat=0,join=0.5}
-local aG=ar.tabInset
-local aH=UDim.new(0.5,0)
+local az,aA=0,0.125
+local aB,aC=0.125,0.125
+local aD,aE=0.25,0.25
+local aF,aG=0.5,0.5
 
 
-local aI=ar.entryHoverTransparency
+local aH=0.5
+local aI={chat=0,join=0.5}
+local aJ=av.tabInset
+local aK=UDim.new(0.5,0)
 
-local aJ={
+
+local aL=av.entryHoverTransparency
+
+local aM={
 window=nil,
 listening=false,
-}local aK=function(
+}local aN=function(
 
 
-aK, aL, aM)
-local aN=ar.buttonInset
-aK.Position=UDim2.new(aL,aN,0,aN)
-aK.Size=UDim2.new(aM,-aN*2,1,-aN*2)end local aL=function(
+aN, aO, aP)
+local aQ=av.buttonInset
+aN.Position=UDim2.new(aO,aQ,0,aQ)
+aN.Size=UDim2.new(aP,-aQ*2,1,-aQ*2)end local aO=function(
 
-
-
-aL, aM)
-ac:updateObjectProperties(aL,{BackgroundColor3=aM})end local aM=function(
-
-
-aM)
-return am[if aM=="chat"then"chatEnabled"else"joinEnabled"]end local aN=function(
-
-
-aN, aO)
-aq:setValue(`chatlogs.{aN}.enabled`,aO==true)
-aq:save()end local aO=function(
 
 
 aO, aP)
-aP(aq:getValue(`chatlogs.{aO}.enabled`)==true)end local aP=function(
+ab:updateObjectProperties(aO,{BackgroundColor3=aP})end local aP=function(
 
 
-aP, aQ)
-local aR=ap.colorFromRGB(`[{aQ.time}]`,an.comment)
-local aS=`<b>{ap.colorFromRGB(ap.escapeRichText(aQ.name),aQ.color or an.others)}</b>`
-
-if aP=="chat"then
-return`{aR} {aS}: {ao:apply(aQ.message)}`
-end
-return`{aR} {aS} {ao:apply(`joined (id {aQ.userId})`)}`end local aQ=function(
-
+aP)
+return aq[if aP=="chat"then"chatEnabled"else"joinEnabled"]end local aQ=function(
 
 
 aQ, aR)
-if aQ=="chat"then
-return tostring(aR.message)
-end
-return tostring(aR.userId)end local aR=function(
+au:setValue(`chatlogs.{aQ}.enabled`,aR==true)
+au:save()end local aR=function(
 
 
 aR, aS)
-if not ak.setclipboard then
-ag:notify(ai.messages.copied,ai.messages.noClipboard)
-return
-end
-
-local aT=aQ(aR,aS)
-ak.setclipboard(aT)
-
-if aR=="chat"then
-ag:notify(ai.messages.copied,ai.messages.chatCopied)
-else
-ag:notify(ai.messages.copied,`{ai.messages.joinCopied} {aT}`)
-end end local aS=function(
+aS(au:getValue(`chatlogs.{aR}.enabled`)==true)end local aS=function(
 
 
 aS, aT)
-return aS.tabButtons[aS.tab]==aT end local aT=function(
+local aU=at.colorFromRGB(`[{aT.time}]`,ar.comment)
+local aV=`<b>{at.colorFromRGB(at.escapeRichText(aT.name),aT.color or ar.others)}</b>`
 
-
-aT)
-for aU,aV in aT.tweens do
-aV:Cancel()
+if aS=="chat"then
+if aT.message==""then
+return`{aU} {aV}: {at.colorFromRGB(am.messages.noText,ar.comment)}`
 end
-table.clear(aT.tweens)end local aU=function(
+return`{aU} {aV}: {as:apply(aT.message)}`
+end
+return`{aU} {aV} {as:apply(`joined (id {aT.userId})`)}`end local aT=function(
 
+
+
+aT, aU)
+if aT=="chat"then
+return tostring(aU.message)
+end
+return tostring(aU.userId)end local aU=function(
 
 
 aU, aV)
-aT(aU)
-
-local aW=UDim2.new(aF[aU.tab],aG,0,aG)
-local aX=al:getScale(ar.tabTweenTime)
-if not aV or aX<=0 then
-aU.thumb.Position=aW
+if not ao.setclipboard then
+ak:notify(am.messages.copied,am.messages.noClipboard)
 return
 end
 
-local aY=TweenInfo.new(aX,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut)
-local aZ=aj.TweenService:Create(aU.thumb,aY,{
-Position=aW,
-})
-table.insert(aU.tweens,aZ)
-aZ:Play()end local aV=function(
-
-
-aV)
-local aW=aM(aV.tab)
-aV.toggle.Text=if aW then ai.controls.enabled else ai.controls.disabled
-aL(aV.toggle,if aW then"Colors.OnPrimary"else"Colors.Buttons.Default")
-
-for aX,aY in aV.actions do
-aL(aY,"Colors.Buttons.Default")
+local aW=aT(aU,aV)
+if aW==""then
+ak:notify(am.title,am.messages.noTextCopied)
+return
 end
 
+ao.setclipboard(aW)
 
-for aX,aY in aV.tabButtons do
-aY.BackgroundTransparency=1
-end end local aW=function(
+if aU=="chat"then
+ak:notify(am.messages.copied,am.messages.chatCopied)
+else
+ak:notify(am.messages.copied,`{am.messages.joinCopied} {aW}`)
+end end local aV=function(
+
+
+aV, aW)
+return aV.tabButtons[aV.tab]==aW end local aW=function(
 
 
 aW)
-for aX,aY in aW.connections do
-aY:Disconnect()
+for aX,aY in aW.tweens do
+aY:Cancel()
 end
-table.clear(aW.connections)end local aX=function(
+table.clear(aW.tweens)end local aX=function(
 
 
-aX, aY, aZ)
-table.insert(aX.connections,aY:Connect(aZ))end local aY=function(
+
+aX, aY)
+aW(aX)
+
+local aZ=UDim2.new(aI[aX.tab],aJ,0,aJ)
+local a_=ap:getScale(av.tabTweenTime)
+if not aY or a_<=0 then
+aX.thumb.Position=aZ
+return
+end
+
+local a0=TweenInfo.new(a_,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut)
+local a1=an.TweenService:Create(aX.thumb,a0,{
+Position=aZ,
+})
+table.insert(aX.tweens,a1)
+a1:Play()end local aY=function(
 
 
-aY, aZ)
-aX(aY,aZ.MouseEnter,function()
-if not aS(aY,aZ)then
-aL(aZ,"Colors.Buttons.Holding")
-aZ.BackgroundTransparency=0
+aY)
+local aZ=aP(aY.tab)
+aY.toggle.Text=if aZ then am.controls.enabled else am.controls.disabled
+aO(aY.toggle,if aZ then"Colors.OnPrimary"else"Colors.Buttons.Default")
+
+for a_,a0 in aY.actions do
+aO(a0,"Colors.Buttons.Default")
+end
+
+
+for a_,a0 in aY.tabButtons do
+a0.BackgroundTransparency=1
+end end local aZ=function(
+
+
+
+aZ)
+local a_=aZ.empty
+a_.Visible=#aZ.labels==0
+a_.Text=if aP(aZ.tab)then am.empty[aZ.tab]else am.empty.disabled end local a_=function(
+
+
+a_)
+for a0,a1 in a_.connections do
+a1:Disconnect()
+end
+table.clear(a_.connections)end local a0=function(
+
+
+a0, a1, a2)
+table.insert(a0.connections,a1:Connect(a2))end local a1=function(
+
+
+a1, a2)
+a0(a1,a2.MouseEnter,function()
+if not aV(a1,a2)then
+aO(a2,"Colors.Buttons.Holding")
+a2.BackgroundTransparency=0
 end
 end)
 
-aX(aY,aZ.MouseLeave,function()
-aV(aY)
-end)end local aZ=function(
+a0(a1,a2.MouseLeave,function()
+aY(a1)
+end)end local a2=function(
 
 
-aZ, a_, a0, a1, a2)
-local a3=aa.new("TextButton",a_,aZ,{
+a2, a3, a4, a5, a6)
+local a7=aa.new("TextButton",a3,a2,{
 AutoButtonColor=false,
 BorderSizePixel=0,
-Text=a0,
-TextSize=ai.textSizes.control,
+Text=a4,
+TextSize=am.textSizes.control,
 TextTruncate=Enum.TextTruncate.AtEnd,
 ThemeTag={
 Font="Font.Normal",
@@ -26413,28 +27452,28 @@ TextColor3="Colors.Text.Default",
 },
 
 aa.new("UICorner",{
-CornerRadius=UDim.new(0,ar.buttonCorner),
+CornerRadius=aK,
 }),
 })
 
-aK(a3,a1,a2)
-return a3 end local a_=function(
+aN(a7,a5,a6)
+return a7 end local a3=function(
 
 
 
-a_, a0)
-a_.Position=UDim2.new(a0,aG,0,aG)
-a_.Size=UDim2.new(aE,-aG*2,1,-aG*2)end local a0=function(
+a3, a4)
+a3.Position=UDim2.new(a4,aJ,0,aJ)
+a3.Size=UDim2.new(aH,-aJ*2,1,-aJ*2)end local a4=function(
 
 
 
-a0, a1, a2, a3)
-local b=aa.new("TextButton",a1,a0,{
+a4, a5, a6, a7)
+local a8=aa.new("TextButton",a5,a4,{
 AutoButtonColor=false,
 BackgroundTransparency=1,
 BorderSizePixel=0,
-Text=a2,
-TextSize=ai.textSizes.tab,
+Text=a6,
+TextSize=am.textSizes.tab,
 TextTruncate=Enum.TextTruncate.AtEnd,
 ThemeTag={
 Font="Font.Bold",
@@ -26442,48 +27481,48 @@ TextColor3="Colors.Text.Default",
 },
 
 aa.new("UICorner",{
-CornerRadius=aH,
+CornerRadius=aK,
 }),
 })
 
-a_(b,a3)
-return b end local a1=function(
+a3(a8,a7)
+return a8 end local a5=function(
 
 
-a1)
-a1.content.Position=UDim2.fromOffset(0,-a1.scrollBar.index)end local a2=function(
+a5)
+a5.content.Position=UDim2.fromOffset(0,-a5.scrollBar.index)end local a6=function(
 
 
-a2)
-local a3=ae:getScale()
-a2.scrollBar:setTotalSpace(math.ceil(a2.content.AbsoluteSize.Y/a3))
-a2.scrollBar:setVisibleSpace(math.ceil(a2.container.AbsoluteSize.Y/a3))
-a1(a2)end local a3=function(
+a6)
+local a7=ai:getScale()
+a6.scrollBar:setTotalSpace(math.ceil(a6.content.AbsoluteSize.Y/a7))
+a6.scrollBar:setVisibleSpace(math.ceil(a6.container.AbsoluteSize.Y/a7))
+a5(a6)end local a7=function(
 
 
-a3)
-for b,c in a3.labels do
-c:Destroy()
+a7)
+for a8,b in a7.labels do
+b:Destroy()
 end
-table.clear(a3.labels)end local b=function(
+table.clear(a7.labels)end local a8=function(
 
 
-b, c, d)
-b.order=b.order+1
+a8, b, c)
+a8.order=a8.order+1
 
-local e=if b.order%2==1 then ar.stripeTransparency else 1
+local d=if a8.order%2==1 then av.stripeTransparency else 1
 
-local f=aa.new("TextButton","Entry",b.content,{
+local e=aa.new("TextButton","Entry",a8.content,{
 AutoButtonColor=false,
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundColor3=Color3.new(1,1,1),
-BackgroundTransparency=e,
+BackgroundTransparency=d,
 BorderSizePixel=0,
-LayoutOrder=b.order,
+LayoutOrder=a8.order,
 Size=UDim2.new(1,0,0,0),
 RichText=true,
-Text=aP(c,d),
-TextSize=ai.textSizes.entry,
+Text=aS(b,c),
+TextSize=am.textSizes.entry,
 TextWrapped=true,
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Top,
@@ -26491,154 +27530,138 @@ ThemeTag={
 Font="Font.MonoSpace",
 TextColor3="Colors.Text.Default",
 },
+
+aa.new("UIPadding",{
+PaddingLeft=UDim.new(0,av.textInset),
+PaddingRight=UDim.new(0,av.textInset),
+}),
 })
 
 
-f.MouseEnter:Connect(function()
-f.BackgroundTransparency=aI
+e.MouseEnter:Connect(function()
+e.BackgroundTransparency=aL
 end)
-f.MouseLeave:Connect(function()
-f.BackgroundTransparency=e
+e.MouseLeave:Connect(function()
+e.BackgroundTransparency=d
 end)
-f.Activated:Connect(function()
-aR(c,d)
+e.Activated:Connect(function()
+aU(b,c)
 end)
 
-table.insert(b.labels,f)
-while#b.labels>ai.maxLabels do
-table.remove(b.labels,1):Destroy()
+table.insert(a8.labels,e)
+while#a8.labels>am.maxLabels do
+table.remove(a8.labels,1):Destroy()
 end
+aZ(a8)
 
 
 task.defer(function()
-if b.frame.Parent then
-a2(b)
-b.scrollBar:scrollTo(math.huge)
+if a8.frame.Parent then
+a6(a8)
+a8.scrollBar:scrollTo(math.huge)
 end
-end)end local c=function(
+end)end local b=function(
 
 
-c, d)
-a3(c)
+b, c)
+a7(b)
 
-for e,f in am.entries[c.tab]do
-b(c,c.tab,f)
+for d,e in aq.entries[b.tab]do
+a8(b,b.tab,e)
 end
 
-aV(c)
-aU(c,d==true)end local d=function(
+aY(b)
+aZ(b)
+aX(b,c==true)end local c=function(
 
 
-d)
-local e={
-tab=d,
+c)
+local d={
+tab=c,
 labels={},
 order=0,
 connections={},
 tweens={},
 }
 
-local f=aa.new("Frame","ChatLogs",{
-Active=true,
-BorderSizePixel=0,
-Position=av,
-Size=UDim2.fromOffset(ar.width,ar.height),
-ThemeTag={
-BackgroundColor3="Colors.Background",
-},
+local e=ae("ChatLogs",{
+Position=ay,
+Size=UDim2.fromOffset(av.width,av.height),
 })
-e.frame=f
+d.frame=e
 
 
-local g=aa.new("Frame","TopBar",f,{
-BorderSizePixel=0,
-Size=UDim2.new(1,0,0,as),
-ThemeTag={
-BackgroundColor3="Colors.Background",
-},
+local f=aa.new("Frame","TopBar",e,{
+BackgroundTransparency=1,
+Size=UDim2.new(1,0,0,aw),
 })
 
-aa.new("TextLabel","Title",g,{
+aa.new("TextLabel","Title",f,{
 BackgroundTransparency=1,
 Size=UDim2.fromScale(1,1),
-Text=ai.title,
-TextSize=ai.textSizes.title,
+Text=am.title,
+TextSize=am.textSizes.title,
 ThemeTag={
 Font="Font.Normal",
 TextColor3="Colors.Text.Default",
 },
 })
 
-local h=aa.new("TextButton","Close",g,{
+local h=af(f,"Close","lucide-custom-x",{iconSize=ag.closeSize,inset=ag.closeInset})
+
+
+local i=aa.new("Frame","Controls",e,{
 BackgroundTransparency=1,
-Position=UDim2.new(1,-as,0,0),
-Size=UDim2.fromOffset(as,as),
-Text="",
+Position=UDim2.fromOffset(av.rowMargin,aw),
+Size=UDim2.new(1,-av.rowMargin*2,0,av.rowHeight),
 })
 
-local i=aa.new("ImageLabel","Icon",h,{
-BackgroundTransparency=1,
-Position=UDim2.fromOffset(5,5),
-Size=UDim2.fromOffset(ar.closeIconSize,ar.closeIconSize),
-ThemeTag={
-ImageColor3="Colors.Icons",
-},
-})
-ab:loadImage(i,"lucide-custom-x")
+local j=a2(i,"Clear",am.controls.clear,az,aA)
+local k=a2(i,"Save",am.controls.save,aB,aC)
+d.toggle=a2(i,"Toggle",am.controls.enabled,aD,aE)
 
 
-local j=aa.new("Frame","Controls",f,{
-BackgroundTransparency=1,
-Position=UDim2.fromOffset(0,as),
-Size=UDim2.new(1,0,0,ar.rowHeight),
-})
-
-local k=aZ(j,"Clear",ai.controls.clear,aw,ax)
-local l=aZ(j,"Save",ai.controls.save,ay,az)
-e.toggle=aZ(j,"Toggle",ai.controls.enabled,aA,aB)
-
-
-local m=aa.new("Frame","Switch",j,{
+local l=aa.new("Frame","Switch",i,{
 BorderSizePixel=0,
 ThemeTag={
 BackgroundColor3="Colors.Buttons.Default",
 },
 
 aa.new("UICorner",{
-CornerRadius=aH,
+CornerRadius=aK,
 }),
 })
-aK(m,aC,aD)
+aN(l,aF,aG)
 
-e.thumb=aa.new("Frame","Thumb",m,{
+d.thumb=aa.new("Frame","Thumb",l,{
 BorderSizePixel=0,
 ThemeTag={
 BackgroundColor3="Colors.Border.Holding",
 },
 
 aa.new("UICorner",{
-CornerRadius=aH,
+CornerRadius=aK,
 }),
 })
-a_(e.thumb,aF.chat)
+a3(d.thumb,aI.chat)
 
-local n=a0(m,"ChatTab",ai.tabs.chat,aF.chat)
-local o=a0(m,"JoinTab",ai.tabs.join,aF.join)
+local m=a4(l,"ChatTab",am.tabs.chat,aI.chat)
+local n=a4(l,"JoinTab",am.tabs.join,aI.join)
 
-e.tabButtons={chat=n,join=o}
-e.actions={l,k}
+d.tabButtons={chat=m,join=n}
+d.actions={k,j}
 
 
-local p=af.new({
+local o=aj.new({
 isHorizontal=false,
-barThickness=ai.scrollBar.barThickness,
-increment=ai.scrollBar.increment,
-wheelIncrement=ai.scrollBar.wheelIncrement,
+barThickness=am.scrollBar.barThickness,
+increment=am.scrollBar.increment,
+wheelIncrement=am.scrollBar.wheelIncrement,
 })
-local q=p:create()
-local r=p.container
+local p=o:create()
+local q=o.container
 
-local s=aa.new("Frame","Content",r,{
+local r=aa.new("Frame","Content",q,{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,0),
@@ -26648,179 +27671,198 @@ SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-aa.new("Frame","ScrollHolder",f,{
+local s=aa.new("Frame","ScrollHolder",e,{
 Active=true,
 BackgroundTransparency=1,
-Position=UDim2.fromOffset(0,at),
-Size=UDim2.new(1,0,1,-at),
+Position=UDim2.fromOffset(0,ax),
+Size=UDim2.new(1,0,1,-(ax+ah.contentInset)),
 
+p,
 q,
-r,
 })
 
-e.scrollBar=p
-e.container=r
-e.content=s
+d.empty=aa.new("TextLabel","Empty",s,{
+BackgroundTransparency=1,
+Size=UDim2.fromScale(1,1),
+Text="",
+TextSize=am.textSizes.entry,
+ThemeTag={
+Font="Font.MonoSpace",
+TextColor3="Colors.Text.Darker",
+},
+})
 
-aX(e,p.scrolledSignal,function()
-a1(e)
+d.scrollBar=o
+d.container=q
+d.content=r
+
+a0(d,o.scrolledSignal,function()
+a5(d)
 end)
-aX(e,s:GetPropertyChangedSignal("AbsoluteSize"),function()
-a2(e)
+a0(d,r:GetPropertyChangedSignal("AbsoluteSize"),function()
+a6(d)
 end)
-aX(e,r:GetPropertyChangedSignal("AbsoluteSize"),function()
-a2(e)
+a0(d,q:GetPropertyChangedSignal("AbsoluteSize"),function()
+a6(d)
 end)
-aX(e,ad.dragStarted,function(t)
-if t==f then
-p:disableScroll()
+a0(d,ac.dragStarted,function(t)
+if t==e then
+o:disableScroll()
 end
 end)
-aX(e,ad.dragEnded,function(t)
-if t==f then
-p:enableScroll()
+a0(d,ac.dragEnded,function(t)
+if t==e then
+o:enableScroll()
 end
 end)
 
-aX(e,h.Activated,function()
-aJ:close()
+a0(d,h.Activated,function()
+aM:close()
 end)
 
-aX(e,n.Activated,function()
-aJ:select("chat")
+a0(d,m.Activated,function()
+aM:select("chat")
 end)
 
-aX(e,o.Activated,function()
-aJ:select("join")
+a0(d,n.Activated,function()
+aM:select("join")
 end)
 
-aX(e,e.toggle.Activated,function()
-local t=aM(e.tab)
-if e.tab=="chat"then
-am.setChat(not t)
+a0(d,d.toggle.Activated,function()
+local t=aP(d.tab)
+if d.tab=="chat"then
+aq.setChat(not t)
 else
-am.setJoin(not t)
+aq.setJoin(not t)
 end
 
-aN(e.tab,not t)
-aV(e)
+aQ(d.tab,not t)
+aY(d)
+aZ(d)
 end)
 
-aX(e,l.Activated,function()
-local t,u=am.save(e.tab)
+a0(d,k.Activated,function()
+local t,u=aq.save(d.tab)
 if t then
-ag:notify(ai.messages.saved,u)
+ak:notify(am.messages.saved,u)
 else
-ag:notify(ai.messages.saveFailed,u)
+ak:notify(am.messages.saveFailed,u)
 end
 end)
 
-aX(e,k.Activated,function()
-am.clear(e.tab)
-a3(e)
+a0(d,j.Activated,function()
+aq.clear(d.tab)
+a7(d)
+aZ(d)
 end)
 
-for t,u in{n,o,e.toggle,l,k}do
-aY(e,u)
+for t,u in{m,n,d.toggle,k,j}do
+a1(d,u)
 end
 
-return e end local e=function()
+return d end local d=function()
 
 
 
 
-if aJ.listening then
+if aM.listening then
 return
 end
-aJ.listening=true
+aM.listening=true
 
-am.onEntry(function(e,f)
-local g=aJ.window
-if g and g.tab==e then
-b(g,e,f)
+aq.onEntry(function(d,e)
+local f=aM.window
+if f and f.tab==d then
+a8(f,d,e)
 end
 end)end
 
 
-aJ.restore=function(f)
-aO("chat",am.setChat)
-aO("join",am.setJoin)end
+aM.restore=function(e)
+aR("chat",aq.setChat)
+aR("join",aq.setJoin)end
 
 
-aJ.open=function(f, g)
-f:restore()
+aM.open=function(e, f)
+e:restore()
 
-e()
+d()
 
-local h=f.window
+local h=e.window
 if h then
-f:select(g)
+e:select(f)
 return h
 end
 
-h=d(g)
-f.window=h
+h=c(f)
+e.window=h
 
-h.frame.Parent=ah.screenGui
-h.frame:TweenPosition(au,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,ar.tweenTime,true)
-ad:addGuiObject(h.frame)
+h.frame.Parent=al.screenGui
+local i=ad.place(h.frame,{
+width=av.width,
+height=av.height,
+x=av.shownX,
+y=av.shownY,
+})
+h.frame:TweenPosition(i,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,av.tweenTime,true)
+ac:addGuiObject(h.frame)
 
-c(h)
+b(h)
 return h end
 
 
-aJ.select=function(f, g)
-local h=f.window
+aM.select=function(e, f)
+local h=e.window
 if not h then
 return
 end
 
-h.tab=g
-c(h,true)end
+h.tab=f
+b(h,true)end
 
 
-aJ.close=function(f)
-local g=f.window
-if not g then
+aM.close=function(e)
+local f=e.window
+if not f then
 return
 end
 
-f.window=nil
-aW(g)
-aT(g)
+e.window=nil
+a_(f)
+aW(f)
 
-g.frame:TweenPosition(av,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,ar.tweenTime,true)
-task.delay(ar.tweenTime,function()
-g.frame:Destroy()
+f.frame:TweenPosition(ay,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,av.tweenTime,true)
+task.delay(av.tweenTime,function()
+f.frame:Destroy()
 end)end
 
 
 
-aJ.reset=function(f)
-local g=f.window
-if g then
-aW(g)
-aT(g)
+aM.reset=function(e)
+local f=e.window
+if f then
+a_(f)
+aW(f)
 end
-f.window=nil end
+e.window=nil end
 
 
-return aJ end a.dI=function()local ab=a.cache.dI if not ab then ab={c=aa()}a.cache.dI=ab end return ab.c end end do local aa=function()
-
-
-
+return aM end a.dQ=function()local ab=a.cache.dQ if not ab then ab={c=aa()}a.cache.dQ=ab end return ab.c end end do local aa=function()
 
 
 
 
-local aa=a.c0()
-local ab=a.c5()
-local ac=a.c_()
+
+
+
+local aa=a.c1()
+local ab=a.c9()
+local ac=a.c0()
 local ad=a.aO()
 local ae=a.f()
-local af=a.du()
-local ag=a.c6()
-local ah=a.dm()
+local af=a.dz()
+local ag=a.c2()
+local ah=a.ds()
 
 local ai=ah.panel
 local aj=ah.row
@@ -27713,7 +28755,7 @@ PaddingLeft=UDim.new(0,aj.labelInset),
 })end
 
 
-return ap end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cache.dJ=ab end return ab.c end end do local aa=function()
+return ap end a.dR=function()local ab=a.cache.dR if not ab then ab={c=aa()}a.cache.dR=ab end return ab.c end end do local aa=function()
 
 
 
@@ -27721,10 +28763,10 @@ return ap end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.dn()
-local ab=a.da()
-local ac=a.dJ()
-local ad=a.dm()
+local aa=a.dt()
+local ab=a.df()
+local ac=a.dR()
+local ad=a.ds()
 
 local ae=ad.pages.background
 
@@ -27818,7 +28860,7 @@ aa:setOpacity(an)
 end)end
 
 
-return af end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cache.dK=ab end return ab.c end end do local aa=function()
+return af end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cache.dS=ab end return ab.c end end do local aa=function()
 
 
 
@@ -27829,15 +28871,15 @@ return af end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.c0()
-local ab=a.c_()
+local aa=a.c1()
+local ab=a.c0()
 local ac=a.n()
-local ad=a.dm()
-local ae=a.dJ()
-local af=a.dK()
+local ad=a.ds()
+local ae=a.dR()
+local af=a.dS()
 local ag=a.a()
-local ah=a.c5()
-local ai=a.da()
+local ah=a.c9()
+local ai=a.df()
 
 local aj=ad.panel
 local ak=ad.box
@@ -28032,7 +29074,7 @@ af.addSection(as)
 ay()end
 
 
-return aq end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cache.dL=ab end return ab.c end end do local aa=function()
+return aq end a.dT=function()local ab=a.cache.dT if not ab then ab={c=aa()}a.cache.dT=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28045,8 +29087,8 @@ return aq end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cac
 
 local aa=a.aO()
 local ab=a.aM()
-local ac=a.dm()
-local ad=a.dJ()
+local ac=a.ds()
+local ad=a.dR()
 
 local ae=ac.panel
 local af=ac.value local ag=function(
@@ -28183,7 +29225,7 @@ resetIcon=ac.pages.commands.resetIcon,
 resetAtTop=true,
 groups=ab.groups,
 }),
-}end a.dM=function()local ab=a.cache.dM if not ab then ab={c=aa()}a.cache.dM=ab end return ab.c end end do local aa=function()
+}end a.dU=function()local ab=a.cache.dU if not ab then ab={c=aa()}a.cache.dU=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28194,13 +29236,13 @@ groups=ab.groups,
 
 
 
-local aa=a.c_()
-local ab=a.da()
-local ac=a.dJ()
+local aa=a.c0()
+local ab=a.df()
+local ac=a.dR()
 
 local ad=a.aG()
 local ae=a.a()
-local af=a.dm()
+local af=a.ds()
 local ag=a.t()
 local ah=a.i()
 
@@ -28334,7 +29376,7 @@ ar.Size=UDim2.new(1,0,0,96)
 ac.note(aq,ai.hint)end
 
 
-return ao end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cache.dN=ab end return ab.c end end do local aa=function()
+return ao end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cache.dV=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28347,9 +29389,9 @@ return ao end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cac
 local aa=a.p()
 local ab=a.cG()
 local ac=a.cM()
-local ad=a.dm()
-local ae=a.da()
-local af=a.dJ()
+local ad=a.ds()
+local ae=a.df()
+local af=a.dR()
 
 local ag=ad.panel
 local ah=ad.value
@@ -28496,7 +29538,7 @@ end)
 at()end
 
 
-return al end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cache.dO=ab end return ab.c end end do local aa=function()
+return al end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cache.dW=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28512,9 +29554,9 @@ return al end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cac
 
 local aa=a.by()
 local ab=a.af()
-local ac=a.dm()
-local ad=a.da()
-local ae=a.dJ()
+local ac=a.ds()
+local ad=a.df()
+local ae=a.dR()
 
 local af=ac.panel
 local ag=ac.box
@@ -28766,7 +29808,7 @@ end)
 aD()end
 
 
-return al end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cache.dP=ab end return ab.c end end do local aa=function()
+return al end a.dX=function()local ab=a.cache.dX if not ab then ab={c=aa()}a.cache.dX=ab end return ab.c end end do local aa=function()
 
 
 
@@ -28781,10 +29823,10 @@ return al end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cac
 
 local aa=a.cK()
 local ab=a.cM()
-local ac=a.dm()
+local ac=a.ds()
 local ad=a.cI()
-local ae=a.da()
-local af=a.dJ()
+local ae=a.df()
+local af=a.dR()
 
 local ag=ac.panel
 local ah=ac.value
@@ -28999,7 +30041,7 @@ end)
 at()end
 
 
-return ak end a.dQ=function()local ab=a.cache.dQ if not ab then ab={c=aa()}a.cache.dQ=ab end return ab.c end end do local aa=function()
+return ak end a.dY=function()local ab=a.cache.dY if not ab then ab={c=aa()}a.cache.dY=ab end return ab.c end end do local aa=function()
 
 
 
@@ -29012,10 +30054,10 @@ return ak end a.dQ=function()local ab=a.cache.dQ if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.dj()
-local ab=a.dm()
-local ac=a.da()
-local ad=a.dJ()
+local aa=a.dp()
+local ab=a.ds()
+local ac=a.df()
+local ad=a.dR()
 
 local ae=ab.panel
 local af=ab.value
@@ -29279,7 +30321,8 @@ end
 av()end
 
 
-return am end a.dR=function()local ab=a.cache.dR if not ab then ab={c=aa()}a.cache.dR=ab end return ab.c end end do local aa=function()
+return am end a.dZ=function()local ab=a.cache.dZ if not ab then ab={c=aa()}a.cache.dZ=ab end return ab.c end end do local aa=function()
+
 
 
 
@@ -29292,8 +30335,8 @@ return am end a.dR=function()local ab=a.cache.dR if not ab then ab={c=aa()}a.cac
 
 local aa=a.aG()
 local ab=a.n()
-local ac=a.dm()
-local ad=a.dJ()
+local ac=a.ds()
+local ad=a.dR()
 
 local ae=ac.panel
 local af=ac.box
@@ -29375,6 +30418,13 @@ ao.onSwitch("transparentWhenMinimized",as)
 end
 end)
 
+
+am(ap,ag.largeNotifications,ag.icons.largeNotifications,function()
+return al(ac.keys.largeNotifications)
+end,function(as)
+ak(ac.keys.largeNotifications,as)
+end)
+
 am(ap,ag.hide,ag.icons.hide,function()
 return aq.isHidden()
 end,function(as)
@@ -29382,7 +30432,7 @@ aq.setHidden(as)
 end)end
 
 
-return an end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cache.dS=ab end return ab.c end end do local aa=function()
+return an end a.d_=function()local ab=a.cache.d_ if not ab then ab={c=aa()}a.cache.d_=ab end return ab.c end end do local aa=function()
 
 
 
@@ -29392,24 +30442,24 @@ return an end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.c0()
+local aa=a.c1()
 local ab=a.aL()
 local ac=a.n()
-local ad=a.dm()
+local ad=a.ds()
 local ae=a.aG()
 local af=a.f()
-local ag=a.cS()
+local ag=a.cT()
 local ah=a.t()
 
-local ai=a.dJ()
-local aj=a.dL()
-local ak=a.dM()
-local al=a.dN()
-local am=a.dO()
-local an=a.dP()
-local ao=a.dQ()
-local ap=a.dR()
-local aq=a.dS()
+local ai=a.dR()
+local aj=a.dT()
+local ak=a.dU()
+local al=a.dV()
+local am=a.dW()
+local an=a.dX()
+local ao=a.dY()
+local ap=a.dZ()
+local aq=a.d_()
 
 local ar=ad.panel
 local as=ad.box
@@ -30044,7 +31094,7 @@ aK:setShown(aK.isOpen)
 end)end
 
 
-return aE end a.dT=function()local ab=a.cache.dT if not ab then ab={c=aa()}a.cache.dT=ab end return ab.c end end do local aa=function()
+return aE end a.d0=function()local ab=a.cache.d0 if not ab then ab={c=aa()}a.cache.d0=ab end return ab.c end end do local aa=function()
 
 
 
@@ -30055,8 +31105,6 @@ window={
 title="Part Path",
 width=250,
 topBarHeight=20,
-closeIconSize=15,
-closeInset=2,
 rowHeight=17,
 buttonRowHeight=21,
 buttonHeight=17,
@@ -30103,7 +31151,7 @@ noPart="select a part first",
 noPath="select a part to copy its path",
 noClipboard="this executor doesn't support clipboard",
 },
-}end a.dU=function()local ab=a.cache.dU if not ab then ab={c=aa()}a.cache.dU=ab end return ab.c end end do local aa=function()
+}end a.d1=function()local ab=a.cache.d1 if not ab then ab={c=aa()}a.cache.d1=ab end return ab.c end end do local aa=function()
 
 
 
@@ -30175,7 +31223,7 @@ end
 return ah end
 
 
-return ae end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cache.dV=ab end return ab.c end end do local aa=function()
+return ae end a.d2=function()local ab=a.cache.d2 if not ab then ab={c=aa()}a.cache.d2=ab end return ab.c end end do local aa=function()
 
 
 
@@ -30183,36 +31231,39 @@ return ae end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.c0()
-local ab=a.c5()
-local ac=a.c_()
-local ad=a.da()
-local ae=a.dz()
-local af=a.aU()
+local aa=a.c1()
+local ab=a.c0()
+local ac=a.df()
+local ad=a.dF()
+local ae=a.dG()
+local af=a.dH()
+local ag=a.db()
+local ah=a.da()
+local ai=a.c3()
+local aj=a.aU()
 
-local ag=a.aL()
-local ah=a.af()
-local ai=a.a()
-local aj=a.dU()
+local ak=a.aL()
+local al=a.af()
+local am=a.a()
+local an=a.d1()
 
-local ak=a.dV()
-local al=a.c9()
-local am=a.aV()
+local ao=a.d2()
+local ap=a.de()
+local aq=a.aV()
 
-local an=aj.window
-local ao=aj.textSizes
-local ap=aj.buttons
+local ar=an.window
+local as=an.textSizes
+local at=an.buttons
 
-local aq=UDim2.new(0.5,-an.width/2,0,an.shownY)
-local ar=UDim2.new(0.5,-an.width/2,0,an.hiddenY)
+local au=UDim2.new(0.5,-ar.width/2,0,ar.hiddenY)
 
-local as=Color3.fromRGB(255,255,255)
-local at=Color3.fromRGB(0,166,0)
+local av=Color3.fromRGB(255,255,255)
+local aw=Color3.fromRGB(0,166,0)
 
-local au={}
-au.__index=au
+local ax={}
+ax.__index=ax
 
-au.new=function()
+ax.new=function()
 return setmetatable({
 frame=nil,
 hoverBox=nil,
@@ -30225,108 +31276,108 @@ path=nil,
 selectedPart=nil,
 onSelectPart=nil,
 connections={},
-},au)end local av=function(
+},ax)end local ay=function(
 
 
 
-av, aw, ax, ay)
-return aa.new("Frame",ay,av,{
+ay, az, aA, aB)
+return aa.new("Frame",aB,ay,{
 BackgroundColor3=Color3.new(1,1,1),
-BackgroundTransparency=if aw%2==1 then an.stripeTransparency else 1,
+BackgroundTransparency=if az%2==1 then ar.stripeTransparency else 1,
 BorderSizePixel=0,
-LayoutOrder=aw,
-Size=UDim2.new(1,0,0,ax),
-})end local aw=function(
+LayoutOrder=az,
+Size=UDim2.new(1,0,0,aA),
+})end local az=function(
 
 
 
-aw, ax, ay, az)
-local aA=aa.new("Frame",ay,aw,{
+az, aA, aB, aC)
+local aD=aa.new("Frame",aB,az,{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundColor3=Color3.new(1,1,1),
-BackgroundTransparency=if ax%2==1 then an.stripeTransparency else 1,
+BackgroundTransparency=if aA%2==1 then ar.stripeTransparency else 1,
 BorderSizePixel=0,
-LayoutOrder=ax,
+LayoutOrder=aA,
 Size=UDim2.new(1,0,0,0),
 
 aa.new("UIPadding",{
-PaddingBottom=UDim.new(0,an.rowPadding),
-PaddingLeft=UDim.new(0,an.textInset),
-PaddingRight=UDim.new(0,an.textInset),
-PaddingTop=UDim.new(0,an.rowPadding),
+PaddingBottom=UDim.new(0,ar.rowPadding),
+PaddingLeft=UDim.new(0,ar.textInset),
+PaddingRight=UDim.new(0,ar.textInset),
+PaddingTop=UDim.new(0,ar.rowPadding),
 }),
 aa.new("UIListLayout",{
 SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-local aB=aa.new("TextLabel",az.labelName,aA,{
+local aE=aa.new("TextLabel",aC.labelName,aD,{
 AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,0),
-TextSize=az.textSize,
+TextSize=aC.textSize,
 TextWrapped=true,
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Top,
 ThemeTag={
 Font="Font.MonoSpace",
-TextColor3=az.color,
+TextColor3=aC.color,
 },
 })
 
-return aA,aB end local ax=function(
+return aD,aE end local aA=function(
 
 
 
 
-ax)
-local ay={}
-local az=""
+aA)
+local aB={}
+local aC=""
 
-for aA=1,#ax do
-local aB=string.sub(ax,aA,aA)
+for aD=1,#aA do
+local aE=string.sub(aA,aD,aD)
 
-if(aB=="."or aB=="[")and az~=""then
-table.insert(ay,az)
-az=""
+if(aE=="."or aE=="[")and aC~=""then
+table.insert(aB,aC)
+aC=""
 end
 
-az=az..aB
+aC=aC..aE
 end
 
-if az~=""then
-table.insert(ay,az)
+if aC~=""then
+table.insert(aB,aC)
 end
 
-local aA={}
-local aB=""
+local aD={}
+local aE=""
 
-for aC,aD in ay do
-if aB~=""and#aB+#aD>aj.window.pathCharsPerLine then
-table.insert(aA,aB)
-aB=""
+for aF,aG in aB do
+if aE~=""and#aE+#aG>an.window.pathCharsPerLine then
+table.insert(aD,aE)
+aE=""
 end
 
-aB=aB..aD
+aE=aE..aG
 end
 
-if aB~=""then
-table.insert(aA,aB)
+if aE~=""then
+table.insert(aD,aE)
 end
 
-return table.concat(aA,"\n")end local ay=function(
+return table.concat(aD,"\n")end local aB=function(
 
 
-ay, az, aA)
-local aB=av(ay,az,an.rowHeight,"Section")
+aB, aC, aD)
+local aE=ay(aB,aC,ar.rowHeight,"Section")
 
-aa.new("TextLabel","Title",aB,{
+aa.new("TextLabel","Title",aE,{
 BackgroundTransparency=1,
-Position=UDim2.fromOffset(an.textInset,0),
-Size=UDim2.new(1,-an.textInset*2,1,0),
+Position=UDim2.fromOffset(ar.textInset,0),
+Size=UDim2.new(1,-ar.textInset*2,1,0),
 RichText=true,
-Text=`<b>{am.escapeRichText(aA)}</b>`,
-TextSize=ao.section,
+Text=`<b>{aq.escapeRichText(aD)}</b>`,
+TextSize=as.section,
 TextXAlignment=Enum.TextXAlignment.Left,
 TextYAlignment=Enum.TextYAlignment.Center,
 ThemeTag={
@@ -30335,17 +31386,17 @@ TextColor3="Colors.Text.Darker",
 },
 })
 
-return aB end local az=function(
+return aE end local aC=function(
 
 
-az, aA, aB, aC, aD)
-local aE=aa.new("TextButton",aA,az,{
+aC, aD, aE, aF, aG)
+local aH=aa.new("TextButton",aD,aC,{
 AutoButtonColor=false,
 BorderSizePixel=0,
-Position=aC,
-Size=aD,
-Text=aB,
-TextSize=ao.button,
+Position=aF,
+Size=aG,
+Text=aE,
+TextSize=as.button,
 ThemeTag={
 BackgroundColor3="Colors.Buttons.Default",
 Font="Font.MonoSpace",
@@ -30353,37 +31404,35 @@ TextColor3="Colors.Text.Default",
 },
 
 aa.new("UICorner",{
-CornerRadius=UDim.new(0,ap.cornerRadius),
+CornerRadius=UDim.new(0,at.cornerRadius),
 }),
 })
 
-ag:Connect(aE.MouseEnter,function()
-ac:updateObjectProperties(aE,{
+ak:Connect(aH.MouseEnter,function()
+ab:updateObjectProperties(aH,{
 BackgroundColor3="Colors.Buttons.Holding",
 })
 end)
 
-ag:Connect(aE.MouseLeave,function()
-ac:updateObjectProperties(aE,{
+ak:Connect(aH.MouseLeave,function()
+ab:updateObjectProperties(aH,{
 BackgroundColor3="Colors.Buttons.Default",
 })
 end)
 
-return aE end
+return aH end
 
 
 
-au.create=function(aA)
-if aA.frame then
-return aA.frame
+ax.create=function(aD)
+if aD.frame then
+return aD.frame
 end
 
-local aB=aa.new("Frame","PartPath",{
-Active=true,
+local aE=af("PartPath",{
 AutomaticSize=Enum.AutomaticSize.Y,
-BackgroundTransparency=1,
-Position=ar,
-Size=UDim2.fromOffset(an.width,0),
+Position=au,
+Size=UDim2.fromOffset(ar.width,0),
 Visible=false,
 
 aa.new("UIListLayout",{
@@ -30391,291 +31440,283 @@ SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-local aC=aa.new("Frame","TopBar",aB,{
-BorderSizePixel=0,
+local aF=aa.new("Frame","TopBar",aE,{
+BackgroundTransparency=1,
 LayoutOrder=1,
-Size=UDim2.new(1,0,0,an.topBarHeight),
-ThemeTag={
-BackgroundColor3="Colors.Background",
-},
+Size=UDim2.new(1,0,0,ar.topBarHeight),
 })
 
-aa.new("TextLabel","Title",aC,{
+aa.new("TextLabel","Title",aF,{
 BackgroundTransparency=1,
 Size=UDim2.fromScale(1,1),
-Text=an.title,
-TextSize=ao.title,
+Text=ar.title,
+TextSize=as.title,
 ThemeTag={
 Font="Font.Normal",
 TextColor3="Colors.Text.Default",
 },
 })
 
-local aD=aa.new("ImageButton","Exit",aC,{
-AnchorPoint=Vector2.new(1,0.5),
-BackgroundTransparency=1,
-Position=UDim2.new(1,-an.closeInset,0.5,0),
-Size=UDim2.fromOffset(an.closeIconSize,an.closeIconSize),
-ThemeTag={
-ImageColor3="Colors.Icons",
-},
-})
+local aG=ag(aF,"Exit","lucide-custom-x",{iconSize=ah.closeSize,inset=ah.closeInset})
 
-ab:loadImage(aD,"lucide-custom-x")
-
-local aE=aa.new("Frame","Body",aB,{
+local aH=aa.new("Frame","Body",aE,{
 Active=true,
 AutomaticSize=Enum.AutomaticSize.Y,
-BorderSizePixel=0,
+BackgroundTransparency=1,
 LayoutOrder=2,
 Size=UDim2.new(1,0,0,0),
-ThemeTag={
-BackgroundColor3="Colors.Background",
-},
 
 aa.new("UIPadding",{
-PaddingBottom=UDim.new(0,an.verticalPadding),
-PaddingTop=UDim.new(0,an.verticalPadding),
+PaddingBottom=UDim.new(0,ai.contentInset),
+PaddingTop=UDim.new(0,ar.verticalPadding),
 }),
 aa.new("UIListLayout",{
 SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-ay(aE,1,aj.headers.path)
+aB(aH,1,an.headers.path)
 
 
-local aF,aG=aw(aE,2,"PathRow",{
+local aI,aJ=az(aH,2,"PathRow",{
 labelName="Path",
-textSize=ao.value,
+textSize=as.value,
 color="Colors.Text.Default",
 })
-aG.RichText=true
+aJ.RichText=true
 
-ay(aE,3,aj.headers.actions)
+aB(aH,3,an.headers.actions)
 
 
-local aH=av(aE,4,an.buttonRowHeight,"ButtonRow")
-local aI=an.buttonGap/2
-local aJ=an.textInset
-local aK=(an.buttonRowHeight-an.buttonHeight)/2
-local aL=UDim2.new(0.5,-(aJ+aI),0,an.buttonHeight)
+local aK=ay(aH,4,ar.buttonRowHeight,"ButtonRow")
+local aL=ar.buttonGap/2
+local aM=ar.textInset
+local aN=(ar.buttonRowHeight-ar.buttonHeight)/2
+local aO=UDim2.new(0.5,-(aM+aL),0,ar.buttonHeight)
 
-local aM=az(aH,"SelectPart",ap.selectPart,
-UDim2.new(0,aJ,0,aK),aL)
-local aN=az(aH,"CopyPath",ap.copyPath,
-UDim2.new(0.5,aI,0,aK),aL)
+local aP=aC(aK,"SelectPart",at.selectPart,
+UDim2.new(0,aM,0,aN),aO)
+local aQ=aC(aK,"CopyPath",at.copyPath,
+UDim2.new(0.5,aL,0,aN),aO)
 
-local aO,aP=aw(aE,5,"Help",{
+local aR,aS=az(aH,5,"Help",{
 labelName="HelpText",
-textSize=ao.help,
+textSize=as.help,
 color="Colors.Text.Darker",
 })
-aP.Text=aj.labels.help
+aS.Text=an.labels.help
 
 
-local aQ=aa.new("SelectionBox","Hover",af,{
-Color3=as,
+local aT=aa.new("SelectionBox","Hover",aj,{
+Color3=av,
 })
 
-local aR=aa.new("SelectionBox","Selected",af,{
-Color3=at,
+local aU=aa.new("SelectionBox","Selected",aj,{
+Color3=aw,
 })
 
-ag:Connect(aD.Activated,function()
-aA:close()
+ak:Connect(aG.Activated,function()
+aD:close()
 end)
 
-ag:Connect(aM.Activated,function()
-aA:confirmSelection()
+ak:Connect(aP.Activated,function()
+aD:confirmSelection()
 end)
 
-ag:Connect(aN.Activated,function()
-aA:copyPath()
+ak:Connect(aQ.Activated,function()
+aD:copyPath()
 end)
 
-ae:addGuiObject(aB)
+ad:addGuiObject(aE)
 
-aA.frame=aB
-aA.hoverBox=aQ
-aA.selectedBox=aR
-aA.pathLabel=aG
-aA.copyButton=aN
+aD.frame=aE
+aD.hoverBox=aT
+aD.selectedBox=aU
+aD.pathLabel=aJ
+aD.copyButton=aQ
 
-aA:setPath(nil)
+aD:setPath(nil)
 
-return aB end
+return aE end
 
 
 
-au.open=function(aA, aB)
-aA:create()
-aA.onSelectPart=aB
+ax.open=function(aD, aE)
+aD:create()
+aD.onSelectPart=aE
 
-if aA.isOpen then
+if aD.isOpen then
 return
 end
 
-aA.isOpen=true
-aA.frame.Visible=true
-aA.frame:TweenPosition(aq,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,an.tweenTime,true)
+aD.isOpen=true
+aD.frame.Visible=true
 
-aA:startSelecting()end
+task.spawn(function()
+
+task.wait()
+if not aD.isOpen then return end
+
+local aF=ae.place(aD.frame,{width=ar.width,y=ar.shownY})
+aD.frame:TweenPosition(aF,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,ar.tweenTime,true)
+end)
+
+aD:startSelecting()end
 
 
 
-au.close=function(aA)
-if not aA.isOpen then
+ax.close=function(aD)
+if not aD.isOpen then
 return
 end
 
-aA.isOpen=false
-aA:disconnectMouse()
-aA:clearSelection()
+aD.isOpen=false
+aD:disconnectMouse()
+aD:clearSelection()
 
-aA.frame:TweenPosition(ar,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,an.tweenTime,true)
+aD.frame:TweenPosition(au,Enum.EasingDirection.InOut,Enum.EasingStyle.Quart,ar.tweenTime,true)
 
-task.delay(an.tweenTime,function()
+task.delay(ar.tweenTime,function()
 
-if not aA.isOpen and aA.frame then
-aA.frame.Visible=false
+if not aD.isOpen and aD.frame then
+aD.frame.Visible=false
 end
 end)end
 
 
-au.isPointerOverWindow=function(aA)
-return aA.frame~=nil and ah:isMouseInGuiObject(aA.frame)end
+ax.isPointerOverWindow=function(aD)
+return aD.frame~=nil and al:isMouseInGuiObject(aD.frame)end
 
 
-au.startSelecting=function(aA)
-aA:disconnectMouse()
+ax.startSelecting=function(aD)
+aD:disconnectMouse()
 
-local aB=ah:getMouse()
+local aE=al:getMouse()
 
-table.insert(aA.connections,aB.Move:Connect(function()
-local aC=aB.Target
+table.insert(aD.connections,aE.Move:Connect(function()
+local aF=aE.Target
 
 
-if aA:isPointerOverWindow()or aC==aA.selectedPart then
-aC=nil
+if aD:isPointerOverWindow()or aF==aD.selectedPart then
+aF=nil
 end
 
-aA.hoverBox.Adornee=aC
+aD.hoverBox.Adornee=aF
 end))
 
-table.insert(aA.connections,aB.Button1Down:Connect(function()
-if aA:isPointerOverWindow()then
+table.insert(aD.connections,aE.Button1Down:Connect(function()
+if aD:isPointerOverWindow()then
 return
 end
 
-local aC=aB.Target
-if aC then
-aA:selectPart(aC)
+local aF=aE.Target
+if aF then
+aD:selectPart(aF)
 end
 end))end
 
 
-au.disconnectMouse=function(aA)
-for aB,aC in aA.connections do
-aC:Disconnect()
+ax.disconnectMouse=function(aD)
+for aE,aF in aD.connections do
+aF:Disconnect()
 end
 
-aA.connections={}end
+aD.connections={}end
 
 
-au.selectPart=function(aA, aB)
-aA.selectedPart=aB
-aA.selectedBox.Adornee=aB
-aA.hoverBox.Adornee=nil
-aA:setPath(ak(aB))end
+ax.selectPart=function(aD, aE)
+aD.selectedPart=aE
+aD.selectedBox.Adornee=aE
+aD.hoverBox.Adornee=nil
+aD:setPath(ao(aE))end
 
 
 
-au.setPath=function(aA, aB)
-local aC=aA.pathLabel
-aA.path=aB
+ax.setPath=function(aD, aE)
+local aF=aD.pathLabel
+aD.path=aE
 
-if aB then
-ac:addObject(aC,{TextColor3="Colors.Text.Default",Font="Font.MonoSpace"})
-aC.RichText=true
-aC.Text=al:apply(ax(aB))
+if aE then
+ab:addObject(aF,{TextColor3="Colors.Text.Default",Font="Font.MonoSpace"})
+aF.RichText=true
+aF.Text=ap:apply(aA(aE))
 else
-ac:addObject(aC,{TextColor3="Colors.Text.Darker",Font="Font.MonoSpace"})
-aC.RichText=false
-aC.Text=aj.labels.hint
+ab:addObject(aF,{TextColor3="Colors.Text.Darker",Font="Font.MonoSpace"})
+aF.RichText=false
+aF.Text=an.labels.hint
 end end
 
 
-au.clearSelection=function(aA)
-aA.selectedPart=nil
-aA.hoverBox.Adornee=nil
-aA.selectedBox.Adornee=nil
-aA:setPath(nil)end
+ax.clearSelection=function(aD)
+aD.selectedPart=nil
+aD.hoverBox.Adornee=nil
+aD.selectedBox.Adornee=nil
+aD:setPath(nil)end
 
 
 
-au.confirmSelection=function(aA)
-local aB=aA.selectedPart
+ax.confirmSelection=function(aD)
+local aE=aD.selectedPart
 
-if not aB or not aB.Parent then
-aA:clearSelection()
-ad:notify(an.title,aj.messages.noPart)
+if not aE or not aE.Parent then
+aD:clearSelection()
+ac:notify(ar.title,an.messages.noPart)
 return
 end
 
-if aA.onSelectPart then
-aA.onSelectPart(aB)
+if aD.onSelectPart then
+aD.onSelectPart(aE)
 end end
 
 
 
-au.copyPath=function(aA)
-local aB=aA.path
+ax.copyPath=function(aD)
+local aE=aD.path
 
-if not aB then
-ad:notify(an.title,aj.messages.noPath)
+if not aE then
+ac:notify(ar.title,an.messages.noPath)
 return
 end
 
-if not ai.setclipboard then
-ad:notify(an.title,aj.messages.noClipboard)
+if not am.setclipboard then
+ac:notify(ar.title,an.messages.noClipboard)
 return
 end
 
-ai.setclipboard(aB)
+am.setclipboard(aE)
 
-local aC=aA.copyButton
-aC.Text=ap.copied
+local aF=aD.copyButton
+aF.Text=at.copied
 
-task.delay(ap.feedbackTime,function()
-aC.Text=aj.buttons.copyPath
+task.delay(at.feedbackTime,function()
+aF.Text=an.buttons.copyPath
 end)end
 
 
-au.destroy=function(aA)
-aA.isOpen=false
-aA:disconnectMouse()
+ax.destroy=function(aD)
+aD.isOpen=false
+aD:disconnectMouse()
 
-if aA.hoverBox then
-aA.hoverBox:Destroy()
+if aD.hoverBox then
+aD.hoverBox:Destroy()
 end
 
-if aA.selectedBox then
-aA.selectedBox:Destroy()
+if aD.selectedBox then
+aD.selectedBox:Destroy()
 end
 
-if aA.frame then
-aA.frame:Destroy()
+if aD.frame then
+aD.frame:Destroy()
 end
 
-aA.frame=nil
-aA.hoverBox=nil
-aA.selectedBox=nil
-aA.pathLabel=nil
-aA.copyButton=nil end
+aD.frame=nil
+aD.hoverBox=nil
+aD.selectedBox=nil
+aD.pathLabel=nil
+aD.copyButton=nil end
 
 
-return au end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cache.dW=ab end return ab.c end end do local aa=function()
+return ax end a.d3=function()local ab=a.cache.d3 if not ab then ab={c=aa()}a.cache.d3=ab end return ab.c end end do local aa=function()
 
 
 
@@ -30725,7 +31766,7 @@ return au end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cac
 
 local aa=a.f()
 local ab=a.aL()
-local ac=a.cS()
+local ac=a.cT()
 
 local ad=aa.TweenService
 local ae=aa.UserInputService
@@ -30739,24 +31780,25 @@ local ak=30
 local al=10
 local am=2
 local an=1
-local ao=800
-local ap=0.3
-local aq=20
-local ar=3
-local as=0.5
+local ao=8
+local ap=800
+local aq=0.3
+local ar=20
+local as=3
+local at=0.5
 
 
-local at=0.2
-local au=0.5
-local av=1
+local au=0.2
+local av=0.5
+local aw=1
 
-local aw={
+local ax={
 [Enum.UserInputType.MouseButton1]=true,
 [Enum.UserInputType.Touch]=true,
 }
 
-local ax={}
-ax.__index=ax
+local ay={}
+ay.__index=ay
 
 
 
@@ -30772,21 +31814,21 @@ ax.__index=ax
 
 
 
-ax.new=function(ay)
-local az=setmetatable({
-frame=ay.frame,
-screenGui=ay.screenGui,
-topBarHeight=ay.topBarHeight,
-clampPosition=ay.clampPosition,
-getScale=ay.getScale,
-onMinimize=ay.onMinimize,
-onInteractive=ay.onInteractive,
+ay.new=function(az)
+local aA=setmetatable({
+frame=az.frame,
+screenGui=az.screenGui,
+topBarHeight=az.topBarHeight,
+clampPosition=az.clampPosition,
+getScale=az.getScale,
+onMinimize=az.onMinimize,
+onInteractive=az.onInteractive,
 
-hoverToOpen=ay.hoverToOpen==true and ae.MouseEnabled,
-commandBarInUse=ay.commandBarInUse,
-isMoving=ay.isMoving,
+hoverToOpen=az.hoverToOpen==true and ae.MouseEnabled,
+commandBarInUse=az.commandBarInUse,
+isMoving=az.isMoving,
 lastMovingAt=-math.huge,
-transparentWhenMinimized=ay.transparentWhenMinimized==true,
+transparentWhenMinimized=az.transparentWhenMinimized==true,
 fade=nil,
 
 state="minimized",
@@ -30794,7 +31836,7 @@ interactive=nil,
 hovering=false,
 hoverRequest=0,
 dragging=false,
-keepOpen=ay.keepOpen==true,
+keepOpen=az.keepOpen==true,
 windowParts={},
 tween=nil,
 press=nil,
@@ -30803,111 +31845,64 @@ outsideTouches={},
 swipeLocked=false,
 lastInteractionAt=-math.huge,
 connections={},
-},ax)
+},ay)
 
-az.frame.Position=az:targetFor("minimized")
-az:fadeTo("minimized")
+aA.frame.Position=aA:targetFor("minimized")
+aA:fadeTo("minimized")
 
-table.insert(az.connections,ab:Connect(ae.InputBegan,function(aA)
-az:onInputBegan(aA)
+table.insert(aA.connections,ab:Connect(ae.InputBegan,function(aB)
+aA:onInputBegan(aB)
 end))
 
-table.insert(az.connections,ab:Connect(ae.InputEnded,function(aA)
-az:onInputEnded(aA)
+table.insert(aA.connections,ab:Connect(ae.InputEnded,function(aB)
+aA:onInputEnded(aB)
 end))
 
-table.insert(az.connections,ab:Connect(ae.InputChanged,function(aA)
-az:onInputChanged(aA)
+table.insert(aA.connections,ab:Connect(ae.InputChanged,function(aB)
+aA:onInputChanged(aB)
 end))
 
 
-table.insert(az.connections,ab:Connect(af.Heartbeat,function()
-if az.isMoving and az.isMoving()then
-az.lastMovingAt=os.clock()
+table.insert(aA.connections,ab:Connect(af.Heartbeat,function()
+if aA.isMoving and aA.isMoving()then
+aA.lastMovingAt=os.clock()
 end
 
-az:checkLockIdle()
+aA:checkLockIdle()
 end))
 
-az:setInteractive(false)
+aA:setInteractive(false)
 
-if az.hoverToOpen then
+if aA.hoverToOpen then
 
-table.insert(az.connections,ab:Connect(az.frame.MouseEnter,function()
-if az.frame.Visible then az:setHovering(true)end
+table.insert(aA.connections,ab:Connect(aA.frame.MouseEnter,function()
+if aA.frame.Visible then aA:setHovering(true)end
 end))
 
-table.insert(az.connections,ab:Connect(az.frame.MouseLeave,function()
-az:setHovering(false)
+table.insert(aA.connections,ab:Connect(aA.frame.MouseLeave,function()
+aA:setHovering(false)
 end))
 end
 
-return az end local ay=function(
+return aA end local az=function(
 
 
-ay, az)
-local aA=ay.AbsolutePosition
-local aB=ay.AbsoluteSize
+az, aA)
+local aB=az.AbsolutePosition
+local aC=az.AbsoluteSize
 
-return az.X>=aA.X and az.X<=aA.X+aB.X
-and az.Y>=aA.Y and az.Y<=aA.Y+aB.Y end
+return aA.X>=aB.X and aA.X<=aB.X+aC.X
+and aA.Y>=aB.Y and aA.Y<=aB.Y+aC.Y end
 
 
 
-ax.isOverWindow=function(az, aA)
-if ay(az.frame,aA)then
+ay.isOverWindow=function(aA, aB)
+if az(aA.frame,aB)then
 return true
 end
 
-for aB,aC in az.windowParts do
-if ay(aC,aA)then
-return true
-end
-end
-
-return false end
-
-
-
-ax.addWindowPart=function(az, aA)
-table.insert(az.windowParts,aA)end
-
-
-
-ax.setKeepOpen=function(az, aA)
-az.keepOpen=aA==true
-
-if az.keepOpen and az.state=="minimized"then
-az:expand()
-end end
-
-
-
-ax.reveal=function(az)
-
-az:lockSwipe()
-
-if az.state=="minimized"then
-az:expand()
-end end
-
-
-
-
-
-
-ax.lockSwipe=function(az)
-if az.hoverToOpen then return end
-if not az:fingerOutsideWindow()then return end
-
-az.swipeLocked=true
-az.lastInteractionAt=os.clock()end
-
-
-
-ax.fingerOutsideWindow=function(az)
-for aA,aB in az.touches do
-if not az:isOverWindow(aB)then
+for aC,aD in aA.windowParts do
+if az(aD,aB)then
 return true
 end
 end
@@ -30916,92 +31911,157 @@ return false end
 
 
 
-ax.unlockSwipe=function(az)
-az.swipeLocked=false end
+ay.addWindowPart=function(aA, aB)
+table.insert(aA.windowParts,aB)end
 
 
 
+ay.setKeepOpen=function(aA, aB)
+aA.keepOpen=aB==true
 
-ax.noteInteraction=function(az)
-az.lastInteractionAt=os.clock()end
-
-
-
-
-ax.checkLockIdle=function(az)
-if az.swipeLocked and os.clock()-az.lastInteractionAt>=ar then
-az.swipeLocked=false
+if aA.keepOpen and aA.state=="minimized"then
+aA:expand()
 end end
 
 
 
-ax.onSettled=function(az, aA)
-local aB=az.tween
+ay.reveal=function(aA)
 
-if aB and aB.PlaybackState==Enum.PlaybackState.Playing then
-aB.Completed:Once(aA)
+aA:lockSwipe()
+
+if aA.state=="minimized"then
+aA:expand()
+end end
+
+
+
+
+
+
+ay.lockSwipe=function(aA)
+if aA.hoverToOpen then return end
+if not aA:fingerOutsideWindow()then return end
+
+aA.swipeLocked=true
+aA.lastInteractionAt=os.clock()end
+
+
+
+ay.fingerOutsideWindow=function(aA)
+for aB,aC in aA.touches do
+if not aA:isOverWindow(aC)then
+return true
+end
+end
+
+return false end
+
+
+
+ay.unlockSwipe=function(aA)
+aA.swipeLocked=false end
+
+
+
+
+ay.noteInteraction=function(aA)
+aA.lastInteractionAt=os.clock()end
+
+
+
+
+ay.checkLockIdle=function(aA)
+if aA.swipeLocked and os.clock()-aA.lastInteractionAt>=as then
+aA.swipeLocked=false
+end end
+
+
+
+ay.onSettled=function(aA, aB)
+local aC=aA.tween
+
+if aC and aC.PlaybackState==Enum.PlaybackState.Playing then
+aC.Completed:Once(aB)
 else
-task.defer(aA)
+task.defer(aB)
 end end
 
 
 
-ax.targetFor=function(az, aA)
-local aB=az.clampPosition(az.frame.Position).X
+ay.screenHeight=function(aA)
+return aA.screenGui.AbsoluteSize.Y/math.max(aA.getScale(),0.01)end
 
-if aA=="top"then
 
-return UDim2.new(aB.Scale,aB.Offset,0,0)
+
+
+ay.fillsScreen=function(aA)
+local aB=aA:screenHeight()-aA.frame.Size.Y.Offset
+return aB>=0 and aB<=ao end
+
+
+
+ay.targetFor=function(aA, aB)
+local aC=aA.clampPosition(aA.frame.Position).X
+
+if aB=="top"and not aA:fillsScreen()then
+
+return UDim2.new(aC.Scale,aC.Offset,0,0)
 end
 
-if aA=="expanded"then
+if aB~="minimized"then
 
-return UDim2.new(aB.Scale,aB.Offset,1,-az.frame.Size.Y.Offset)
+return UDim2.new(aC.Scale,aC.Offset,1,-aA.frame.Size.Y.Offset)
 end
 
 
-return UDim2.new(aB.Scale,aB.Offset,1,-az.topBarHeight)end
+return UDim2.new(aC.Scale,aC.Offset,1,-aA.topBarHeight)end
 
 
 
 
-ax.clampDrag=function(az, aA)
-local aB=az.clampPosition(aA).X
+ay.clampDrag=function(aA, aB)
+local aC=aA.clampPosition(aB).X
 
-local aC=math.max(az.getScale(),0.01)
-local aD=az.screenGui.AbsoluteSize.Y/aC
-local aE=math.max(aD-az.topBarHeight,0)
-local aG=math.clamp(aA.Y.Scale*aD+aA.Y.Offset,0,aE)
-
-return UDim2.new(aB.Scale,aB.Offset,0,aG)end
+local aD=aA:screenHeight()
+local aE=if aA:fillsScreen()then aD-aA.frame.Size.Y.Offset else 0
+local aF=math.max(aD-aA.topBarHeight,0)
+local aG=math.clamp(aB.Y.Scale*aD+aB.Y.Offset,aE,aF)
 
 
 
-ax.wasMovingRecently=function(az)
-return os.clock()-az.lastMovingAt<as end
+if aA.state=="top"and not aA:fillsScreen()then
+return UDim2.new(aC.Scale,aC.Offset,0,aG)
+end
+
+return UDim2.new(aC.Scale,aC.Offset,1,aG-aD)end
 
 
 
-ax.setInteractive=function(az, aA)
-if az.interactive==aA then return end
-az.interactive=aA
+ay.wasMovingRecently=function(aA)
+return os.clock()-aA.lastMovingAt<at end
 
-if az.onInteractive then
-az.onInteractive(aA)
+
+
+ay.setInteractive=function(aA, aB)
+if aA.interactive==aB then return end
+aA.interactive=aB
+
+if aA.onInteractive then
+aA.onInteractive(aB)
 end end
 
 
-ax.cancel=function(az)
-if az.tween then
-az.tween:Cancel()
-az.tween=nil
+ay.cancel=function(aA)
+if aA.tween then
+aA.tween:Cancel()
+aA.tween=nil
 end end
 
 
 
 
-ax.transparencyFor=function(az, aA)
-if aA=="minimized"and az.transparentWhenMinimized then
+ay.transparencyFor=function(aA, aB)
+if aB=="minimized"and aA.transparentWhenMinimized then
 return ah
 end
 
@@ -31010,121 +32070,121 @@ return 0 end
 
 
 
-ax.fadeTo=function(az, aA, aB)
-if az.fade then
-az.fade:Cancel()
-az.fade=nil
+ay.fadeTo=function(aA, aB, aC)
+if aA.fade then
+aA.fade:Cancel()
+aA.fade=nil
 end
 
-local aC=az:transparencyFor(aA)
+local aD=aA:transparencyFor(aB)
 
-if aB==nil then
-az.frame.GroupTransparency=aC
+if aC==nil then
+aA.frame.GroupTransparency=aD
 return
 end
 
-local aD=ad:Create(az.frame,aB,{GroupTransparency=aC})
-az.fade=aD
-aD:Play()end
+local aE=ad:Create(aA.frame,aC,{GroupTransparency=aD})
+aA.fade=aE
+aE:Play()end
 
 
-ax.moveTo=function(az, aA, aB, aC)
+ay.moveTo=function(aA, aB, aC, aD)
 
-if aA==az.state and az.tween and az.tween.PlaybackState==Enum.PlaybackState.Playing then
+if aB==aA.state and aA.tween and aA.tween.PlaybackState==Enum.PlaybackState.Playing then
 return
 end
 
-local aD=az.state=="minimized"
-az.state=aA
-az:cancel()
+local aE=aA.state=="minimized"
+aA.state=aB
+aA:cancel()
 
 
-if aA=="minimized"then
-az.swipeLocked=false
-elseif aD then
-az:lockSwipe()
+if aB=="minimized"then
+aA.swipeLocked=false
+elseif aE then
+aA:lockSwipe()
 end
 
 
-if aA=="minimized"then
-az:setInteractive(false)
+if aB=="minimized"then
+aA:setInteractive(false)
 end
 
-local aE=az:targetFor(aA)
-local aG=ac:getScale(aB or ag)
+local aF=aA:targetFor(aB)
+local aG=ac:getScale(aC or ag)
 
 if aG<=0 then
-az.frame.Position=aE
-az:fadeTo(aA)
-az:setInteractive(aA~="minimized")
+aA.frame.Position=aF
+aA:fadeTo(aB)
+aA:setInteractive(aB~="minimized")
 return
 end
 
-local aH=TweenInfo.new(aG,Enum.EasingStyle.Quart,aC or Enum.EasingDirection.Out)
-az:fadeTo(aA,aH)
-local aI=ad:Create(az.frame,aH,{Position=aE})
-az.tween=aI
+local aH=TweenInfo.new(aG,Enum.EasingStyle.Quart,aD or Enum.EasingDirection.Out)
+aA:fadeTo(aB,aH)
+local aJ=ad:Create(aA.frame,aH,{Position=aF})
+aA.tween=aJ
 
 
 
-aI.Completed:Connect(function(aJ)
-if aJ~=Enum.PlaybackState.Completed then return end
-if az.tween~=aI or az.state=="minimized"then return end
+aJ.Completed:Connect(function(aK)
+if aK~=Enum.PlaybackState.Completed then return end
+if aA.tween~=aJ or aA.state=="minimized"then return end
 
-az:setInteractive(true)
+aA:setInteractive(true)
 end)
 
-aI:Play()end
+aJ:Play()end
 
 
-ax.expand=function(az, aA, aB)
-az:moveTo("expanded",aA,aB)end
+ay.expand=function(aA, aB, aC)
+aA:moveTo("expanded",aB,aC)end
 
 
 
 
-ax.setHovering=function(az, aA)
-if aA==az.hovering then return end
-az.hovering=aA
+ay.setHovering=function(aA, aB)
+if aB==aA.hovering then return end
+aA.hovering=aB
 
 
-if az.dragging then return end
+if aA.dragging then return end
 
-if aA then
-az:onHoverEnter()
+if aB then
+aA:onHoverEnter()
 else
-az:onHoverLeave()
+aA:onHoverLeave()
 end end
 
 
 
 
-ax.onHoverEnter=function(az)
-az.hoverRequest=az.hoverRequest+1
+ay.onHoverEnter=function(aA)
+aA.hoverRequest=aA.hoverRequest+1
 
-if az.state=="minimized"then
-az:expand(at,Enum.EasingDirection.InOut)
+if aA.state=="minimized"then
+aA:expand(au,Enum.EasingDirection.InOut)
 end end
 
 
 
 
-ax.onHoverLeave=function(az)
-az.hoverRequest=az.hoverRequest+1
-local aA=az.hoverRequest
+ay.onHoverLeave=function(aA)
+aA.hoverRequest=aA.hoverRequest+1
+local aB=aA.hoverRequest
 
-if not az:canHoverMinimize()then return end
+if not aA:canHoverMinimize()then return end
 
-task.delay(av,function()
-if aA~=az.hoverRequest or not az:canHoverMinimize()then return end
+task.delay(aw,function()
+if aB~=aA.hoverRequest or not aA:canHoverMinimize()then return end
 
-az:minimize(au,Enum.EasingDirection.InOut)
+aA:minimize(av,Enum.EasingDirection.InOut)
 end)end
 
 
 
-ax.canHoverMinimize=function(az)
-return az.state=="expanded"and not az.keepOpen and not az:commandBarBusy()end
+ay.canHoverMinimize=function(aA)
+return aA.state=="expanded"and not aA.keepOpen and not aA:commandBarBusy()end
 
 
 
@@ -31132,179 +32192,179 @@ return az.state=="expanded"and not az.keepOpen and not az:commandBarBusy()end
 
 
 
-ax.onCommandBarClosed=function(az, aA)
-if not az.hoverToOpen then return end
+ay.onCommandBarClosed=function(aA, aB)
+if not aA.hoverToOpen then return end
 
 
-if az:fingerOnWindow()then return end
+if aA:fingerOnWindow()then return end
 
-local aB=az.hoverRequest
+local aC=aA.hoverRequest
 task.wait()
 
 
-if aB~=az.hoverRequest or az.dragging or not az:canHoverMinimize()then return end
-if az.hovering and not aA then return end
-if az:fingerOnWindow()then return end
+if aC~=aA.hoverRequest or aA.dragging or not aA:canHoverMinimize()then return end
+if aA.hovering and not aB then return end
+if aA:fingerOnWindow()then return end
 
-az:minimize(au,Enum.EasingDirection.InOut)end
-
-
+aA:minimize(av,Enum.EasingDirection.InOut)end
 
 
 
-ax.onMobileEnter=function(az, aA)
-if az.hoverToOpen then return end
+
+
+ay.onMobileEnter=function(aA, aB)
+if aA.hoverToOpen then return end
 
 
 
-if not az:wasMovingRecently()then return end
+if not aA:wasMovingRecently()then return end
 
 task.wait()
 
-if az.dragging or aA()then return end
-if az.state~="expanded"or az.keepOpen then return end
+if aA.dragging or aB()then return end
+if aA.state~="expanded"or aA.keepOpen then return end
 
-az:minimize()end
-
-
+aA:minimize()end
 
 
 
-ax.setDragging=function(az, aA)
-local aB=az.dragging
-az.dragging=aA==true
+
+
+ay.setDragging=function(aA, aB)
+local aC=aA.dragging
+aA.dragging=aB==true
 
 
 
-if aB and not az.dragging and az.hoverToOpen and not az.hovering then
-az:onHoverLeave()
+if aC and not aA.dragging and aA.hoverToOpen and not aA.hovering then
+aA:onHoverLeave()
 end end
 
 
 
 
-ax.setTransparentWhenMinimized=function(az, aA)
-az.transparentWhenMinimized=aA==true
-az:fadeTo(az.state)end
+ay.setTransparentWhenMinimized=function(aA, aB)
+aA.transparentWhenMinimized=aB==true
+aA:fadeTo(aA.state)end
 
 
-ax.minimize=function(az, aA, aB)
+ay.minimize=function(aA, aB, aC)
 
-if az.onMinimize then
-az.onMinimize()
+if aA.onMinimize then
+aA.onMinimize()
 end
 
-az:moveTo("minimized",aA,aB)end
+aA:moveTo("minimized",aB,aC)end
 
 
 
-ax.reflow=function(az)
-az:cancel()
-az.frame.Position=az:targetFor(az.state)
-az:fadeTo(az.state)
-az:setInteractive(az.state~="minimized")end
-
-
-
-
-ax.sleep=function(az)
-az:cancel()
-az.state="minimized"
-az.swipeLocked=false
-az.frame.Position=az:targetFor("minimized")
-az:fadeTo("minimized")
-az:setInteractive(false)end
+ay.reflow=function(aA)
+aA:cancel()
+aA.frame.Position=aA:targetFor(aA.state)
+aA:fadeTo(aA.state)
+aA:setInteractive(aA.state~="minimized")end
 
 
 
 
-ax.onDragEnded=function(az, aA)
-if aA.travel<=aj then
+ay.sleep=function(aA)
+aA:cancel()
+aA.state="minimized"
+aA.swipeLocked=false
+aA.frame.Position=aA:targetFor("minimized")
+aA:fadeTo("minimized")
+aA:setInteractive(false)end
 
-az:moveTo(az.state)
+
+
+
+ay.onDragEnded=function(aA, aB)
+if aB.travel<=aj then
+
+aA:moveTo(aA.state)
 return
 end
 
 
-local aB=math.abs(aA.dy)>=am*math.abs(aA.dx)
-local aC=aB and aA.dy<=-al
-local aD=aB and aA.dy>=al
+local aC=math.abs(aB.dy)>=am*math.abs(aB.dx)
+local aD=aC and aB.dy<=-al
+local aE=aC and aB.dy>=al
 
-if az.state=="minimized"then
-
-if aC then
-az:moveTo("expanded")
-else
-az:moveTo("minimized")
-end
-return
-end
-
-
-if aC then
-az:moveTo("top")
-return
-end
-
-
-if aD and az:isSlideDownMinimize(aA)then
-az:minimize()
-return
-end
+if aA.state=="minimized"then
 
 if aD then
-az:moveTo("expanded")
+aA:moveTo("expanded")
+else
+aA:moveTo("minimized")
+end
 return
 end
 
 
-az:moveTo(az.state)end
+if aD then
+aA:moveTo("top")
+return
+end
+
+
+if aE and aA:isSlideDownMinimize(aB)then
+aA:minimize()
+return
+end
+
+if aE then
+aA:moveTo("expanded")
+return
+end
+
+
+aA:moveTo(aA.state)end
 
 
 
 
-ax.isSlideDownMinimize=function(az, aA)
-if aA.dy>=ak and aA.velocityY>=ao then
+ay.isSlideDownMinimize=function(aA, aB)
+if aB.dy>=ak and aB.velocityY>=ap then
 return true
 end
 
-return az.frame.AbsolutePosition.Y>=az:minimizedTop()-an end
+return aA.frame.AbsolutePosition.Y>=aA:minimizedTop()-an end
 
 
 
 
-ax.minimizedTop=function(az)
-local aA=math.max(az.getScale(),0.01)
-return az.screenGui.AbsoluteSize.Y-az.topBarHeight*aA end
+ay.minimizedTop=function(aA)
+local aB=math.max(aA.getScale(),0.01)
+return aA.screenGui.AbsoluteSize.Y-aA.topBarHeight*aB end
 
 
 
 
 
 
-ax.onListSwipeDown=function(az, aA)
-if az.hoverToOpen or az.swipeLocked then return end
-if az.state=="minimized"or az:commandBarBusy()then return end
+ay.onListSwipeDown=function(aA, aB)
+if aA.hoverToOpen or aA.swipeLocked then return end
+if aA.state=="minimized"or aA:commandBarBusy()then return end
 
-if az.state=="top"then
-if(aA or 0)>=az:minimizedTop()-an then
-az:minimize()
+if aA.state=="top"then
+if(aB or 0)>=aA:minimizedTop()-an then
+aA:minimize()
 end
 return
 end
 
-az:minimize()end
+aA:minimize()end
 
 
 
-ax.commandBarBusy=function(az)
-return az.commandBarInUse~=nil and az.commandBarInUse()==true end
+ay.commandBarBusy=function(aA)
+return aA.commandBarInUse~=nil and aA.commandBarInUse()==true end
 
 
 
-ax.fingerOnWindow=function(az)
-for aA,aB in az.touches do
-if az:isOverWindow(aB)then
+ay.fingerOnWindow=function(aA)
+for aB,aC in aA.touches do
+if aA:isOverWindow(aC)then
 return true
 end
 end
@@ -31313,74 +32373,74 @@ return false end
 
 
 
-ax.onInputChanged=function(az, aA)
-if aA.UserInputType~=Enum.UserInputType.Touch then return end
-if az.touches[aA]==nil then return end
+ay.onInputChanged=function(aA, aB)
+if aB.UserInputType~=Enum.UserInputType.Touch then return end
+if aA.touches[aB]==nil then return end
 
-az.touches[aA]=aA.Position
+aA.touches[aB]=aB.Position
 
-if az:isOverWindow(aA.Position)then
-az:noteInteraction()
+if aA:isOverWindow(aB.Position)then
+aA:noteInteraction()
 end
 
-local aB=az.outsideTouches[aA]
-if aB and(aA.Position-aB).Magnitude>=aq then
-az:onOutsideSwipe()
+local aC=aA.outsideTouches[aB]
+if aC and(aB.Position-aC).Magnitude>=ar then
+aA:onOutsideSwipe()
 end end
 
 
 
 
 
-ax.onOutsideSwipe=function(az)
-if az.hoverToOpen or az.dragging or az.swipeLocked then return end
-if az.state~="expanded"or az.keepOpen or az:commandBarBusy()then return end
+ay.onOutsideSwipe=function(aA)
+if aA.hoverToOpen or aA.dragging or aA.swipeLocked then return end
+if aA.state~="expanded"or aA.keepOpen or aA:commandBarBusy()then return end
 
-table.clear(az.outsideTouches)
-az:minimize()end
+table.clear(aA.outsideTouches)
+aA:minimize()end
 
 
-ax.onInputBegan=function(az, aA)
-if aA.UserInputType==Enum.UserInputType.Touch then
-az.touches[aA]=aA.Position
+ay.onInputBegan=function(aA, aB)
+if aB.UserInputType==Enum.UserInputType.Touch then
+aA.touches[aB]=aB.Position
 
-if az:isOverWindow(aA.Position)then
-az:noteInteraction()
+if aA:isOverWindow(aB.Position)then
+aA:noteInteraction()
 else
-az.outsideTouches[aA]=aA.Position
+aA.outsideTouches[aB]=aB.Position
 end
 end
 
-if not aw[aA.UserInputType]then return end
+if not ax[aB.UserInputType]then return end
 
-az.press={
-type=aA.UserInputType,
+aA.press={
+type=aB.UserInputType,
 time=os.clock(),
-position=aA.Position,
-inside=az:isOverWindow(aA.Position),
+position=aB.Position,
+inside=aA:isOverWindow(aB.Position),
 
-startedExpanded=az.state=="expanded",
+startedExpanded=aA.state=="expanded",
 }end
 
 
 
-ax.onInputEnded=function(az, aA)
-if aA.UserInputType==Enum.UserInputType.Touch then
-az.touches[aA]=nil
-az.outsideTouches[aA]=nil
+ay.onInputEnded=function(aA, aB)
+if aB.UserInputType==Enum.UserInputType.Touch then
+aA.touches[aB]=nil
+aA.outsideTouches[aB]=nil
 end
 
-local aB=az.press
-if not aB or aA.UserInputType~=aB.type then return end
-az.press=nil
+local aC=aA.press
+if not aC or aB.UserInputType~=aC.type then return end
+aA.press=nil
 
-local aC=os.clock()-aB.time
-local aD=(aA.Position-aB.position).Magnitude
+local aD=os.clock()-aC.time
+local aE=(aB.Position-aC.position).Magnitude
 
-if aB.inside then
+if aC.inside then
 
-if aC<=ai and aD<=aj and az.state=="minimized"then
-az:expand()
+if aD<=ai and aE<=aj and aA.state=="minimized"then
+aA:expand()
 end
 
 return
@@ -31388,32 +32448,32 @@ end
 
 
 
-local aE=aC<=ap and aD<=aj
+local aF=aD<=aq and aE<=aj
 
-if aE and aB.startedExpanded and not az.hoverToOpen and az.state=="expanded"and not az.keepOpen
-and not az:commandBarBusy()and not az:wasMovingRecently()then
-az:minimize()
+if aF and aC.startedExpanded and not aA.hoverToOpen and aA.state=="expanded"and not aA.keepOpen
+and not aA:commandBarBusy()and not aA:wasMovingRecently()then
+aA:minimize()
 end end
 
 
-ax.destroy=function(az)
-az:cancel()
-az.hoverRequest=az.hoverRequest+1
+ay.destroy=function(aA)
+aA:cancel()
+aA.hoverRequest=aA.hoverRequest+1
 
-for aA,aB in az.connections do
-ab:disconnect(aB)
+for aB,aC in aA.connections do
+ab:disconnect(aC)
 end
-table.clear(az.connections)
-table.clear(az.touches)
-table.clear(az.outsideTouches)end
+table.clear(aA.connections)
+table.clear(aA.touches)
+table.clear(aA.outsideTouches)end
 
 
-return ax end a.dX=function()local ab=a.cache.dX if not ab then ab={c=aa()}a.cache.dX=ab end return ab.c end end do local aa=function()
+return ay end a.d4=function()local ab=a.cache.d4 if not ab then ab={c=aa()}a.cache.d4=ab end return ab.c end end do local aa=function()
 
 
 
 local aa=a.aG()
-local ab=a.c7()
+local ab=a.dc()
 local ac=a.b()
 local ad=a.a()
 local ae=a.aL()
@@ -31427,40 +32487,40 @@ local aj=a.n()
 local ak=a.d()
 local al=a.aV()
 
-local am=a.c0()
-local an=a.c5()
-local ao=a.c_()
-local ap=a.dn()
+local am=a.c1()
+local an=a.c0()
+local ao=a.dt()
 
-local aq=a.cY()
-local ar=a.aU()
-local as=a.da()
+local ap=a.cZ()
+local aq=a.aU()
+local ar=a.df()
 
-local at=a.dq()
-local au=a.c6()
-local av=a.dr()
+local as=a.dv()
+local at=a.c2()
+local au=a.dw()
+local av=a.c4()
 
-local aw=a.ds()
-local ax=a.dv()
-local ay=a.dx()
-local az=a.dE()
-local aA=a.dG()
-local aB=a.dI()
-local aC=a.dT()
-local aD=a.dW()
+local aw=a.dx()
+local ax=a.dA()
+local ay=a.dD()
+local az=a.dM()
+local aA=a.dO()
+local aB=a.dQ()
+local aC=a.d0()
+local aD=a.d3()
 
-local aE=a.dz()
-local aG=a.dX()
+local aE=a.dF()
+local aF=a.d4()
 
-local aH=450
-local aI=au.uiScale
+local aG=450
+local aH=at.uiScale
 
 local aJ={
 awoken=false,
 }local aK=function(
 
 aK)
-local aL=type(aK)=="string"and aq[aK:lower()]
+local aL=type(aK)=="string"and ap[aK:lower()]
 
 if aL and aL.Colors and aL.Font then
 return aK
@@ -31505,7 +32565,7 @@ return aM.screenGui end
 aJ.setupTheme=function(aM)
 ak:debug("interface: initializing theme service")
 
-ao:init({
+an:init({
 theme=aK(aa.theme.selectedTheme),
 })end
 
@@ -31513,10 +32573,10 @@ theme=aK(aa.theme.selectedTheme),
 aJ.setupScreenGui=function(aM)
 local aN=aM:createScreenGui()
 
-aN.Parent=ar
+aN.Parent=aq
 ac.screenGui=aN
 
-aI.Parent=aN end
+aH.Parent=aN end
 
 
 aJ.setupScale=function(aM)
@@ -31563,7 +32623,7 @@ return aN end
 
 
 aJ.calculateScale=function(aM, aN)
-return(aM.screenGui.AbsoluteSize.Y/aH)*aN end
+return(aM.screenGui.AbsoluteSize.Y/aG)*aN end
 
 
 aJ.setScale=function(aM, aN)
@@ -31578,14 +32638,14 @@ aj:setValue("interface.uiScale",aN)
 aj:save()
 end
 
-au:setScale(aN)
+at:setScale(aN)
 aM:updateMainFramePosition()end
 
 
 aJ.calculateMainFramePosition=function(aM, aN)
 local aO=aM.mainFrame
 local aP=aM.screenGui
-local aQ=au:getScale()
+local aQ=at:getScale()
 local aR=aO.Size
 
 aN=aN or aO.Position
@@ -31640,17 +32700,14 @@ aJ.createMainFrame=function(aM)
 local aN=aw:create()
 local aO=aN.mainFrame
 
-aN.titleLabel.Text=at.getDisplayName()
+aN.titleLabel.Text=as.getDisplayName()
 
 aM.mainFrame=aO
 aM.topBar=aN.topBar
 aM.buttons=aN.buttons
 
 
-ap:attach(aO,aN.background)
-
-an:loadImage(aM.buttons.settings,"lucide-settings")
-an:loadImage(aM.buttons.reference,"lucide-book-open")
+ao:attach(aO,aN.background)
 
 aM:createMainScroll(aO)
 
@@ -31673,14 +32730,14 @@ end
 
 if aP=="keepIY"and aQ and ad.queueteleport==nil then
 aM:setKeepIY(false)
-as:notify("Keepiy","your exploit does not support queueteleport")
+ar:notify("Keepiy","your exploit does not support queueteleport")
 end
 end,
 
 
 interface={
 getScale=function()
-return au:getScale()
+return at:getScale()
 end,
 
 setScale=function(aP)
@@ -31719,6 +32776,7 @@ configs={
 placeholderText=aa.ui.commands.placeholderText,
 padding=aa.ui.commands.padding,
 labelSize=aa.ui.commands.labelSize,
+rowChars=aa.ui.commands.rowChars,
 textSize=aa.ui.commands.textSize,
 },
 })
@@ -31795,10 +32853,12 @@ return aB:open(aN or"chat")end
 aJ.dragMainFrame=function(aM, aN)
 aN.Size=aa.ui.window.windowSize
 
+av.attach(aN)
+
 aN.Position=UDim2.fromOffset(1e5,1e5)
 aN.Position=aM:calculateMainFramePosition()
 
-aM.dock=aG.new({
+aM.dock=aF.new({
 frame=aN,
 screenGui=aM.screenGui,
 topBarHeight=aM.topBar.Size.Y.Offset,
@@ -31808,7 +32868,7 @@ clampPosition=function(aO)
 return aM:calculateMainFramePosition(aO)
 end,
 getScale=function()
-return au:getScale()
+return at:getScale()
 end,
 commandBarInUse=function()
 return aM:isCommandBarInUse()
@@ -32019,9 +33079,10 @@ return aO end
 
 
 aJ.paintTopButton=function(aN, aO, aP)
-if not aO then return end
+local aQ=aO and aO:FindFirstChild("Icon")
+if not aQ then return end
 
-ao:addObject(aO,{
+an:addObject(aQ,{
 ImageColor3=if aP then"Colors.Primary"else"Colors.Icons",
 })end
 
@@ -32033,8 +33094,6 @@ local aP=aO:create()
 aO.onOpenChanged=function(aQ)
 aN:paintTopButton(aN.buttons.reference,aQ)
 end
-
-an:loadImage(aO.closeIcon,"lucide-custom-x")
 
 aP.Parent=aN.screenGui
 aN.reference=aO
@@ -32065,10 +33124,10 @@ aN.partPathWindow:open(aO)end
 
 
 aJ.createNotifications=function(aN)
-local aO=as:getContainer(aN.screenGui)
+local aO=ar:getContainer(aN.screenGui)
 aN.notificationsContainer=aO
 
-as.onLayoutChanged=function()
+ar.onLayoutChanged=function()
 aN:updateNotificationsPosition()
 end
 
@@ -32084,11 +33143,11 @@ if not(aO and aP and aQ)then return end
 
 
 
-local aR=au:getScale()
+local aR=at:getScale()
 local aS=aQ.AbsoluteSize/aR
 
 local aT=aP.Position
-local aU=av.compute({
+local aU=au.compute({
 x={scale=aT.X.Scale,offset=aT.X.Offset},
 y={scale=aT.Y.Scale,offset=aT.Y.Offset},
 width=aP.Size.X.Offset,
@@ -32101,7 +33160,9 @@ width=aO.Size.X.Offset,
 },ab.gapToWindow)
 
 
-as:setRoom(aU.room)
+ar:setRoom(aU.room)
+ar:setSide(aU.anchorX==0)
+ar:setEdge(aU.edge)
 
 aO.AnchorPoint=Vector2.new(aU.anchorX,aU.anchorY)
 aO.Position=UDim2.new(aU.x.scale,aU.x.offset,aU.y.scale,aU.y.offset)end
@@ -32109,7 +33170,7 @@ aO.Position=UDim2.new(aU.x.scale,aU.x.offset,aU.y.scale,aU.y.offset)end
 
 aJ.destroy=function(aN)
 aN:stopShowKeys()
-as:destroy()
+ar:destroy()
 if aN.dock then
 aN.dock:destroy()
 aN.dock=nil
@@ -32130,7 +33191,7 @@ aN.screenGui=nil
 aN.awoken=false end
 
 
-return aJ end a.dY=function()local ab=a.cache.dY if not ab then ab={c=aa()}a.cache.dY=ab end return ab.c end end do local aa=function()a.e()
+return aJ end a.d5=function()local ab=a.cache.d5 if not ab then ab={c=aa()}a.cache.d5=ab end return ab.c end end do local aa=function()a.e()
 
 
 :init()a.u()
@@ -32139,17 +33200,17 @@ return aJ end a.dY=function()local ab=a.cache.dY if not ab then ab={c=aa()}a.cac
 
 
 
-local aa=a.dc()
-local ab=a.de()
+local aa=a.dh()
+local ab=a.dj()
 local ac=a.af()
-local ad=a.cP()
-local ae=a.dk()
+local ad=a.cQ()
+local ae=a.dq()
 local af=a.cJ()
-local ag=a.di()
+local ag=a.dn()
 
 
 
-local ah=a.dY()
+local ah=a.d5()
 
 local ai={}
 
@@ -32172,7 +33233,7 @@ ah:awake()
 ae.start()end
 
 
-return ai end a.dZ=function()local ab=a.cache.dZ if not ab then ab={c=aa()}a.cache.dZ=ab end return ab.c end end end
+return ai end a.d6=function()local ab=a.cache.d6 if not ab then ab={c=aa()}a.cache.d6=ab end return ab.c end end end
 
 
 
@@ -32193,4 +33254,4 @@ return ai end a.dZ=function()local ab=a.cache.dZ if not ab then ab={c=aa()}a.cac
 
 
 
-return a.dZ():boot()
+return a.d6():boot()
