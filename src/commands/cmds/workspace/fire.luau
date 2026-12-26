@@ -99,7 +99,7 @@ return {
 		args = {
 			optional = true,
 			kind = "boolean",
-			name = "teleport to prompt"
+			name = "teleport"
 		},
 		run = function(self, args)
 			local fireproximityprompt = self:expectExploit("fireproximityprompt")

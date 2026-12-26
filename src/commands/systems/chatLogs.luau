@@ -111,7 +111,8 @@ local function sendWebhook(player: Player, message: string)
 	end)
 end
 
-local function onChat(player: Player, message: string)
+-- notSent: why the message was refused, or nil when it was sent
+local function onChat(player: Player, message: string, notSent: string?)
 	if not chatLogs.chatEnabled then
 		return
 	end
@@ -119,9 +120,12 @@ local function onChat(player: Player, message: string)
 	addEntry("chat", {
 		name = player.Name,
 		message = message,
+		notSent = notSent,
 		color = nameColor.forPlayer(player, chatSender.isLegacy()),
 	})
-	sendWebhook(player, message)
+	if not notSent then
+		sendWebhook(player, message)
+	end
 end
 
 -- Connects the chat and join hooks once. Players who join later are hooked too.
@@ -173,7 +177,7 @@ function chatLogs.start()
 				message = `(rephrased) {textChatMessage.RewrittenText}`
 			end
 
-			onChat(player, message)
+			onChat(player, message, chatSender.failureOf(textChatMessage))
 		end)
 	end
 end
@@ -211,7 +215,7 @@ function chatLogs.save(kind: string): (boolean, string)
 	local lines = {}
 	for _, entry in chatLogs.entries[kind] do
 		if kind == "chat" then
-			table.insert(lines, `[{entry.time}] {entry.name}: {entry.message}`)
+			table.insert(lines, `[{entry.time}] {entry.name}: {entry.message}{if entry.notSent then ` (not sent: {entry.notSent})` else ""}`)
 		else
 			table.insert(lines, `[{entry.time}] {entry.name} ({entry.userId}) joined`)
 		end

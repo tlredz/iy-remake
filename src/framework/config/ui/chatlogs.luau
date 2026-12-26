@@ -64,8 +64,10 @@ return {
 		joinCopied = "User ID copied to the clipboard:",
 		noClipboard = "Your executor has no clipboard function",
 
-		-- a game with platform-integrated chat (TextChatService.PlatformIntegratedChat) gives scripts an empty text
-		noText = "(text not available in this game)",
-		noTextCopied = "Roblox does not give the text of this message to scripts",
+		notSent = "not sent",
+
+		-- Roblox can give an empty text: a refused message, or a game with TextChatService.PlatformIntegratedChat
+		noText = "(no text)",
+		noTextCopied = "This message has no text to copy",
 	},
 }

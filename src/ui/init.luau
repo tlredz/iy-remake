@@ -143,7 +143,7 @@ function interface:createScreenGui()
 	local screenGui = createService.new("ScreenGui", {
 		IgnoreGuiInset = true,
 		Name = tools.randomString(math.random(30, 50)),
-		DisplayOrder = (2 ^ 31) - 1,
+		DisplayOrder = frameworkSettings.ui.displayOrder.window,
 	})
 
 	self.screenGui = screenGui
@@ -279,6 +279,10 @@ function interface:createMainFrame()
 			setHidden = function(hidden: boolean)
 				self:setHidden(hidden)
 			end,
+
+			redrawCommands = function()
+				self.commands:redraw()
+			end,
 		},
 	})
 	self.settings:create(mainFrame, self.scrollHolder, { self.scrollContainer, self.scrollBarFrame })
@@ -381,7 +385,7 @@ end
 function interface:dragMainFrame(mainFrame)
 	mainFrame.Size = frameworkSettings.ui.window.windowSize
 
-	windowCorners.attach(mainFrame)
+	windowCorners.attach(mainFrame, { mainFrame.Background })
 
 	mainFrame.Position = UDim2.fromOffset(1e5, 1e5)
 	mainFrame.Position = self:calculateMainFramePosition()

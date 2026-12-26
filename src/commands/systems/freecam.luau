@@ -5,9 +5,9 @@
 -- stop it first, otherwise it would keep overriding the camera every frame.
 --
 -- On a computer the keyboard moves and the mouse turns. Holding the boost key (Settings > Command Settings) makes it
--- faster, the same as the BOOST button on a phone. On a phone or tablet (isMobile)
+-- faster, the same as the boost button (a bolt) on a phone. On a phone or tablet (isMobile)
 -- the Roblox thumbstick moves, the same way it flies the character. Buttons on screen go up and down,
--- BOOST (held) makes it faster, the X button turns it off, TP turns it off and moves the character to the camera, and
+-- the bolt (held) makes it faster, the X turns it off, the pin turns it off and moves the character to the camera, and
 -- dragging on the right half of the screen turns the
 -- camera. A finger on the left half only moves the thumbstick. The character is anchored meanwhile, so it does not walk away, and the Roblox jump
 -- button is hidden, since jumping does nothing then.
@@ -19,9 +19,10 @@ local playerService = require("../../framework/services/playerService")
 local localPlayer = require("../../framework/services/localPlayer")
 
 local isMobile = require("../../framework/environment/isMobile")
-local coreGui = require("../../ui/coreGui")
-local tools = require("../../utils/tools")
 local objectDecoy = require("./objectDecoy")
+local touchButtons = require("./touchButtons")
+local holdButtons = require("./holdButtons")
+local jumpButton = require("./jumpButton")
 
 local ContextActionService = robloxServices.ContextActionService
 local UserInputService = robloxServices.UserInputService
@@ -39,7 +40,6 @@ local GARBAGE_NAME = "freecam"
 local KEYS_ACTION = "freecamKeys"
 local MOUSE_ACTION = "freecamMouse"
 local ACTION_PRIORITY = Enum.ContextActionPriority.High.Value
-local GUI_NAME = tools.randomString(math.random(30, 50))
 
 local MOVE_KEYS = {
 	Enum.KeyCode.W,
@@ -67,9 +67,6 @@ local NEAR_PLANE = 0.1
 local MAX_FOCUS_DISTANCE = 512
 
 local TOUCH_LOOK_SCALE = 1 -- same turn speed as the mouse; raise it if drags feel too slow on a phone
-local BUTTON_SIZE = 64
-local EDGE_OFFSET = 24
-local BOTTOM_OFFSET = 40 -- keeps the controls clear of the home indicator on phones
 
 local function sinkInput()
 	return Enum.ContextActionResult.Sink
@@ -164,109 +161,29 @@ local function isOverControls(garbage, position: Vector3): boolean
 	return false
 end
 
--- The up and down buttons and the close button. The Roblox thumbstick needs no control of its own.
+-- The buttons on the screen (touchButtons), in the same places as the ones of fly. Up, down and boost are held, and the
+-- other two are tapped. The Roblox thumbstick needs no control of its own.
 local function createControls(self, garbage)
-	local gui = createService.new("ScreenGui", coreGui, {
-		Name = GUI_NAME,
-		ResetOnSpawn = false,
-		DisplayOrder = 50,
-	})
-	garbage.gui = gui
+	local pad = touchButtons.new(self)
+	garbage.pad = pad
+	garbage.controls = pad.controls
+	garbage.holds = pad.holds
+	holdButtons.setCovered(true)
 
-	-- Up and down are held: they count while a finger stays on the button
-	local function holdButton(name: string, text: string, position: UDim2)
-		local button = createService.new("TextButton", gui, {
-			Name = name,
-			AnchorPoint = Vector2.new(1, 1),
-			Position = position,
-			Size = UDim2.fromOffset(BUTTON_SIZE, BUTTON_SIZE),
-			BackgroundColor3 = Color3.new(0, 0, 0),
-			BackgroundTransparency = 0.5,
-			AutoButtonColor = false,
-			Text = text,
-			TextColor3 = Color3.new(1, 1, 1),
-			TextScaled = true,
-			Active = true,
-		})
-
-		table.insert(garbage.controls, button)
-		table.insert(garbage.connections, self:connect(button.InputBegan, function(input)
-			if isTouch(input) then
-				garbage.holds[name] = input
-			end
-		end))
-	end
-
-	holdButton("rise", "UP", UDim2.new(1, -EDGE_OFFSET, 1, -BOTTOM_OFFSET - BUTTON_SIZE - 12))
-	holdButton("fall", "DOWN", UDim2.new(1, -EDGE_OFFSET, 1, -BOTTOM_OFFSET))
-	holdButton("boost", "BOOST", UDim2.new(1, -EDGE_OFFSET - BUTTON_SIZE - 12, 1, -BOTTOM_OFFSET))
-
-	local close = createService.new("TextButton", gui, {
-		Name = "Close",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -EDGE_OFFSET, 0, EDGE_OFFSET),
-		Size = UDim2.fromOffset(BUTTON_SIZE, BUTTON_SIZE),
-		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.5,
-		AutoButtonColor = false,
-		Text = "X",
-		TextColor3 = Color3.new(1, 1, 1),
-		TextScaled = true,
-		Active = true,
-	})
-
-	table.insert(garbage.controls, close)
-	table.insert(garbage.connections, self:connect(close.Activated, function()
+	pad:addUpDown("rise", "fall")
+	pad:addClose(function()
 		freecam.stop(self)
-	end))
+	end)
+	pad:add("boost", { icon = "lucide-zap", slot = "action" })
 
-	-- TP turns freecam off and puts the character where the camera is (freecam.teleport)
-	local teleport = createService.new("TextButton", gui, {
-		Name = "Teleport",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -EDGE_OFFSET - BUTTON_SIZE - 12, 0, EDGE_OFFSET),
-		Size = UDim2.fromOffset(BUTTON_SIZE, BUTTON_SIZE),
-		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.5,
-		AutoButtonColor = false,
-		Text = "TP",
-		TextColor3 = Color3.new(1, 1, 1),
-		TextScaled = true,
-		Active = true,
+	-- turns freecam off and puts the character where the camera is
+	pad:add("teleport", {
+		icon = "lucide-map-pin",
+		slot = "extra",
+		onTap = function()
+			freecam.teleport(self)
+		end,
 	})
-
-	table.insert(garbage.controls, teleport)
-	table.insert(garbage.connections, self:connect(teleport.Activated, function()
-		freecam.teleport(self)
-	end))
-
-	-- Lifting a finger lets go of whatever it was holding
-	table.insert(garbage.connections, self:connect(UserInputService.InputEnded, function(input)
-		for name, touch in garbage.holds do
-			if input == touch then
-				garbage.holds[name] = nil
-			end
-		end
-	end))
-end
-
--- The Roblox jump button does nothing while the character is anchored, so it is hidden while freecam is on.
--- It is put back when freecam stops. If it shows again on its own, it is hidden again.
-local function hideJumpButton(self, garbage)
-	local playerGui = robloxServices.Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
-	local touchGui = playerGui and playerGui:FindFirstChild("TouchGui")
-	local jumpButton = touchGui and touchGui:FindFirstChild("JumpButton", true)
-	if not jumpButton then return end
-
-	garbage.jumpButton = jumpButton
-	garbage.jumpVisible = jumpButton.Visible
-	jumpButton.Visible = false
-
-	table.insert(garbage.connections, self:connect(jumpButton:GetPropertyChangedSignal("Visible"), function()
-		if jumpButton.Visible then
-			jumpButton.Visible = false
-		end
-	end))
 end
 
 -- The thumbstick would walk the character, so it is anchored in place while the camera flies
@@ -312,7 +229,7 @@ local function stepFreecam(self, garbage, dt: number)
 	)
 
 	local shift = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and SHIFT_MULTIPLIER or 1
-	-- the boost is held: the BOOST button on a phone, or the boost key (Settings > Command Settings) on a computer
+	-- the boost is held: the bolt button on a phone, or the boost key (Settings > Command Settings) on a computer
 	local boostHeld = garbage.holds.boost or UserInputService:IsKeyDown(keyboardService:getBinding("freecamBoost"))
 	local boost = if boostHeld then freecam.getBoost(self) else 1
 	local speed = (self.privateEnv.freecamSpeed or freecam.DEFAULT_SPEED) * garbage.navMultiplier * shift * boost
@@ -378,12 +295,11 @@ function freecam.stop(self): boolean
 	ContextActionService:UnbindAction(KEYS_ACTION)
 	ContextActionService:UnbindAction(MOUSE_ACTION)
 
-	if garbage.gui then
-		garbage.gui:Destroy()
+	if garbage.pad then
+		garbage.pad:destroy()
+		holdButtons.setCovered(false)
 	end
-	if garbage.jumpButton then
-		garbage.jumpButton.Visible = garbage.jumpVisible
-	end
+	jumpButton.release(GARBAGE_NAME)
 	releaseCharacter(garbage)
 	
 	local cameraSubject = garbage.cameraSubject
@@ -479,7 +395,7 @@ local function startFreecam(self, position: Vector3?)
 	if isMobile then
 		freezeCharacter(self, garbage)
 		guarded(self, "buttons", createControls, self, garbage)
-		guarded(self, "jump button", hideJumpButton, self, garbage)
+		guarded(self, "jump button", jumpButton.hide, GARBAGE_NAME)
 		
 		table.insert(garbage.connections, self:connect(UserInputService.InputBegan, function(input, gameProcessed)
 			if gameProcessed or not isTouch(input) then return end

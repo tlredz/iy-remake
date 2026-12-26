@@ -29,14 +29,13 @@ end
 
 local function build(page: ScrollingFrame, ctx)
 	local list = widgets.list(page)
-	widgets.pageTop(list, config.pages.aliases.title, ctx.back)
+	widgets.pageTop(list, nil, ctx.back) -- the first header under it already says what the page is
 
 	widgets.header(list, TEXT.addTitle)
 	local aliasBox = widgets.textBox(list, TEXT.aliasHint)
 	local commandBox = widgets.textBox(list, TEXT.commandHint)
 
-	local addRow = widgets.row(list)
-	widgets.label(addRow, TEXT.addButton, 0)
+	local addRow = widgets.addButton(list, TEXT.addButton)
 
 	local note = widgets.note(list, "")
 
@@ -94,7 +93,7 @@ local function build(page: ScrollingFrame, ctx)
 			local row = widgets.row(rows)
 
 			widgets.label(row, alias, VALUE.aliasWidth + 2 * PANEL.padding)
-			widgets.value(row, tostring(aliases[alias]), VALUE.aliasWidth)
+			widgets.valueText(row, tostring(aliases[alias]), VALUE.aliasWidth)
 
 			row.Activated:Connect(function()
 				local removed, target = customAliases.remove(commandsList, alias)

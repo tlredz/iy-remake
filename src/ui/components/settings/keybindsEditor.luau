@@ -97,7 +97,7 @@ local function makePage(pageConfig)
 
 		for _, group in pageConfig.groups do
 			if group.title then
-				widgets.header(list, group.title)
+				widgets.header(list, `#{group.title:lower()}`)
 			end
 
 			table.insert(keys, group.key)

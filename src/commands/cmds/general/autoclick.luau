@@ -65,12 +65,12 @@ return {
 		args = {
 			{
 				kind = "number",
-				name = "click delay",
+				name = "delay",
 				optional = true
 			},
 			{
 				kind = "number",
-				name = "release delay",
+				name = "hold",
 				optional = true
 			}
 		},
@@ -103,12 +103,12 @@ return {
 			},
 			{
 				kind = "number",
-				name = "click delay",
+				name = "delay",
 				optional = true
 			},
 			{
 				kind = "number",
-				name = "release delay",
+				name = "hold",
 				optional = true
 			}
 		},

@@ -23,6 +23,12 @@ return {
 	
 	ui = {
 		defaultTheme = "Dark",
+		-- the DisplayOrder of the ScreenGuis. The highest number there is goes to the buttons of a phone (fly, freecam), so
+		-- the window never covers them
+		displayOrder = {
+			window = (2 ^ 31) - 2,
+			touchButtons = (2 ^ 31) - 1,
+		},
 		scale = {
 			minScale = 0.8,
 			maxScale = 2.0,
@@ -30,6 +36,8 @@ return {
 		},
 		-- the saved flag of the Use legacy icons box (Edit Theme), read by ui/services/assetsService
 		legacyIconsKey = "interface.legacyIcons",
+		-- the saved flag of the Simple Command List box (Settings > Interface), read by ui/components/commands
+		simpleListKey = "interface.simpleCommandList",
 		commands = {
 			padding = 0,
 			labelSize = 18, -- 10 rows fill the 180 px of the list (ui/init createMainScroll), with no empty space under them

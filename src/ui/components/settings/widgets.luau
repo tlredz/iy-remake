@@ -3,7 +3,7 @@
 -- row buttons, text boxes, keybind boxes and notes. They are themed through ThemeTag, so they follow the theme when it changes.
 --
 -- A list is where rows and headers go, one after another. It is a table made by widgets.list around a frame that
--- has a UIListLayout (a page, or a group made by widgets.group). A header restarts the row stripes.
+-- has a UIListLayout (a page, or a group made by widgets.group).
 
 local createService = require("../../services/createService")
 local assetsService = require("../../services/assetsService")
@@ -53,7 +53,7 @@ function widgets.page(holder: Frame, name: string, position: UDim2): ScrollingFr
 		createService.new("UIPadding", {
 			PaddingLeft = UDim.new(0, PANEL.padding),
 			PaddingRight = UDim.new(0, PANEL.padding),
-			PaddingTop = UDim.new(0, PANEL.padding),
+			PaddingTop = UDim.new(0, PANEL.padding - PANEL.topGap), -- the panel already starts topGap under the command bar
 			PaddingBottom = UDim.new(0, PANEL.padding),
 		}),
 		createService.new("UIListLayout", {
@@ -150,12 +150,13 @@ local function newRow(list, stripe: number): TextButton
 	return row
 end
 
--- adds a row: a button that holds a label, a box or a value box. Rows alternate stripes
+-- adds a row: a button that holds a label, a box or a value box. It has no background until the pointer is over it: the
+-- space between the rows already keeps them apart
 function widgets.row(list): TextButton
 	list.order += 1
 	list.index += 1
 
-	return newRow(list, if list.index % 2 == 1 then PANEL.stripeTransparency else 1)
+	return newRow(list, 1)
 end
 
 -- adds an action row, such as Reset to defaults. It is solid, so it reads as a button
@@ -164,6 +165,29 @@ function widgets.actionRow(list): TextButton
 	list.index += 1
 
 	return newRow(list, 0)
+end
+
+-- the button that adds what was written in the boxes over it. It looks like the Add button of widgets.formRow
+function widgets.addButton(list, text: string): TextButton
+	list.order += 1
+
+	return createService.new("TextButton", "Add", list.parent, {
+		AutoButtonColor = false,
+		BorderSizePixel = 0,
+		LayoutOrder = list.order,
+		Size = UDim2.new(1, 0, 0, PANEL.rowHeight),
+		Text = text,
+		TextSize = TEXT.label,
+		ThemeTag = {
+			BackgroundColor3 = "Colors.Primary",
+			Font = "Font.Normal",
+			TextColor3 = "Colors.Text.Default",
+		},
+
+		createService.new("UICorner", {
+			CornerRadius = UDim.new(0, VALUE.cornerRadius),
+		}),
+	})
 end
 
 -- a row of buttons side by side, sharing the width of the page with a gap between them. Each one has an icon and a
@@ -390,6 +414,24 @@ function widgets.value(row: GuiObject, text: string, width: number): (Frame, Tex
 	return value, label
 end
 
+-- a text at the right of a row that is only read: it has no box, so what has one is what can be changed. Returns its label
+function widgets.valueText(row: GuiObject, text: string, width: number): TextLabel
+	return createService.new("TextLabel", "Value", row, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		BackgroundTransparency = 1,
+		Position = UDim2.new(1, -PANEL.padding, 0.5, 0),
+		Size = UDim2.fromOffset(width, VALUE.height),
+		Text = text,
+		TextSize = TEXT.value,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		ThemeTag = {
+			Font = "Font.MonoSpace",
+			TextColor3 = "Colors.Text.Darker",
+		},
+	})
+end
+
 -- a value box that can be typed in: like widgets.value, but the box holds the text that is typed. Returns the TextBox
 function widgets.valueInput(row: GuiObject, text: string, width: number): TextBox
 	return createService.new("TextBox", "ValueInput", row, {
@@ -421,12 +463,14 @@ end
 function widgets.slider(row: GuiObject, label: string, value: number, onChanged: (number) -> (), format: ((number) -> string)?)
 	widgets.label(row, label, SLIDER.width + SLIDER.valueWidth + PANEL.rowGap + PANEL.padding)
 
+	-- half of the knob sticks out at each end of the track, so the track is that much shorter: with the knob at an end, the
+	-- slider still takes SLIDER.width, and its right side lines up with the boxes of the other rows
 	local track = createService.new("TextButton", "Track", row, {
 		AnchorPoint = Vector2.new(1, 0.5),
 		AutoButtonColor = false,
 		BackgroundTransparency = 1,
-		Position = UDim2.new(1, -PANEL.padding, 0.5, 0),
-		Size = UDim2.fromOffset(SLIDER.width, SLIDER.hitHeight),
+		Position = UDim2.new(1, -(PANEL.padding + SLIDER.knobSize / 2), 0.5, 0),
+		Size = UDim2.fromOffset(SLIDER.width - SLIDER.knobSize, SLIDER.hitHeight),
 		Text = "",
 	})
 
@@ -689,18 +733,16 @@ function widgets.choices(list, labels: { string }, onSelect: (number) -> (), col
 	list.order += 1
 
 	local gap = PANEL.rowGap
+	local height = PANEL.rowHeight - 3
+	local lines = math.ceil(#labels / columns)
+
+	-- placed by hand, like widgets.buttonRow: a UIGridLayout needs spare room or its last column drops to the next line, and
+	-- with it the grid was narrower than the rows around it
 	local frame = createService.new("Frame", "Choices", list.parent, {
-		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		LayoutOrder = list.order,
-		Size = UDim2.new(1, 0, 0, 0),
-
-		createService.new("UIGridLayout", {
-			CellPadding = UDim2.fromOffset(gap, gap),
-			CellSize = UDim2.new(1 / columns, -gap * (columns - 1) / columns - 1, 0, PANEL.rowHeight - 3),
-			SortOrder = Enum.SortOrder.LayoutOrder,
-		}),
+		Size = UDim2.new(1, 0, 0, lines * (height + gap) - gap),
 	})
 
 	local buttons = {}
@@ -715,10 +757,14 @@ function widgets.choices(list, labels: { string }, onSelect: (number) -> (), col
 	end
 
 	for index, label in labels do
+		local column = (index - 1) % columns
+		local line = (index - 1) // columns
+
 		local button = createService.new("TextButton", "Choice", frame, {
 			AutoButtonColor = false,
 			BorderSizePixel = 0,
-			LayoutOrder = index,
+			Position = UDim2.new(column / columns, column * gap / columns, 0, line * (height + gap)),
+			Size = UDim2.new(1 / columns, -gap * (columns - 1) / columns, 0, height),
 			Text = label,
 			TextSize = TEXT.value,
 			TextTruncate = Enum.TextTruncate.AtEnd,

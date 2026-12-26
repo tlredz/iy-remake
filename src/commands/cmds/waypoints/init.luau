@@ -30,7 +30,7 @@ return {
 	{
 		action = "setwaypoint|swp|setwp|spos|savepos|setpos",
 		description = "Sets a waypoint at your position",
-		args = { kind = "string", name = "waypoint name" },
+		args = { kind = "string", name = "name" },
 		run = function(self, args)
 			local root = self:getRoot()
 			if not root then return end
@@ -46,7 +46,7 @@ return {
 		action = "waypointpos|wpp",
 		description = "Sets a waypoint with specified coordinates",
 		args = {
-			{ kind = "string", name = "waypoint name" },
+			{ kind = "string", name = "name" },
 			{ kind = "vector3", name = "position" },
 		},
 		run = function(self, args)
@@ -109,7 +109,7 @@ return {
 		description = "Tweens player to a waypoint",
 		args = {
 			{ kind = "waypoint", name = "waypoint" },
-			{ name = "tween_speed", kind = "number", optional = true },
+			{ name = "speed", kind = "number", optional = true },
 		},
 		run = function(self, args)
 			goTo(self, args, "tween")

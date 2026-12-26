@@ -73,25 +73,25 @@ return {
 	createGotoCommand({
 		action = "gotopart|topart",
 		description = "Teleports you to every part with the given name",
-		kind = "string", argName = "part name",
+		kind = "string", argName = "name",
 		className = "BasePart", field = "Name", cframeOf = partCFrame, tween = false
 	}),
 	createGotoCommand({
 		action = "tweengotopart|tgotopart|ttopart",
 		description = "Tweens you to every part with the given name",
-		kind = "string", argName = "part name",
+		kind = "string", argName = "name",
 		className = "BasePart", field = "Name", cframeOf = partCFrame, tween = true
 	}),
 	createGotoCommand({
 		action = "gotopartclass|gpc",
 		description = "Teleports you to every part with the given class name",
-		kind = "className", argName = "class name",
+		kind = "className", argName = "class",
 		className = "BasePart", field = "ClassName", cframeOf = partCFrame, tween = false
 	}),
 	createGotoCommand({
 		action = "tweengotopartclass|tgpc",
 		description = "Tweens you to every part with the given class name",
-		kind = "className", argName = "class name",
+		kind = "className", argName = "class",
 		className = "BasePart", field = "ClassName", cframeOf = partCFrame, tween = true
 	}),
 	createGotoCommand({
@@ -109,13 +109,13 @@ return {
 	createBringCommand({
 		action = "bringpart",
 		description = "Brings every part with the given name to you",
-		kind = "string", argName = "part name",
+		kind = "string", argName = "name",
 		className = "BasePart", field = "Name"
 	}),
 	createBringCommand({
 		action = "bringpartclass|bpc",
 		description = "Brings every part with the given class name to you",
-		kind = "className", argName = "class name",
+		kind = "className", argName = "class",
 		className = "BasePart", field = "ClassName"
 	}),
 	{

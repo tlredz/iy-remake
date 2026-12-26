@@ -15,7 +15,7 @@ return {
 		args = {
 			{
 				kind = "string",
-				name = "object name"
+				name = "name"
 			},
 			{
 				kind = "boolean",

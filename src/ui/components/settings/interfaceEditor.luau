@@ -4,6 +4,7 @@
 --   UI Scale                    a slider of the UI scale, from the min to the max scale of framework/settings
 --   Transparent When Minimized  the window fades out while it is minimized, so it covers less of the game (the dock)
 --   Large Notifications         every notification is a card, and not a small box for the short ones (ui/notifier)
+--   Simple Command List         the arguments in the command list are dimmed names, without types or colors
 --   Hide IY                     the box of hideiy: checked, the window is hidden until the prefix key or the IY button
 -- Built by build(page, ctx): ctx.back goes to the panel, ctx.actions has the window's functions (getScale, setScale,
 -- isHidden, setHidden), and ctx.onSwitch tells the panel that a switch changed. See settings/init.lua.
@@ -98,6 +99,13 @@ local function build(page: ScrollingFrame, ctx)
 		return readFlag(config.keys.largeNotifications)
 	end, function(enabled: boolean)
 		saveFlag(config.keys.largeNotifications, enabled)
+	end)
+
+	switchRow(list, TEXT.simpleList, TEXT.icons.simpleList, function()
+		return readFlag(config.keys.simpleList)
+	end, function(enabled: boolean)
+		saveFlag(config.keys.simpleList, enabled)
+		actions.redrawCommands()
 	end)
 
 	switchRow(list, TEXT.hide, TEXT.icons.hide, function()

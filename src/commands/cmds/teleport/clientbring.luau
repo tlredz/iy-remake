@@ -63,7 +63,7 @@ return {
 			},
 			{
 				kind = "number",
-				name = "bring delay",
+				name = "delay",
 				optional = true
 			}
 		},

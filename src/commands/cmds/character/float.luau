@@ -6,11 +6,12 @@ local FLOAT_OFFSET = -3.1
 local RAISE = 1.5 -- how much the platform goes up while the up key (or button) is held
 local LOWER = 0.5 -- how much it goes down while the down key (or button) is held
 
-local function removeFloat(self)
+-- Removes the platform. On a phone the buttons stay, to float again with them
+local function pauseFloat(self)
+	holdButtons.setActive("float", false)
+
 	local garbage = self:collectGarbage("float")
 	if not garbage then return end
-
-	holdButtons.hide("float")
 
 	for _, connection in garbage.connections do
 		connection:Disconnect()
@@ -18,18 +19,21 @@ local function removeFloat(self)
 	objectDecoy.destroy(garbage.platform)
 end
 
-local function startFloat(self)
-	if self:isRunning("float") then
-		self:notify("float is already enabled")
-		return
-	end
-	removeFloat(self)
+-- Removes the platform, and takes the buttons away
+local function removeFloat(self)
+	pauseFloat(self)
+	holdButtons.hide("float")
+end
+
+-- Returns true when the platform was made
+local function startFloat(self): boolean
+	pauseFloat(self)
 
 	local character = self.playerService:getCharacter()
 	local root = self.playerService:getRootPart()
 	if not (character and root) then
 		self:notify("Float", "your character is not loaded")
-		return
+		return false
 	end
 
 	local platform = objectDecoy.createProtected("Part", {
@@ -50,7 +54,7 @@ local function startFloat(self)
 	table.insert(garbage.connections, self:connect(self.runService.Heartbeat, function()
 		local currentRoot = self.playerService:getRootPart()
 		if not (currentRoot and platform:IsDescendantOf(workspace)) then
-			removeFloat(self)
+			pauseFloat(self)
 			return
 		end
 
@@ -86,10 +90,26 @@ local function startFloat(self)
 		end
 	end))
 
-	holdButtons.show(self, "float")
+	holdButtons.show(self, "float", {
+		icon = "lucide-cloud",
+		label = "FLOAT",
+		start = function()
+			startFloat(self)
+		end,
+		pause = function()
+			pauseFloat(self)
+		end,
+		close = function()
+			removeFloat(self)
+		end,
+	})
 
+	return true
+end
+
+local function notifyFloat(self)
 	if self.isMobile then
-		self:notify("Float", "Enabled (hold the UP and DOWN buttons)")
+		self:notify("Float", "on, hold the arrow buttons to go up or down")
 		return
 	end
 
@@ -101,7 +121,11 @@ return {
 		action = "float|platform",
 		description = "Spawns a platform beneath you causing you to float",
 		run = function(self)
-			startFloat(self)
+			if self:isRunning("float") then
+				self:notify("float is already enabled")
+			elseif startFloat(self) then
+				notifyFloat(self)
+			end
 		end
 	},
 	{
@@ -115,8 +139,6 @@ return {
 		action = "unfloat|noplatform|nofloat|unplatform",
 		description = "Removes the platform",
 		run = function(self)
-			if not self:hasGarbage("float") then return end
-
 			removeFloat(self)
 			self:notify("Float", "Disabled")
 		end

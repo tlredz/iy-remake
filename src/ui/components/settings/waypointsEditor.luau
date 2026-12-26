@@ -33,7 +33,7 @@ local function build(page: ScrollingFrame, ctx)
 	local modeIndex = math.clamp(lastModeIndex, 1, #modes)
 
 	local list = widgets.list(page)
-	widgets.pageTop(list, TEXT.title, ctx.back)
+	widgets.pageTop(list, nil, ctx.back) -- the first header under it already says what the page is
 
 	-- the line that adds a waypoint
 	widgets.header(list, TEXT.newTitle)

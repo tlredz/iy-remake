@@ -472,9 +472,9 @@ function commandParser:highlightArgs(info, cmdData, statement, hasSpaces, buffer
 	end
 end
 
--- "name: type". An argument named like its type is written once, and namesOnly leaves the type out (the name takes its
--- color). ui/utils/commandLine counts the letters of this text, so a change here goes there too
-function commandParser:highlightArgType(arg, namesOnly: boolean?)
+-- "name: type". An argument named like its type is written once. withoutType leaves the type
+-- out, and the name takes its color
+function commandParser:highlightArgType(arg, withoutType: boolean?)
 	local optional = arg.optional and colorFromName("?", "symbol") or ""
 	local text = `{colorFromName(arg.kind, arg.kind)}{optional}`
 
@@ -483,23 +483,35 @@ function commandParser:highlightArgType(arg, namesOnly: boolean?)
 		return text
 	end
 
-	if namesOnly then
+	if withoutType then
 		return `{colorFromName(name, arg.kind)}{optional}`
 	end
 
 	return `{name}: {text}`
 end
 
-function commandParser:highlightArgsType(args, namesOnly: boolean?)
+-- the arguments of a command for the list, colored like code: "(player, speed: number?)"
+function commandParser:highlightArgsType(args, withoutType: boolean?): string
 	if #args == 0 then return "" end
 
 	local buffer = {}
 
 	for _, arg in args do
-		table.insert(buffer, self:highlightArgType(arg, namesOnly))
+		table.insert(buffer, self:highlightArgType(arg, withoutType))
 	end
 
 	return `({table.concat(buffer, ", ")})`
+end
+
+-- the same for the simple list: only the names, without colors ("player, speed?")
+function commandParser:argNames(args): string
+	local names = {}
+
+	for _, arg in args do
+		table.insert(names, `{arg.name or arg.kind}{if arg.optional then "?" else ""}`)
+	end
+
+	return table.concat(names, ", ")
 end
 
 function commandParser:resetInput()

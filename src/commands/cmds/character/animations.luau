@@ -66,7 +66,7 @@ return {
 		action = "animation|anim",
 		description = "Plays an animation by its asset ID (overlay plays it over your other animations)",
 		args = {
-			{ kind = "string", name = "animation id" },
+			{ kind = "string", name = "id" },
 			{ kind = "number", name = "speed", optional = true },
 			{ kind = "boolean", name = "overlay", optional = true }
 		},

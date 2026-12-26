@@ -38,7 +38,8 @@ local HIDDEN_Y = PANEL.hiddenY
 -- the floating back button: where it rests, its square size, and where its animation starts. It starts flattened
 -- (narrow) and half above the corner, so the panel hides the rest: it comes out of the corner and grows back to a square
 local FLOAT_SIZE = PANEL.floatBackSize
-local FLOAT_REST = UDim2.new(1, -(PANEL.floatBackMargin + PANEL.scrollBarThickness), 0, PANEL.floatBackMargin)
+-- it rests over the place of the Back row, so the finger that opened a page finds it there. The panel starts topGap lower
+local FLOAT_REST = UDim2.new(1, -(PANEL.floatBackMargin + PANEL.scrollBarThickness), 0, PANEL.floatBackMargin - PANEL.topGap)
 local FLOAT_SQUARE = UDim2.fromOffset(FLOAT_SIZE, FLOAT_SIZE)
 local FLOAT_FLAT = UDim2.fromOffset(FLOAT_SIZE * PANEL.floatBackFlat, FLOAT_SIZE)
 local FLOAT_START = UDim2.new(1, 0, 0, -FLOAT_SIZE * PANEL.floatBackOut)
@@ -210,7 +211,7 @@ function settings:createExpandOption(list, option)
 		local infoRow = widgets.row(groupList)
 		widgets.label(infoRow, item.label, VALUE.userWidth + 2 * PANEL.padding)
 
-		local _, text = widgets.value(infoRow, "", VALUE.userWidth)
+		local text = widgets.valueText(infoRow, "", VALUE.userWidth)
 		table.insert(values, { item = item, text = text })
 	end
 
@@ -306,7 +307,8 @@ function settings:create(parent: Instance, listArea: GuiObject, listParts: { Gui
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		Position = listArea.Position,
-		Size = listArea.Size,
+		-- it starts a little under the command bar, so a row that scrolls away does not show behind its rounded corners
+		Size = listArea.Size - UDim2.fromOffset(0, PANEL.topGap),
 
 		-- drawn under the area of the list, so the command bar, which is in that area, stays on top of the panel
 		ZIndex = 0,

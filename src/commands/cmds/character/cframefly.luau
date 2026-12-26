@@ -1,9 +1,14 @@
 local objectDecoy = require("../../systems/objectDecoy")
+local holdButtons = require("../../systems/holdButtons")
+
+local GARBAGE_NAME = "cframefly"
 local DEFAULT_SPEED = 50
 
--- Stops the cframe fly and gives the character back.
-local function stopCFrameFly(self)
-	local garbage = self:collectGarbage("cframefly")
+-- Stops the cframe fly and gives the character back. On a phone its buttons stay, to fly again with them.
+local function pauseCFrameFly(self)
+	holdButtons.setActive(GARBAGE_NAME, false)
+
+	local garbage = self:collectGarbage(GARBAGE_NAME)
 	if not garbage then return end
 
 	garbage.connection:Disconnect()
@@ -11,9 +16,15 @@ local function stopCFrameFly(self)
 	garbage.head.Anchored = false
 end
 
+-- Stops it, and takes its buttons away
+local function stopCFrameFly(self)
+	pauseCFrameFly(self)
+	holdButtons.hide(GARBAGE_NAME)
+end
+
 -- Moves the head with CFrame every frame, which bypasses some anti cheats and works on mobile.
 local function startCFrameFly(self)
-	stopCFrameFly(self)
+	pauseCFrameFly(self)
 
 	local humanoid = self.playerService:getHumanoid()
 	local character = self.playerService:getCharacter()
@@ -26,16 +37,16 @@ local function startCFrameFly(self)
 	objectDecoy.setProperty(humanoid, "PlatformStand", true)
 	head.Anchored = true
 
-	local garbage = self:createGarbage("cframefly")
+	local garbage = self:createGarbage(GARBAGE_NAME)
 	garbage.humanoid = humanoid
 	garbage.head = head
 	garbage.connection = self:connect(self.runService.Heartbeat, function(deltaTime)
 		if not head:IsDescendantOf(workspace) then
-			stopCFrameFly(self)
+			pauseCFrameFly(self)
 			return
 		end
 
-		local speed = self.privateEnv.cframeFlySpeed or DEFAULT_SPEED
+		local speed = (self.privateEnv.cframeFlySpeed or DEFAULT_SPEED) * holdButtons.getBoost()
 		local moveDirection = humanoid.MoveDirection :: Vector3 * (speed * deltaTime)
 		
 		local headCFrame = head.CFrame
@@ -47,8 +58,32 @@ local function startCFrameFly(self)
 		local headPosition = headCFrame.Position
 		local objectSpaceVelocity = CFrame.new(cameraPosition, Vector3.new(headPosition.X, cameraPosition.Y, headPosition.Z)):VectorToObjectSpace(moveDirection)
 
-		head.CFrame = CFrame.new(headPosition) * (cameraCFrame - cameraPosition) * CFrame.new(objectSpaceVelocity)
+		-- the arrow buttons of a phone
+		local vertical = 0
+		if holdButtons.isHeld("up") then
+			vertical += speed * deltaTime
+		end
+		if holdButtons.isHeld("down") then
+			vertical -= speed * deltaTime
+		end
+
+		head.CFrame = CFrame.new(headPosition + Vector3.yAxis * vertical) * (cameraCFrame - cameraPosition) * CFrame.new(objectSpaceVelocity)
 	end)
+
+	holdButtons.show(self, GARBAGE_NAME, {
+		icon = "lucide-plane",
+		label = "FLY",
+		boost = true,
+		start = function()
+			startCFrameFly(self)
+		end,
+		pause = function()
+			pauseCFrameFly(self)
+		end,
+		close = function()
+			stopCFrameFly(self)
+		end,
+	})
 end
 
 return {

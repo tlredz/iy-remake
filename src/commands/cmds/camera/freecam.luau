@@ -134,7 +134,7 @@ return {
 	{
 		client = true,
 		action = "freecamboost|fcboost",
-		description = "Increases the freecam boost (the BOOST button) by an amount, and saves it",
+		description = "Increases the freecam boost (the bolt button on a phone) by an amount, and saves it",
 		args = { kind = "number", name = "amount", optional = true },
 		run = function(self, args)
 			local amount = args:nextValue() or 1

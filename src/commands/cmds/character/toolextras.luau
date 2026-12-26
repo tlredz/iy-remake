@@ -240,12 +240,12 @@ return {
 		args = {
 			{
 				kind = "number",
-				name = "tools amount",
+				name = "amount",
 				optional = true
 			},
 			{
 				kind = "number",
-				name = "equip delay",
+				name = "delay",
 				optional = true
 			}
 		},

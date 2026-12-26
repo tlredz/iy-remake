@@ -8,7 +8,7 @@ return {
 		description = "Makes you fly in a vehicle",
 		args = {
 			kind = "number",
-			name = "vehicle fly speed",
+			name = "speed",
 			optional = true
 		},
 		run = function(self, args)
@@ -33,7 +33,7 @@ return {
 		description = "Set vehicle fly speed",
 		args = {
 			kind = "number",
-			name = "vehicle fly speed"
+			name = "speed"
 		},
 		run = function(self, args)
 			self.privateEnv.vehicleFlySpeed = args:nextValue() or DEFAULT_SPEED
@@ -44,7 +44,7 @@ return {
 		description = "Toggles vehicle fly",
 		args = {
 			kind = "number",
-			name = "vehicle fly speed",
+			name = "speed",
 			optional = true
 		},
 		run = function(self, args)

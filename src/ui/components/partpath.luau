@@ -52,11 +52,10 @@ function partPath.new()
 	}, partPath)
 end
 
--- a row like the server info window: every odd row has a light stripe, and the text is inset from the left
+-- a row like the server info window: no background, and the text is inset from the left
 local function createRow(body, layoutOrder: number, height: number, name: string)
 	return createService.new("Frame", name, body, {
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BackgroundTransparency = if layoutOrder % 2 == 1 then windowConfig.stripeTransparency else 1,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		LayoutOrder = layoutOrder,
 		Size = UDim2.new(1, 0, 0, height),
@@ -67,8 +66,7 @@ end
 local function createTextRow(body, layoutOrder: number, name: string, look)
 	local row = createService.new("Frame", name, body, {
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BackgroundTransparency = if layoutOrder % 2 == 1 then windowConfig.stripeTransparency else 1,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		LayoutOrder = layoutOrder,
 		Size = UDim2.new(1, 0, 0, 0),

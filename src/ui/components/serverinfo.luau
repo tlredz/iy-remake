@@ -77,46 +77,22 @@ local function fetchPlaceName()
 	return config.messages.unknownPlace
 end
 
+-- a dimmed icon at the right of a row. It takes the primary color for a moment when the value was copied
 local function createCopyButton(row, getValue)
 	local copyConfig = config.copyButton
 
-	local button = createService.new("TextButton", "Copy", row, {
-		AnchorPoint = Vector2.new(1, 0.5),
-		AutoButtonColor = false,
-		BorderSizePixel = 0,
-		Position = UDim2.new(1, -config.window.textInset, 0.5, 0),
-		Size = UDim2.fromOffset(copyConfig.width, copyConfig.height),
-		Text = copyConfig.idleText,
-		TextSize = config.textSizes.copyButton,
-		ThemeTag = {
-			BackgroundColor3 = "Colors.Buttons.Default",
-			Font = "Font.MonoSpace",
-			TextColor3 = "Colors.Text.Default",
-		},
-
-		createService.new("UICorner", {
-			CornerRadius = UDim.new(0, copyConfig.cornerRadius),
-		}),
-	})
-
-	connectionService:Connect(button.MouseEnter, function()
-		themeService:updateObjectProperties(button, {
-			BackgroundColor3 = "Colors.Buttons.Holding",
-		})
-	end)
-
-	connectionService:Connect(button.MouseLeave, function()
-		themeService:updateObjectProperties(button, {
-			BackgroundColor3 = "Colors.Buttons.Default",
-		})
-	end)
+	local button, icon = createIconButton(row, "Copy", "lucide-clipboard-copy", { iconSize = copyConfig.iconSize, inset = 0 })
+	button.Size = UDim2.new(0, copyConfig.width, 1, 0)
+	icon.ImageTransparency = copyConfig.idleTransparency
 
 	connectionService:Connect(button.Activated, function()
 		if not copyToClipboard(getValue()) then return end
 
-		button.Text = copyConfig.copiedText
+		themeService:updateObjectProperties(icon, { ImageColor3 = "Colors.Primary" })
+		icon.ImageTransparency = 0
 		task.wait(copyConfig.feedbackTime)
-		button.Text = copyConfig.idleText
+		themeService:updateObjectProperties(icon, { ImageColor3 = "Colors.Icons" })
+		icon.ImageTransparency = copyConfig.idleTransparency
 	end)
 
 	return button
@@ -132,8 +108,7 @@ local function createLine(body, layoutOrder, text, options)
 	end
 
 	local row = createService.new("Frame", "Row", body, {
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BackgroundTransparency = (layoutOrder % 2 == 1) and windowConfig.stripeTransparency or 1,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		LayoutOrder = layoutOrder,
 		Size = UDim2.new(1, 0, 0, windowConfig.rowHeight),

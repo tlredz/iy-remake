@@ -26,14 +26,13 @@ end
 
 local function build(page: ScrollingFrame, ctx)
 	local list = widgets.list(page)
-	widgets.pageTop(list, TEXT.title, ctx.back)
+	widgets.pageTop(list, nil, ctx.back) -- the first header under it already says what the page is
 
 	-- the box that adds a plugin by its file name
 	widgets.header(list, TEXT.addTitle)
 	local fileBox = widgets.textBox(list, TEXT.fileHint)
 
-	local addRow = widgets.row(list)
-	widgets.label(addRow, TEXT.addButton, 0)
+	local addRow = widgets.addButton(list, TEXT.addButton)
 
 	local note = widgets.note(list, string.format(TEXT.folderHint, table.concat(pluginsConfig.extensions, ", "), plugins.FOLDER))
 	widgets.note(list, TEXT.trustHint)

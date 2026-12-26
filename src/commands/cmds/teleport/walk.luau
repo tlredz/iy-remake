@@ -40,7 +40,7 @@ return {
 			},
 			{
 				kind = "boolean",
-				name = "stack distance",
+				name = "stack",
 				optional = true
 			}
 		},

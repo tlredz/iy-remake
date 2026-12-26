@@ -29,6 +29,7 @@ return {
 		legacyIcons = frameworkSettings.ui.legacyIconsKey,
 		transparentMinimized = "interface.transparentWhenMinimized",
 		largeNotifications = notifierConfig.largeKey,
+		simpleList = frameworkSettings.ui.simpleListKey,
 	},
 
 	-- the panel that slides over the command list: where it rests, how fast it moves, its spacing
@@ -37,10 +38,10 @@ return {
 		hiddenY = 1,
 		tweenTime = 0.5,
 		padding = 5,
+		topGap = 4, -- between the command bar and the panel
 		rowHeight = 25,
 		rowGap = 4,
 		headerHeight = 16,
-		stripeTransparency = 0.5,
 		scrollBarThickness = 4,
 		floatBackSize = 25, -- the back button that shows in the corner when the back row has scrolled away
 		floatBackMargin = 6,
@@ -133,12 +134,14 @@ return {
 			uiScale = "UI Scale",
 			transparent = "Transparent When Minimized",
 			largeNotifications = "Large Notifications",
+			simpleList = "Simple Command List",
 			hide = "Hide IY",
 			icons = {
 				keepMenuOpen = "lucide-pin",
 				uiScale = "lucide-scaling",
 				transparent = "lucide-blend",
 				largeNotifications = "lucide-app-window",
+				simpleList = "lucide-terminal",
 				hide = "lucide-eye-off",
 			},
 		},
@@ -206,7 +209,6 @@ return {
 			notifyTitle = "Import / Export",
 		},
 		aliases = {
-			title = "#aliases",
 			addTitle = "#add alias",
 			aliasHint = "alias",
 			commandHint = "command it runs",
@@ -227,7 +229,6 @@ return {
 			restored = "restored '%s'",
 		},
 		waypoints = {
-			title = "#waypoints",
 			notifyTitle = "Waypoints",
 			newTitle = "#new waypoint",
 			nameHint = "name",
@@ -275,7 +276,6 @@ return {
 			nothingToClear = "there are no waypoints to delete",
 		},
 		plugins = {
-			title = "#plugins",
 			notifyTitle = "Plugins",
 			errorTitle = "Plugin Error",
 			addTitle = "#add plugin",
@@ -365,7 +365,7 @@ return {
 				{
 					kind = "expand",
 					label = "Usage",
-					icon = "lucide-terminal",
+					icon = "lucide-chart-column",
 					items = {
 						{ label = "First run", key = "firstTimeExecuted", date = true },
 						{ label = "This place", placeCounts = "usedPlaces" },

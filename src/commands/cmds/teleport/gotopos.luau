@@ -16,7 +16,7 @@ return {
 			},
 			{
 				kind = "number",
-				name = "tween speed",
+				name = "speed",
 				optional = true
 			}
 		},
@@ -50,7 +50,7 @@ return {
 			},
 			{
 				kind = "number",
-				name = "tween speed",
+				name = "speed",
 				optional = true
 			}
 		},

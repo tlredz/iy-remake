@@ -45,7 +45,7 @@ return {
 			{ kind = "player" },
 			{
 				kind = "number",
-				name = "tween speed",
+				name = "speed",
 				optional = true
 			}
 		},

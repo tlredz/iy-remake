@@ -16,7 +16,6 @@ return {
 		pathCharsPerLine = 28,
 		textInset = 5,
 		verticalPadding = 3,
-		stripeTransparency = 0.96,
 		shownY = 100,
 		hiddenY = -500,
 		tweenTime = 0.5,

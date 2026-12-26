@@ -37,7 +37,7 @@ return {
 		action = "daynightcycle|dncycle",
 		description = "Starts a day and night cycle for the client",
 		args = {
-			{ kind = "number", name = "hours per step", optional = true, clamp = {0, 24} },
+			{ kind = "number", name = "step", optional = true, clamp = {0, 24} },
 			{ kind = "number", name = "delay", optional = true, min = 0 }
 		},
 		run = function(self, args)

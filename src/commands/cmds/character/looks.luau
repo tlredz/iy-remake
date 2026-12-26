@@ -95,7 +95,7 @@ return {
 	{
 		action = "chardeleteclass|charremoveclass|chardeleteclassname|charremoveclassname|cdc",
 		description = "Deletes every part of your character with the given class name",
-		args = { kind = "className", name = "class name" },
+		args = { kind = "className", name = "class" },
 		run = function(self, args)
 			local character = self.localPlayer.Character
 			local input = args:nextValue() or ""

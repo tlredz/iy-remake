@@ -183,7 +183,7 @@ return {
 		description = "Highlights a part",
 		args = {
 			kind = "string",
-			name = "part name"
+			name = "name"
 		},
 		run = function(self, args)
 			local name = args:nextValue()
@@ -213,7 +213,7 @@ return {
 		description = "Removes partesp (no name: removes all of them)",
 		args = {
 			kind = "string",
-			name = "part name",
+			name = "name",
 			optional = true
 		},
 		run = function(self, args)

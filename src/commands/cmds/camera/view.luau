@@ -84,7 +84,7 @@ return {
 		description = "View a part",
 		args = {
 			kind = "string",
-			name = "part name"
+			name = "name"
 		},
 		run = function(self, args)
 			local text = args:nextValue()

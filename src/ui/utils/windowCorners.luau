@@ -5,6 +5,7 @@
 -- For the main window. The free windows are always rounded (see ui/elements/windowFrame).
 --
 -- The window has to be a CanvasGroup: a UICorner does not cut the children of a Frame, so their square corners would show.
+-- An image that fills the window is not cut even then, so it takes a UICorner of its own (the layers of attach).
 
 local createService = require("../services/createService")
 local connectionService = require("../../framework/services/connectionService")
@@ -58,12 +59,23 @@ function windowCorners.apply(corner: UICorner, rounded, last)
 	end
 end
 
-function windowCorners.attach(frame: CanvasGroup)
-	local corner = createService.new("UICorner", frame, {
-		CornerRadius = ROUND,
-	})
-	local last = {}
+-- layers: the children that fill the window and paint up to its corners (the background image). They get the same corners,
+-- from the same calculation, and nothing is written while the corners stay as they are
+function windowCorners.attach(frame: CanvasGroup, layers: { GuiObject }?)
+	local corners = {}
 	local touching = {}
+
+	local function addCorner(object: GuiObject)
+		local corner = createService.new("UICorner", object, {
+			CornerRadius = ROUND,
+		})
+		table.insert(corners, { corner = corner, last = {} })
+	end
+
+	addCorner(frame)
+	for _, layer in layers or {} do
+		addCorner(layer)
+	end
 
 	local function update()
 		local screenGui = frame:FindFirstAncestorWhichIsA("ScreenGui")
@@ -72,15 +84,16 @@ function windowCorners.attach(frame: CanvasGroup)
 		local size = frame.AbsoluteSize
 		if size.X <= 0 or size.Y <= 0 then return end
 
-		windowCorners.apply(corner, windowCorners.compute(frame.AbsolutePosition - screenGui.AbsolutePosition, size, screenGui.AbsoluteSize, touching), last)
+		local rounded = windowCorners.compute(frame.AbsolutePosition - screenGui.AbsolutePosition, size, screenGui.AbsoluteSize, touching)
+		for _, entry in corners do
+			windowCorners.apply(entry.corner, rounded, entry.last)
+		end
 	end
 
 	connectionService:Connect(frame:GetPropertyChangedSignal("AbsolutePosition"), update)
 	connectionService:Connect(frame:GetPropertyChangedSignal("AbsoluteSize"), update)
 	connectionService:Connect(frame.AncestryChanged, update)
 	update()
-
-	return corner
 end
 
 return windowCorners

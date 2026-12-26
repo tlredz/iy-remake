@@ -134,7 +134,7 @@ return createCommands({
 	description = "Moves your character to a part or multiple parts",
 	args = {
 	kind = "string",
-	name = "part name"
+	name = "name"
 }
 },
 {
@@ -142,7 +142,7 @@ return createCommands({
 	description = "Tweens your character to a part or multiple parts",
 	args = {
 	kind = "string",
-	name = "part name"
+	name = "name"
 }
 },
 {
@@ -164,7 +164,7 @@ return createCommands({
 	description = "Moves your character to a model or multiple models",
 	args = {
 	kind = "string",
-	name = "part name"
+	name = "name"
 }
 },
 {
@@ -172,7 +172,7 @@ return createCommands({
 	description = "Tweens your character to a model or multiple models",
 	args = {
 	kind = "string",
-	name = "part name"
+	name = "name"
 }
 },
 {
@@ -849,7 +849,7 @@ return createCommands({
 	description = "Removes any part with a certain classname from your character",
 	args = {
 	kind = "string",
-	name = "class name"
+	name = "class"
 }
 },
 {
@@ -929,7 +929,7 @@ return createCommands({
 },
 	{
 	kind = "boolean",
-	name = "stack distance",
+	name = "stack",
 	optional = true
 }
 }
@@ -963,7 +963,7 @@ return createCommands({
 	args = {
 	{
 	kind = "string",
-	name = "animation id"
+	name = "id"
 },
 	{
 	kind = "number",
@@ -978,7 +978,7 @@ return createCommands({
 	args = {
 	{
 	kind = "string",
-	name = "animation id"
+	name = "id"
 },
 	{
 	kind = "number",
@@ -1066,11 +1066,11 @@ return createCommands({
 	args = {
 	{
 	kind = "number",
-	name = "click delay"
+	name = "delay"
 },
 	{
 	kind = "number",
-	name = "release delay"
+	name = "hold"
 }
 }
 },
@@ -1087,11 +1087,11 @@ return createCommands({
 },
 	{
 	kind = "number",
-	name = "click delay"
+	name = "delay"
 },
 	{
 	kind = "number",
-	name = "release delay"
+	name = "hold"
 }
 }
 },
@@ -1229,12 +1229,12 @@ return createCommands({
 	args = {
 	{
 	kind = "number",
-	name = "tools amount",
+	name = "amount",
 	optional = true
 },
 	{
 	kind = "number",
-	name = "equip delay",
+	name = "delay",
 	optional = true
 }
 }

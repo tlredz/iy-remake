@@ -9,7 +9,7 @@ return {
 		},
 		{
 			kind = "number",
-			name = "time amount",
+			name = "time",
 			optional = true
 		}
 	},

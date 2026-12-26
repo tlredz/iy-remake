@@ -9,7 +9,6 @@ return {
 		rowGap = 0,
 		textInset = 5,
 		verticalPadding = 3,
-		stripeTransparency = 0.96,
 		shownY = 100,
 		hiddenY = -500,
 		tweenTime = 0.5,
@@ -17,20 +16,17 @@ return {
 	},
 
 	copyButton = {
-		width = 50,
-		height = 15,
+		width = 20,
 		gap = 6,
-		cornerRadius = 6,
-		idleText = "Copy",
-		copiedText = "Copied",
-		feedbackTime = 1.5,
+		iconSize = 11,
+		idleTransparency = 0.45,
+		feedbackTime = 1.5, -- seconds the icon stays in the primary color after a copy
 	},
 
 	textSizes = {
 		title = 16,
 		section = 11,
 		value = 14,
-		copyButton = 12,
 	},
 	
 	headers = {

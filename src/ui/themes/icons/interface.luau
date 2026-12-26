@@ -1,3 +1,7 @@
+-- src/ui/themes/icons/interface.luau
+-- The Roblox image id of each icon, uploaded by tlredz. An icon with "" has no id yet, so it is its file in assets/remake
+-- (see ui/services/assetsService). The id has to be the one of the image, not the one of the decal.
+
 return {
 	-- infinite yield
 	["infinite-yield-logo"] = 104371861083126,
@@ -18,9 +22,9 @@ return {
 	["lucide-tag"]      = 95367077436662,  -- edit-aliases
 	["lucide-keyboard"] = 102097005397654, -- edit-keybinds
 	["lucide-palette"]  = 105784737972091, -- edit-theme
-	["lucide-map-pin"]  = 132787420207871, -- edit-waypoints
+	["lucide-map-pin"]  = 118556504347045, -- edit-waypoints
 	["lucide-puzzle"]   = 139412930697283, -- manage-plugins
-	["lucide-zap"]      = 124181719324437, -- edit-event-binds
+	["lucide-zap"]      = 110819936726591, -- edit-event-binds
 	
 	-- ["imgstudiopluginlogo"] = 4113050383,
 	-- ["pin"]                 = 6234691350,
@@ -40,10 +44,11 @@ return {
 	["lucide-arrow-left"]     = 88403839941496,
 	["lucide-arrow-right"]    = 97590643131532,
 
-	-- new icons: no id until they are uploaded to Roblox, so they come from assets/remake (see assetsService)
-	["lucide-app-window"] = 87639344154535, -- interface (Settings > Interface)
-	["lucide-scaling"]    = 102084193088943, -- UI scale
-	["lucide-blend"]      = 138161723939087, -- transparent when minimized
-	["lucide-eye-off"]    = 122453588278564, -- hide IY
-	["lucide-rotate-ccw-clock"] = 94201058681961, -- use legacy icons
+	["lucide-app-window"] = 129924984677835, -- interface (Settings > Interface)
+	["lucide-scaling"]    = 120257956573336, -- UI scale
+	["lucide-blend"]      = 130702321247113, -- transparent when minimized
+	["lucide-eye-off"]    = 80820588163590, -- hide IY
+	["lucide-rotate-ccw-clock"] = 81544454395371, -- use legacy icons
+	["lucide-plane"] = 97534720656230, -- the fly toggle on a phone
+	["lucide-cloud"] = 98457837533439, -- the float toggle on a phone
 }

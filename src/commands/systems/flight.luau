@@ -1,7 +1,8 @@
 -- Flight shared by fly and vehiclefly.
 -- Movement follows the camera and reads humanoid.MoveDirection, so keyboard and the
 -- mobile thumbstick both work. The up and down keys (flyUp / flyDown in Settings > Command Settings) move the
--- character up and down while the qefly hotkeys are on. On a phone the UP and DOWN buttons do the same.
+-- character up and down while the qefly hotkeys are on. On a phone the arrow buttons do the same, and
+-- the flight can be paused with a button (holdButtons).
 
 local robloxServices = require("../../framework/services/rbxServices")
 local keyboardService = require("../../framework/services/keyboardService")
@@ -75,12 +76,12 @@ local function pickMountPart(root: BasePart): BasePart
 	return parts[math.random(#parts)]
 end
 
--- Stops the flight that was started with this garbage name.
-function flight.stop(self, garbageName: string)
+-- Lands: stops the flight that was started with this garbage name. On a phone its buttons stay, to fly again with them.
+function flight.pause(self, garbageName: string)
+	holdButtons.setActive(garbageName, false)
+
 	local garbage = self:collectGarbage(garbageName)
 	if not garbage then return end
-
-	holdButtons.hide(garbageName)
 
 	if garbage.connection then
 		garbage.connection:Disconnect()
@@ -96,12 +97,18 @@ function flight.stop(self, garbageName: string)
 	end
 end
 
+-- Stops the flight, and takes its buttons away
+function flight.stop(self, garbageName: string)
+	flight.pause(self, garbageName)
+	holdButtons.hide(garbageName)
+end
+
 -- options.garbageName: name used to stop this flight later.
 -- options.getSpeed: returns the speed every frame, so flyspeed changes apply while flying.
 -- options.kind: "fly" or "vehiclefly", so the toggle commands know which one is on.
 -- options.platformStand: keeps the humanoid stiff while flying.
 function flight.start(self, options)
-	flight.stop(self, options.garbageName)
+	flight.pause(self, options.garbageName)
 
 	local humanoid = self.playerService:getHumanoid()
 	local root = self.playerService:getRootPart()
@@ -132,17 +139,31 @@ function flight.start(self, options)
 	garbage.gyro = gyro
 	garbage.humanoid = humanoid
 	garbage.kind = options.kind
-	holdButtons.show(self, options.garbageName)
 
 	garbage.connection = self:connect(self.runService.Heartbeat, function()
 		if not root:IsDescendantOf(workspace) or humanoid.Health <= 0 then
-			flight.stop(self, options.garbageName)
+			flight.pause(self, options.garbageName)
 			return
 		end
 
-		objectDecoy.setProperty(velocity, "Velocity", getDirection(self, humanoid) * options.getSpeed())
+		objectDecoy.setProperty(velocity, "Velocity", getDirection(self, humanoid) * options.getSpeed() * holdButtons.getBoost())
 		objectDecoy.setProperty(gyro, "CFrame", workspace.CurrentCamera.CFrame)
 	end)
+
+	holdButtons.show(self, options.garbageName, {
+		icon = "lucide-plane",
+		label = "FLY",
+		boost = true,
+		start = function()
+			flight.start(self, options)
+		end,
+		pause = function()
+			flight.pause(self, options.garbageName)
+		end,
+		close = function()
+			flight.stop(self, options.garbageName)
+		end,
+	})
 end
 
 return flight

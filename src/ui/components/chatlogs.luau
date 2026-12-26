@@ -78,7 +78,10 @@ local function formatEntry(kind: string, entry): string
 	local name = `<b>{tools.colorFromRGB(tools.escapeRichText(entry.name), entry.color or argColors.others)}</b>`
 
 	if kind == "chat" then
-		if entry.message == "" then
+		if entry.notSent then
+			local reason = tools.colorFromRGB(`({config.messages.notSent}: {entry.notSent})`, argColors.comment)
+			return `{time} {name}: {highlight:apply(entry.message)}{if entry.message == "" then "" else " "}{reason}`
+		elseif entry.message == "" then
 			return `{time} {name}: {tools.colorFromRGB(config.messages.noText, argColors.comment)}`
 		end
 		return `{time} {name}: {highlight:apply(entry.message)}`

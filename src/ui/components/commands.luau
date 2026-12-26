@@ -15,10 +15,10 @@ local signal      = require("../../utils/signal")
 local logger      = require("../../utils/logger")
 local tools       = require("../../utils/tools")
 local scaleObject = require("../utils/scaleObject")
-local commandLine = require("../utils/commandLine")
 
 local settingsData = require("../../storage/data/settings")
 local cmdsColors = require("../../framework/config/ui/colors").commands
+local simpleListKey = require("../../framework/settings").ui.simpleListKey
 local isMobile = require("../../framework/environment/isMobile")
 
 local userInputService = robloxServices.UserInputService
@@ -27,12 +27,15 @@ local tweenService     = robloxServices.TweenService
 
 local richFontSize     = tools.richFontSize
 local colorFromRGB     = tools.colorFromRGB
+local escapeRichText   = tools.escapeRichText
 
 local commands = {}
 commands.__index = commands
 
 local DELETE_DEBOUNCE = 0.15
 local SEARCH_BOX_ROWS = 2.50
+local ARGS_GAP        = 2  -- spaces between the longest command name on screen and the column of the arguments
+local ARGS_TRANSPARENCY = 0.45
 local FOCUS_FRAMES    = 6  -- frames the command bar keeps asking for the focus after a click, a correction or the prefix key
 local SEND_WIDTH      = 24 -- the send button at the right of the command bar
 local SEND_HEIGHT     = 18
@@ -832,10 +835,17 @@ function commands:updateElements()
 	end
 	
 	for key, cmdData in visibleCommands do
-		self:updateDisplayName(cmdData, longestCommand + 3)
+		self:updateDisplayName(cmdData, longestCommand + ARGS_GAP)
 	end
 	
 	self.visibleCommands = visibleCommands
+end
+
+-- writes the rows on screen again (the Simple Command List switch changed)
+function commands:redraw()
+	if self.isEnabled then
+		self:updateElements()
+	end
 end
 
 function commands:setCommandInfo(text)
@@ -944,18 +954,28 @@ function commands:getCommandColor(cmdName, cmdData)
 	return cmdName
 end
 
-function commands:updateDisplayName(cmdData, spaceBeforeArgs)
-	local element     = cmdData.element
-	local commandName = cmdData.name
-	
-	local dashes, namesOnly = commandLine.fit(#commandName, cmdData.args, spaceBeforeArgs, self.configs.rowChars)
-	local spaces      = string.rep("—", dashes)
-	
-	commandName = self:getCommandColor(commandName, cmdData)
-	local displayName = `{commandName} {commandParser.colorFromName(spaces, "comment")} `
-	
-	local argsText = self.parser:highlightArgsType(cmdData.args, namesOnly)
-	local text = displayName .. argsText
+-- the arguments of a row. They are colored like code, and lose their types when the row would be cut at the right side.
+-- With the Simple Command List switch on, they are only dimmed names
+function commands:getArgsText(args, argsColumn: number): string
+	if settingsData:getValue(simpleListKey) == true then
+		local names = self.parser:argNames(args)
+		return if names == "" then "" else `<font transparency="{ARGS_TRANSPARENCY}">{escapeRichText(names)}</font>`
+	end
+
+	local text = self.parser:highlightArgsType(args)
+	local length = #text:gsub("<[^>]->", "")
+
+	return if argsColumn + length > self.configs.rowChars then self.parser:highlightArgsType(args, true) else text
+end
+
+-- the row of a command: its name, and its arguments on the column they share with the other rows
+function commands:updateDisplayName(cmdData, argsColumn)
+	local text     = self:getCommandColor(cmdData.name, cmdData)
+	local argsText = self:getArgsText(cmdData.args, argsColumn)
+
+	if argsText ~= "" then
+		text ..= string.rep(" ", argsColumn - #cmdData.name) .. argsText
+	end
 	
 	if cmdData.isHolding then
 		cmdData.originalText = text
