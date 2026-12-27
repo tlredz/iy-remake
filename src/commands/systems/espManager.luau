@@ -10,6 +10,7 @@ local robloxServices = require("../../framework/services/rbxServices")
 local playerService = require("../../framework/services/playerService")
 local privateEnv = require("../../framework/environment/private")
 local logger = require("../../utils/logger")
+local interfaceGui = require("../../ui/coreGui")
 
 local DEFAULT_TRANSPARENCY = 0.3
 local DEFAULT_INTERVAL = 0.25
@@ -17,13 +18,15 @@ local DEFAULT_COLOR = Color3.fromRGB(255, 255, 255)
 local ROOT_FOLDER_NAME = "iy-esp"
 
 local function getRootFolder()
-	local coreGui = robloxServices.CoreGui
-	local folder = coreGui:FindFirstChild(ROOT_FOLDER_NAME)
+	-- the PlayerGui when the script has no access to the CoreGui (see ui/coreGui)
+	local playerGui = robloxServices.Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local parent = if interfaceGui == playerGui then playerGui else robloxServices.CoreGui
+	local folder = parent:FindFirstChild(ROOT_FOLDER_NAME)
 
 	if not folder then
 		folder = Instance.new("Folder")
 		folder.Name = ROOT_FOLDER_NAME
-		folder.Parent = coreGui
+		folder.Parent = parent
 	end
 
 	return folder

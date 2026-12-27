@@ -3,7 +3,7 @@
 # loadstring(readfile("iy-remake/compiled.luau"))()
 
 # project
-cd /sdcard/delta/workspace/iy-remake
+cd /storage/emulated/0/Delta/Workspace/tlredz/iy-remake
 
 # compressing
 darklua process main.luau compiled.luau -c darklua.json

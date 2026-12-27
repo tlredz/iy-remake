@@ -94,7 +94,7 @@ build_file() {
 	fi
 
 	if [ -n "$LUMARGE_BIN" ]; then
-		if ! "$LUMARGE_BIN" obfuscate -p minify -v luau "$bundled" "$dest"; then
+		if ! "$LUMARGE_BIN" obfuscate -s 1 -p minify -v luau "$bundled" "$dest"; then
 			rm -f "$dest"
 			return 1
 		fi

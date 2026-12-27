@@ -36,7 +36,7 @@ return {
 	require("./breakloops"),
 	require("./currentplace"),
 	require("./copyids"),
-	require("../playerinfo"),
+	require("./playerinfo"),
 	require("./inviteprompt"),
 	require("./enable"),
 	require("./nilinstances"),

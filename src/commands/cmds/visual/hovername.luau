@@ -1,5 +1,7 @@
 -- hovername: shows the name of the player under the mouse. unhovername turns it off.
 
+local interfaceGui = require("../../../ui/coreGui")
+
 local function findPlayer(self, target: Instance?): Player?
 	if not target then return nil end
 
@@ -27,8 +29,7 @@ local function createGui(self): (ScreenGui, TextLabel)
 	gui.Name = "HovernameGui"
 	gui.ResetOnSpawn = false
 
-	local hiddenParent = self.executorEnv.gethui and self.executorEnv.gethui()
-	gui.Parent = hiddenParent or self.coreGui
+	gui.Parent = interfaceGui
 
 	local label = Instance.new("TextLabel")
 	label.Name = "Name"

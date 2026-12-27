@@ -1,4 +1,4 @@
-local resolvePlayers = require("../systems/resolvePlayers")
+local resolvePlayers = require("../../systems/resolvePlayers")
 
 local DAY = 86400
 local USERS_API = "https://users.roblox.com/v1/users/"

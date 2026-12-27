@@ -343,12 +343,16 @@ function commandsController:init(config)
 		links = frameworkSettings.links
 	}
 	
-	-- rbxSettings
-	self.userSettings = UserSettings()
-	self.gameSettings = settings()
-	
-	self.userGameSettings = self.userSettings:GetService("UserGameSettings")
-	self.gameNetworkSettings = self.gameSettings:GetService("NetworkSettings")
+	-- rbxSettings. A LocalScript (Roblox Studio) is not allowed to call settings(), so gameSettings and gameNetworkSettings
+	-- are nil there: only the commands that use them do not work
+	pcall(function()
+		self.userSettings = UserSettings()
+		self.userGameSettings = self.userSettings:GetService("UserGameSettings")
+	end)
+	pcall(function()
+		self.gameSettings = settings()
+		self.gameNetworkSettings = self.gameSettings:GetService("NetworkSettings")
+	end)
 	
 	-- commands services
 	self.loopService = require("../services/loopService")
@@ -367,7 +371,9 @@ function commandsController:init(config)
 	self.coreGui = robloxServices.CoreGui
 	self.players = robloxServices.Players
 	self.guiService = robloxServices.GuiService
-	self.networkClient = robloxServices.NetworkClient
+	pcall(function()
+		self.networkClient = robloxServices.NetworkClient
+	end)
 	self.proximityPromptService = robloxServices.ProximityPromptService
 	self.commandsList = commandsList
 	

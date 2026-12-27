@@ -4,7 +4,7 @@ if not IS_COMPILED and readfile and isfile then
 	local bundlePath = nil
 	local folderPath = nil
 	
-	for _, path in {"iy-remake", "tlredz/iy-remake"} do
+	for _, path in {"tlredz/iy-remake", "iy-remake"} do
 		if isfolder(path) then
 			folderPath = path
 			break

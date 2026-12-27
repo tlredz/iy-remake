@@ -9,4 +9,4 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 export PATH="$PREFIX/bin:$HOME/.cargo/bin:$PATH"
 
-exec "$ROOT/build/build.bash" "$@"
+exec bash "$ROOT/build/build.bash" "$@"

@@ -83,7 +83,9 @@ local function optimizeGame(self, garbage)
 	end
 
 	replaceProperties(saved, self.rbxServices.Lighting, LIGHTING_PROPERTIES)
-	replaceProperties(saved, self.gameSettings.Rendering, { QualityLevel = Enum.QualityLevel.Level01 })
+	if self.gameSettings then
+		replaceProperties(saved, self.gameSettings.Rendering, { QualityLevel = Enum.QualityLevel.Level01 })
+	end
 
 	for _, object in game:GetDescendants() do
 		for class, properties in EDIT_PROPERTIES do

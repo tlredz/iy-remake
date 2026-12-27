@@ -36,6 +36,7 @@ local DELETE_DEBOUNCE = 0.15
 local SEARCH_BOX_ROWS = 2.50
 local ARGS_GAP        = 2  -- spaces between the longest command name on screen and the column of the arguments
 local ARGS_TRANSPARENCY = 0.45
+local BAR_TEXT_X      = 5  -- where the text of the command bar starts
 local FOCUS_FRAMES    = 6  -- frames the command bar keeps asking for the focus after a click, a correction or the prefix key
 local SEND_WIDTH      = 24 -- the send button at the right of the command bar
 local SEND_HEIGHT     = 18
@@ -61,6 +62,62 @@ local function cleanInput(text)
 	text = text:gsub("[\r\n]+$", "")
 	text = text:gsub("[\r\n]+", " ")
 	return text
+end
+
+-- PC: where each letter that was typed is in what the bar shows, in letters from its start. The bar can show more than what
+-- was typed ("ib" shows "invisible", "goto u" shows "goto eu") or fewer spaces. Returns the columns (one more than the
+-- letters: the last is the end of the text), the byte each letter starts at, and whether the letters are all together
+local function mapColumns(text: string, shown: string, correction)
+	local typedStarts, shownLetters = {}, {}
+
+	for start in utf8.codes(text) do
+		table.insert(typedStarts, start)
+	end
+
+	for start, code in utf8.codes(shown) do
+		table.insert(shownLetters, { start = start, letter = utf8.char(code):lower() })
+	end
+
+	table.insert(typedStarts, #text + 1)
+
+	local lowerText, lowerShown = text:lower(), shown:lower()
+	local columns = {}
+	local column = 0
+	local searching = correction ~= nil
+
+	for index = 1, #typedStarts - 1 do
+		local start = typedStarts[index]
+		local letter = lowerText:sub(start, typedStarts[index + 1] - 1)
+
+		-- the word that has a suggestion is somewhere inside of the suggested one. What comes before a command name is part
+		-- of the word too ("2^ib"), so it is looked for again without its first letters
+		if searching and start >= correction.from and start <= correction.to and shownLetters[column + 1] then
+			local word = lowerText:sub(start, correction.to)
+			local found = lowerShown:find(word, shownLetters[column + 1].start, true)
+			searching = found == nil
+
+			while found and shownLetters[column + 1].start < found do
+				column += 1
+			end
+		end
+
+		columns[index] = column
+
+		local at = shownLetters[column + 1]
+		-- a space that is not shown takes no room
+		if at and (letter ~= " " or at.letter == " ") then
+			column += 1
+		end
+	end
+
+	table.insert(columns, column)
+
+	local together = true
+	for index, value in columns do
+		together = together and value - columns[1] == index - 1
+	end
+
+	return columns, typedStarts, together
 end
 
 -- true when one of the statements names a command that does not exist (an empty statement is not a wrong name)
@@ -129,11 +186,13 @@ function commands:ensureFocus()
 			if request ~= self.focusRequest or not self.isEnabled then return end
 			if searchBox:IsFocused() then return end
 
-			if searchBox.Parent ~= nil then
-				searchBox:CaptureFocus()
-			end
-
+			self:captureFocus()
 			runService.Heartbeat:Wait()
+		end
+
+		-- the focus never came: the box goes back to not being touched
+		if request == self.focusRequest then
+			self:updateBoxInteractable()
 		end
 	end)
 end
@@ -143,14 +202,17 @@ end
 -- name counts: a command with a wrong argument keeps its text. A click on a command or a correction does not come
 -- through here (they use ensureFocus), because they write the text on purpose
 function commands:openBar()
+	self:clearInvalidText()
+	self:ensureFocus()
+end
+
+function commands:clearInvalidText()
 	local sentText = self.invalidSentText
 	self.invalidSentText = nil
 
 	if sentText ~= nil and cleanInput(self.searchBox.Text) == sentText then
 		self:writeText("")
 	end
-
-	self:ensureFocus()
 end
 
 -- sends what is in the command bar, as Enter does. Empty text sends nothing
@@ -204,6 +266,17 @@ function commands:tweenSearchBar(size: UDim2)
 	tween:Play()
 end
 
+-- The TextBox is invisible: what is seen is a TextLabel, because a TextBox can not have colors in its text.
+--   PC      the box is inside the bar, right over the label (layoutBar), so a click puts the cursor where it was made
+--   phone   the box is under the bar (updateSearchBoxPosition): Roblox moves the screen up to show it over the keyboard,
+--           and that leaves the first commands in sight. It can only be touched while it has the focus: if it always
+--           could, a tap in the game over it would open the keyboard when the window is hidden
+-- It has to be on before the focus is asked for (captureFocus): on a PC a box that is not Interactable does not take the
+-- focus, or loses it, and nothing is typed
+function commands:updateBoxInteractable()
+	self.searchBox.Interactable = self.searchBox:IsFocused() or (not isMobile and self.interactive)
+end
+
 function commands:captureFocus()
 	local searchBox = self.searchBox
 	if not searchBox then return end
@@ -214,6 +287,7 @@ function commands:captureFocus()
 	-- end
 	
 	if searchBox.Parent ~= nil then
+		searchBox.Interactable = true
 		searchBox:CaptureFocus()
 	end
 end
@@ -236,6 +310,8 @@ function commands:setInteractive(enabled: boolean)
 			searchBox:ReleaseFocus()
 		end
 	end
+
+	self:updateBoxInteractable()
 end
 
 function commands:isInteractive(): boolean
@@ -321,6 +397,9 @@ function commands:awake()
 	connectionService:Connect(searchBox.Focused, function()
 		if self.onInteraction then self.onInteraction() end
 
+		-- PC: a click goes straight to the box, not through openBar
+		if not isMobile then self:clearInvalidText() end
+
 		updatePlaceholder()
 		self.markerConnection = connectionService:Connect(runService.Stepped, updateMarker)
 		
@@ -330,8 +409,9 @@ function commands:awake()
 	end)
 	
 	connectionService:Connect(searchBox.FocusLost, function(enterPressed)
+		self:updateBoxInteractable()
 		updatePlaceholder()
-		marker.Visible = true
+		marker.Visible = isMobile -- a PC shows it only while typing
 		connectionService:disconnect(self.markerConnection)
 		
 		if enterPressed then
@@ -379,6 +459,33 @@ function commands:awake()
 		updatePlaceholder()
 		self:refresh(text, deleting)
 	end)
+
+	-- PC: the cursor or the selection moved (arrows, a click, a drag). The marker does not blink while it moves
+	if not isMobile then
+		connectionService:Connect(searchBox:GetPropertyChangedSignal("CursorPosition"), function()
+			self:layoutBar()
+
+			if searchBox:IsFocused() then
+				marker.Visible = true
+				lastUpdatedMarker = tick()
+			end
+		end)
+
+		connectionService:Connect(searchBox:GetPropertyChangedSignal("SelectionStart"), function()
+			self:layoutBar()
+		end)
+
+		connectionService:Connect(searchBox.InputBegan, function(input)
+			if input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+
+			-- after the box has put the cursor where it thinks the click was
+			task.defer(function()
+				if searchBox:IsFocused() then
+					self:placeCursor(input.Position.X)
+				end
+			end)
+		end)
+	end
 
 	-- while the bar is focused: Up and Down browse the history, Tab takes the suggestion
 	connectionService:Connect(userInputService.InputBegan, function(input)
@@ -509,6 +616,12 @@ end
 function commands:writeText(text: string)
 	self.searchBox.Text = text
 	self.lastText = text
+
+	-- the cursor of a focused box stays where it was when its text is changed, which can be the middle of the new one
+	if not isMobile and self.searchBox:IsFocused() then
+		self.searchBox.CursorPosition = #text + 1
+	end
+
 	self:refresh(text)
 end
 
@@ -616,15 +729,36 @@ function commands:create()
 		ShowNativeInput        = false,
 		TextSize               = 0,
 		Text                   = "",
-		MultiLine              = true
+		MultiLine              = true,
+		Interactable           = false, -- see updateBoxInteractable
+		ThemeTag               = { Font = "Font.MonoSpace" }
 	})
 
-	-- the box is never clicked: the command bar button gives it the focus (captureFocus). The window is drawn above
-	-- it and absorbs the clicks, and when the window is hidden the input is turned off too (if the client has it)
-	self.searchBox.ZIndex = 0
-	pcall(function()
-		self.searchBox.Interactable = false
-	end)
+	if isMobile then
+		-- never touched: the command bar button gives it the focus (captureFocus). The window is drawn above it
+		self.searchBox.ZIndex = 0
+	else
+		-- the same text as the label, so each letter of the box is under the one that is seen
+		self.searchBox.ZIndex = 2
+		self.searchBox.TextSize = self.configs.textSize
+		self.searchBox.TextXAlignment = Enum.TextXAlignment.Left
+		self.searchBox.TextYAlignment = Enum.TextYAlignment.Center
+		self.searchBox.Size = UDim2.fromScale(1, 1)
+		self.searchBox.AnchorPoint = Vector2.new(0, 0.5)
+
+		self.boxPadding = createService.new("UIPadding", self.searchBox, {})
+
+		-- drawn here for the same reason the text is: what the box draws is as invisible as its text
+		self.inputMarker.Parent = searchHolder
+		self.inputMarker.ZIndex = 3
+		self.inputSelection = createService.new("Frame", "Selection", searchHolder, {
+			AnchorPoint            = Vector2.new(0, 0.5),
+			BackgroundTransparency = 0.65,
+			BorderSizePixel        = 0,
+			Visible                = false,
+			ThemeTag               = { BackgroundColor3 = "Colors.Primary" }
+		})
+	end
 	
 	self.commandsFolder = createService.new("Folder", "Commands")
 
@@ -710,6 +844,11 @@ function commands:updateSearchBoxHighlight()
 	
 	input.Text    = text
 	input.Visible = #text > 0
+
+	if not isMobile then
+		self:layoutBar()
+		return
+	end
 	
 	local totalHolderWidth   = searchHolder.AbsoluteSize.X * scale
 	local halfHolderWidth    = totalHolderWidth / 2
@@ -722,6 +861,88 @@ function commands:updateSearchBoxHighlight()
 		input.AnchorPoint = Vector2.new(1, 0.5)
 		input.Position    = UDim2.new(0.5, 0, 0.5, 0)
 	end
+end
+
+-- PC: places the label, the marker, the selection and the box from the real position of the cursor. The font is monospace,
+-- so a width is a number of letters. A text that does not fit scrolls just enough to show the cursor; with the cursor at
+-- its end, the right half of the bar is left free for the comment (the arguments, the reason of an error)
+function commands:layoutBar()
+	local searchBox = self.searchBox
+	local holder    = self.searchBoxHolder
+	local input     = holder.Input
+	local text      = if utf8.len(searchBox.Text) then searchBox.Text else ""
+	local shown     = if input.Visible then input.ContentText else ""
+	local scale     = math.max(scaleObject:getScale(), 0.01)
+
+	local barWidth  = holder.AbsoluteSize.X / scale
+	local textWidth = if #shown > 0 then input.AbsoluteSize.X / scale else 0
+	local letter    = textWidth / math.max(utf8.len(shown) or #shown, 1)
+
+	local columns, starts, together = mapColumns(text, shown, self.commandInput.correction)
+	local last = #columns
+
+	-- a position of the box (bytes from 1, -1 without a cursor) as pixels of the label. nil when there is none
+	local function toPixels(position: number): number?
+		local index = table.find(starts, position)
+		return if index then columns[index] * letter else nil
+	end
+
+	local cursor  = searchBox.CursorPosition
+	local cursorX = toPixels(cursor) or columns[last] * letter
+	local atEnd   = cursor < 1 or cursor > #text
+	local endView = barWidth / 2 - BAR_TEXT_X
+	local scroll  = math.min(self.barScroll, math.max(textWidth - endView, 0))
+
+	if atEnd then
+		scroll = math.min(math.max(scroll, textWidth - endView), cursorX)
+	else
+		scroll = math.max(math.min(scroll, cursorX), cursorX - (barWidth - 2 * BAR_TEXT_X))
+	end
+
+	scroll = math.max(scroll, 0)
+	self.barScroll = scroll
+
+	local x = BAR_TEXT_X - scroll
+
+	input.AnchorPoint = Vector2.new(0, 0.5)
+	input.Position    = UDim2.new(0, x, 0.5, 0)
+	self.inputMarker.Position = UDim2.new(0, x + cursorX, 0.5, 0)
+
+	local anchorX   = toPixels(searchBox.SelectionStart)
+	local selection = self.inputSelection
+
+	selection.Visible = anchorX ~= nil and cursor >= 1 and anchorX ~= cursorX
+	if selection.Visible then
+		selection.Position = UDim2.new(0, x + math.min(anchorX, cursorX), 0.5, 0)
+		selection.Size     = UDim2.new(0, math.abs(cursorX - anchorX), 1, -3)
+	end
+
+	-- the box takes the whole bar, so a click anywhere in it is a click in the text. Its text starts where the typed letters
+	-- are, and it is always wider than them, so it never scrolls on its own
+	local textX = x + (columns[last] - (last - 1)) * letter
+	self.boxPadding.PaddingLeft = UDim.new(0, math.max(textX, 0))
+	searchBox.Position = UDim2.new(0, math.min(textX, 0), 0.5, 0)
+	searchBox.Size     = UDim2.new(0, textWidth + 2 * barWidth, 1, 0)
+
+	self.barColumns = { columns = columns, starts = starts, together = together, letter = letter * scale }
+end
+
+-- PC: a click puts the cursor at the letter under the pointer. The box does it on its own while the typed letters are all
+-- together; with letters of a suggestion between them ("goto u" shows "goto eu") the position is found here
+function commands:placeCursor(pointerX: number)
+	local bar = self.barColumns
+	if not bar or bar.together or bar.letter <= 0 then return end
+
+	local column = (pointerX - self.searchBoxHolder.Input.AbsolutePosition.X) / bar.letter
+	local best = 1
+
+	for index, value in bar.columns do
+		if math.abs(value - column) < math.abs(bar.columns[best] - column) then
+			best = index
+		end
+	end
+
+	self.searchBox.CursorPosition = bar.starts[best]
 end
 
 -- places the search box a few command rows under the command bar, in screen pixels, and keeps it inside the ScreenGui:
@@ -1194,7 +1415,7 @@ function commands:enable()
 	self.isEnabled = true
 
 	self.commandsFolder.Parent  = container
-	self.searchBox.Parent       = self.screenGui
+	self.searchBox.Parent       = if isMobile then self.screenGui else self.searchBoxHolder
 	self.searchBoxHolder.Parent = self.scrollHolder
 	self.sendButton.Parent      = self.scrollHolder
 	self.commandInfo.Parent     = self.scrollHolder
@@ -1208,12 +1429,16 @@ function commands:enable()
 	end)
 
 	self:update()
-	self:updateSearchBoxPosition()
+	self:updateBoxInteractable()
 
-	-- the bar moves with the window (drag, dock), so the search box follows it every frame
-	self.searchBoxConnection = connectionService:Connect(runService.RenderStepped, function()
+	-- the bar moves with the window (drag, dock), so the search box of a phone follows it every frame
+	if isMobile then
 		self:updateSearchBoxPosition()
-	end)
+
+		self.searchBoxConnection = connectionService:Connect(runService.RenderStepped, function()
+			self:updateSearchBoxPosition()
+		end)
+	end
 
 	-- PC: hovering a command shows its description (there is no pointer on a phone)
 	if not isMobile then
@@ -1285,6 +1510,7 @@ function commands.new(config)
 		historyText     = "",
 		lastText        = "", -- the text the bar had at the last change, to tell a deletion from typing
 		invalidSentText = nil, -- the text last sent with a command name that does not exist (openBar clears it)
+		barScroll       = 0,  -- how much a text that does not fit in the command bar is moved to the left (layoutBar)
 		scrollToken     = 0,  -- counts the scrolls of the debounce; a scroll that is not the latest does nothing
 	}, commands)
 	

@@ -20,10 +20,11 @@ end
 -- The code that runs after the teleport. It uses the first source that compiles: the local bundle, the release of this
 -- same version, then the latest release. So a teleport does not change the version in the middle of a session
 local function buildLoader()
-	local lines = {
-		"local sources = {",
-		`\tfunction() return readfile("{keepiyConfig.localBundlePath}") end,`,
-	}
+	local lines = { "local sources = {" }
+
+	for _, path in keepiyConfig.localBundlePaths do
+		table.insert(lines, `\tfunction() return readfile("{path}") end,`)
+	end
 
 	for _, url in fetchService.downloadUrls(keepiyConfig.bundleName) do
 		table.insert(lines, `\tfunction() return game:HttpGet("{url}") end,`)

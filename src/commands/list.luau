@@ -284,7 +284,7 @@ return createCommands({
 
 
 	{ isSection = true, sectionName = "other players" },
-	require("./cmds/playerinfo"),
+	require("./cmds/general/playerinfo"),
 	
 {
 	action = "copyuserid|copyid",

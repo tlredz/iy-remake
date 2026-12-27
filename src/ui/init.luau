@@ -142,6 +142,7 @@ end
 function interface:createScreenGui()
 	local screenGui = createService.new("ScreenGui", {
 		IgnoreGuiInset = true,
+		ResetOnSpawn = false, -- it matters in the PlayerGui (see coreGui)
 		Name = tools.randomString(math.random(30, 50)),
 		DisplayOrder = frameworkSettings.ui.displayOrder.window,
 	})
